@@ -284,9 +284,16 @@ a.ti:hover{color:var(--gold)}
 .seg{flex-wrap:wrap;max-width:100%}
 .cvis{color:var(--cc);font-weight:700;cursor:pointer;border-radius:4px}
 .cvis:focus-visible{outline:2px solid var(--cc)}
-.csea{color:#4FD1D9;font-weight:600;font-style:italic;border:1px solid #2C6E73;border-radius:999px;padding:0 6px;font-size:11px}
+.cardsl{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 2px}
+.cperm{border:1px solid var(--cc);border-radius:999px;padding:0 7px;font-size:11px;line-height:17px}
+.cperm.crB{background:none;border:0;padding:0 2px;font-size:15px;line-height:17px}
+.cperm.cr3{background:#3A3116}.cperm.cr2{background:#2A2147}.cperm.cr1{background:#14284F;color:#8DB4FF;border-color:#3A63B8}.cperm.cr0{background:#262C40}
+.sshort{display:none}
+.csea{line-height:17px;color:#4FD1D9;font-weight:600;font-style:italic;border:1px solid #2C6E73;border-radius:999px;padding:0 6px;font-size:11px}
+.cperm.big{font:700 15px var(--body);padding:2px 10px}
 .pcards{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 6px}
 .cvis.big{display:inline-block;font:700 18px var(--display);letter-spacing:.3px}.csea.big{font:italic 600 14px var(--body);padding:1px 8px}
+details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:13px;padding:8px 0;min-height:40px;display:flex;align-items:center}
 .cchoose{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px}
 .cchoose label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 .cchoose select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;max-width:100%}
@@ -298,7 +305,7 @@ a.ti:hover{color:var(--gold)}
 .vcard.sea{border-left-style:dashed}
 .vn{flex:1;min-width:0;display:flex;flex-direction:column}.vn b{font-size:13.5px}.vn span{font-size:11px;font-weight:700;color:var(--cc)}
 .vok{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;background:var(--cc);color:#0B1020;border-radius:4px;padding:2px 6px}
-.vcard .obar i,.dcard .obar i{background:var(--cc)}
+.vcard .obar i,.dcard .obar i{background:var(--cc)}.vcard .cl{font-size:11.5px;color:var(--muted);margin-top:4px}
 .dhold{font-size:13px}.dhold a,.dn a{color:var(--fg);font-weight:700}
 .dnear{display:flex;flex-direction:column;gap:4px}
 .dn{display:grid;grid-template-columns:minmax(0,90px) 1fr auto;gap:8px;align-items:center;font-size:12.5px}.dn .obar{margin:0}.dn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -312,7 +319,20 @@ a.ti:hover{color:var(--gold)}
 .mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;max-width:440px;width:100%;max-height:100%;overflow:auto}
 .mbox img{display:block;width:100%;height:auto;border-radius:8px}
 .mact{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-@media (max-width:520px){.emb{width:19px;height:19px;font-size:11px;margin-right:4px;border-width:1.5px}.bdgs .bdg:not(.trl):nth-child(n+2){display:none}.bdgs .bdg.trl{display:inline-block}.cgrid{grid-template-columns:1fr}.row .lvl{font-size:9px;padding:1px 2px}.row{grid-template-columns:24px minmax(0,1fr) 46px 66px 40px}.lbh{grid-template-columns:24px minmax(0,1fr) 46px 66px 40px}.sktrack{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}}
+@media (max-width:520px){
+  .pstats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px}.pstats .card{padding:8px 6px;gap:2px}.pstats .card .k{font-size:9px;letter-spacing:.3px}.pstats .card .v{font-size:18px!important}
+  .tw2{grid-template-columns:1fr 1fr;gap:6px;align-items:start}.tw2 .panel{padding:10px 8px}.tw2 h3{font-size:13px;margin-bottom:4px}
+  .tw2 .crit{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l n" "b b";gap:2px 4px;padding:3px 0}.tw2 .crit .l{grid-area:l;font-size:11px}.tw2 .crit .n{grid-area:n;font-size:11px}.tw2 .crit .bar{grid-area:b;height:5px}
+  .tw2 .crit .l small{font-size:9.5px}
+  .vgrid{grid-template-columns:1fr 1fr;gap:6px}.vcard{padding:8px}.vcard .vn b{font-size:12.5px}.vcard .muted.small{font-size:10.5px}.vok{font-size:8.5px;padding:1px 4px}
+  .sfull{display:none}.sshort{display:inline}.who .stl{white-space:normal;overflow:visible;font-size:11.5px;line-height:1.35}
+  .row{grid-template-columns:24px minmax(0,1fr) 72px 40px;grid-template-rows:auto auto;row-gap:2px}
+  .row .pos{grid-column:1;grid-row:1/3}.row .who{grid-column:2;grid-row:1/3}
+  .row .spark{grid-column:3;grid-row:1;align-self:end;justify-content:flex-end}.row .trend{grid-column:3;grid-row:2;align-self:start}
+  .row .note{grid-column:4;grid-row:1/3;align-self:center}
+  .lbh{grid-template-columns:24px minmax(0,1fr) 72px 40px}.lbh>span:nth-child(3){display:none}
+  .stl .st{white-space:nowrap}
+  .emb{width:19px;height:19px;font-size:11px;margin-right:4px;border-width:1.5px}.bdgs .bdg:not(.trl):nth-child(n+2){display:none}.bdgs .bdg.trl{display:inline-block}.cgrid{grid-template-columns:1fr}.row .lvl{font-size:9px;padding:1px 2px}.sktrack{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}}
 @media (prefers-reduced-motion:no-preference){.row,.card,.pick{transition:background .15s,border-color .15s}}
 </style>
 
@@ -636,7 +656,7 @@ const TITLES=[
  ["revenant","Le Revenant","Plus forte progression de note depuis sa 1re session",p=>p.series.length>=3?p.series[p.series.length-1].note-p.series[0].note:null,v=>"+"+fmt(v,1)+" pts de note"],
  ["pilier","Le Pilier","Le plus de sessions jouées",p=>p.sessions+p.n/1000,v=>Math.floor(v)+" sessions"]];
 const TEMO={mur:"🧱",altruiste:"🤲",clutch:"⏱️",revenant:"📈",pilier:"🗓️"};
-const CRAR={3:{n:"Légendaire",c:"#F2C14E"},2:{n:"Épique",c:"#B48CFF"},1:{n:"Rare",c:"#4F8CFF"},0:{n:"Troll",c:"#9AA4C6"},S:{n:"Carte de saison",c:"#4FD1D9"}};
+const CRAR={B:{n:"Nouveau joueur",c:"#F78FB3"},3:{n:"Légendaire",c:"#F2C14E"},2:{n:"Épique",c:"#B48CFF"},1:{n:"Rare",c:"#4F8CFF"},0:{n:"Troll",c:"#9AA4C6"},S:{n:"Carte de saison",c:"#4FD1D9"}};
 // [id, emoji, nom, condition, rareté, progression(p,X) -> [valeur, objectif, unité]]
 const CARDS=[
  ["faucheuse","💀","La Faucheuse","500 kills cumulés",3,p=>[p.K,500,"kills"]],
@@ -652,10 +672,14 @@ const CARDS=[
  ["fidele","📅","Fidèle au poste","Jouer 10 sessions d’affilée",2,(p,X)=>[X.run,10,"sessions d’affilée (record)"]],
  ["teresa","🤝","Mère Teresa","150 assists cumulés",2,p=>[p.A,150,"assists"]],
  ["globe","🗺️","Globe-trotter","Gagner 3 fois sur chaque carte",1,(p,X)=>[X.maps3,X.mapsAll*3,"victoires comptées (3 max par carte)"]],
+ ["centurion","⚔️","Centurion","100 kills cumulés",1,p=>[p.K,100,"kills"]],
+ ["marathon","🏃","Marathonien","20 matchs joués",1,p=>[p.n,20,"matchs"]],
+ ["serie","🔗","En série","4 victoires d’affilée",1,(p,X)=>[X.streak,4,"victoires d’affilée (record)"]],
+ ["touriste","📸","Le Touriste","Finir 3 matchs avec 2 kills ou moins (on visite, on ne tire pas)",0,p=>[p.ms.filter(x=>x.p.k<=2).length,3,"matchs à 2 kills ou moins"]],
  ["chair","🎯","Chair à canon","300 morts cumulées",0,p=>[p.D,300,"morts"]],
  ["patate","🥔","Patate d’or","Recevoir 5 prix Patate chaude",0,p=>[(p.trolls||[]).filter(t=>t[0]==="patate").length,5,"prix Patate chaude"]]];
 const CMAP=Object.fromEntries(CARDS.map(c=>[c[0],c]));
-function cardInfo(id){if(!id)return null;if(id.startsWith("t-")){const t=TITLES.find(x=>x[0]===id.slice(2));return t?{id,e:TEMO[t[0]],n:t[1],d:t[2]+" (un seul détenteur à la fois)",r:"S"}:null;}const c=CMAP[id];return c?{id,e:c[1],n:c[2],d:c[3],r:c[4]}:null;}
+function cardInfo(id){if(!id)return null;if(id==="bebe")return {id,e:"👶",n:"👶",d:"Nouveau joueur : moins de 5 sessions jouées. Le 👶 disparaît à la 5e session, ou dès qu’il obtient une vraie carte permanente.",r:"B"};if(id.startsWith("t-")){const t=TITLES.find(x=>x[0]===id.slice(2));return t?{id,e:TEMO[t[0]],n:t[1],d:t[2]+" (un seul détenteur à la fois)",r:"S"}:null;}const c=CMAP[id];return c?{id,e:c[1],n:c[2],d:c[3],r:c[4]}:null;}
 function computeCards(){
   const rankAt=C.hist.map(h=>Object.entries(h).filter(([,v])=>!v.estimated&&v.n>0).sort((a,b)=>b[1].note-a[1].note).map(e=>e[0]));
   const mapsAll=new Set(C.sorted.map(m=>m.map)).size;
@@ -668,17 +692,20 @@ function computeCards(){
     p.prog.cards=CARDS.map(c=>{const [v,max,u]=c[5](p,X);return {id:c[0],v,max,u,got:v>=max};});
   }
   // carte permanente affichée : choix de l'organisateur si possédée, sinon la plus rare (la carte de saison s'affiche en plus)
-  const ORD=[3,2,1,0];
+  const ORD=[3,2,1,0],hold={};Object.values(C.pl).forEach(p=>p.prog.cards.forEach(c=>{if(c.got)hold[c.id]=(hold[c.id]||0)+1;}));
   for(const p of Object.values(C.pl)){
     const own=p.prog.cards.filter(c=>c.got).map(c=>c.id);
     p.prog.owned=p.prog.title?[...own,"t-"+p.prog.title[0]]:own.slice();p.prog.ownPerm=own;
     const meta=Object.values(state.players).find(m=>m.name===p.name)||{};
-    const pick=meta.card&&own.includes(meta.card)?meta.card:own.slice().sort((a,b)=>ORD.indexOf(cardInfo(a).r)-ORD.indexOf(cardInfo(b).r))[0];
-    p.prog.card=meta.card==="none"?null:(pick||null);p.prog.cardPref=meta.card||"";
+    const pick=meta.card&&own.includes(meta.card)?meta.card:own.slice().sort((a,b)=>ORD.indexOf(cardInfo(a).r)-ORD.indexOf(cardInfo(b).r)||(hold[a]||0)-(hold[b]||0))[0];
+    p.prog.card=meta.card==="none"?null:(pick||null);
+    // nouveau joueur (moins de 5 sessions, aucune vraie carte permanente) : 👶, suivi de sa carte troll s'il en a une
+    p.prog.baby=p.n>0&&p.sessions<5&&!own.some(id=>CMAP[id][4]>0);p.prog.cardPref=meta.card||"";
   }
 }
 function cardChip(p,cls=""){const g=p.prog;if(!g)return "";const out=[];
-  const c=cardInfo(g.card);if(c)out.push(`<b class="cvis ${cls}" style="--cc:${CRAR[c.r].c}" data-card="${c.id}" tabindex="0" role="button" aria-label="Carte de visite ${esc(c.n)} : ${esc(c.d)}">${esc(c.n)}</b>`);
+  if(g.baby)out.push(`<b class="cvis cperm crB ${cls}" data-card="bebe" tabindex="0" role="button" aria-label="Nouveau joueur : moins de 5 sessions">👶</b>`);
+  const c=cardInfo(g.card);if(c)out.push(`<b class="cvis cperm cr${c.r} ${cls}" style="--cc:${CRAR[c.r].c}" data-card="${c.id}" tabindex="0" role="button" aria-label="Carte de visite ${esc(c.n)} : ${esc(c.d)}">${esc(c.n)}</b>`);
   const t=g.title?cardInfo("t-"+g.title[0]):null;if(t)out.push(`<b class="cvis csea ${cls}" data-card="${t.id}" tabindex="0" role="button" aria-label="Carte de saison ${esc(t.n)} : ${esc(t.d)}">${esc(t.n)}</b>`);
   return out.join(" ");}
 function contractFor(p,si){
@@ -766,9 +793,11 @@ function cardsHTML(p){
     `<div class="cchoose"><label>Carte affichée <select id="cardsel"><option value="">Automatique (la plus rare)</option><option value="none" ${g.cardPref==="none"?"selected":""}>Aucune</option>${opts.map(c=>`<option value="${c.id}" ${g.cardPref===c.id?"selected":""}>${c.e} ${esc(c.n)}</option>`).join("")}</select></label>
      ${state.canEdit?`<span class="msg" id="cardmsg" role="status"></span>`:`<a class="btn ghost" id="cardask" target="_blank" rel="noopener" href="#">Demander à l’organisateur</a>`}</div>
      ${state.canEdit?"":`<p class="muted small" style="margin:4px 0 0">Choisis ta carte puis envoie la demande : WhatsApp s’ouvre avec le message prêt.</p>`}`;
-  return `${chooser}<div class="vgrid">${list.map(c=>{const i=cardInfo(c.id),pc=Math.min(100,100*c.v/Math.max(c.max,1));
-    return `<div class="vcard ${c.got?"got":""} ${i.r==="S"?"sea":""}" style="--cc:${CRAR[i.r].c}" data-card="${i.id}" tabindex="0" role="button"><div class="vh"><div class="vn"><b>${esc(i.n)}</b><span>${i.r==="S"?"Carte de saison":"Carte permanente · "+CRAR[i.r].n}</span></div>${c.got?'<span class="vok">Obtenue</span>':""}</div>
-     <div class="muted small">${esc(i.d)}</div>${c.got?"":`<div class="obar"><i style="width:${pc}%"></i></div><div class="cl"><span>${fmt(c.v)} / ${fmt(c.max)} ${esc(c.u)}</span></div>`}</div>`;}).join("")}</div>`;
+  const vc=c=>{const i=cardInfo(c.id),pc=Math.min(100,100*c.v/Math.max(c.max,1));
+    return `<div class="vcard ${c.got?"got":""} ${i.r==="S"?"sea":""}" style="--cc:${CRAR[i.r].c}" data-card="${i.id}" tabindex="0" role="button"><div class="vh"><div class="vn"><b>${esc(i.n)}</b><span>${i.r==="S"?"Carte de saison":CRAR[i.r].n}</span></div>${c.got?'<span class="vok">Obtenue</span>':""}</div>
+     <div class="muted small">${esc(i.d)}</div>${c.got?"":`<div class="obar"><i style="width:${pc}%"></i></div><div class="cl"><span>${fmt(c.v)} / ${fmt(c.max)} ${esc(c.u)}</span></div>`}</div>`;};
+  const got=list.filter(c=>c.got),todo=list.filter(c=>!c.got),near=todo.slice(0,2),rest=todo.slice(2);
+  return `${chooser}<div class="vgrid">${got.map(vc).join("")}${near.map(vc).join("")}</div>${rest.length?`<details class="more"><summary>Voir les ${rest.length} autres cartes</summary><div class="vgrid" style="margin-top:8px">${rest.map(vc).join("")}</div></details>`:""}`;
 }
 function bindCards(p){
   const sel=document.getElementById("cardsel");if(!sel)return;
@@ -880,7 +909,7 @@ let popEl=null;
 function showPop(el){
   if(!popEl){popEl=document.createElement("div");popEl.className="bpop";popEl.setAttribute("role","tooltip");document.body.appendChild(popEl);}
   if(el.dataset.card){const c=cardInfo(el.dataset.card);if(!c)return;const n=C?Object.values(C.pl).filter(p=>p.prog&&p.prog.owned&&p.prog.owned.includes(c.id)).length:0;
-    popEl.innerHTML=`<div class="bpe">${c.e}</div><div><div class="tier" style="color:${CRAR[c.r].c}">${c.r==="S"?"Carte de saison":"Carte permanente · "+CRAR[c.r].n}</div><b>${esc(c.n)}</b><div>${esc(c.d)}</div><div class="muted small">${c.r==="S"?"Détenue par 1 joueur":n+" joueur"+(n>1?"s":"")+" la possède"+(n>1?"nt":"")}</div></div>`;placePop(el);return;}
+    popEl.innerHTML=`<div class="bpe">${c.e}</div><div><div class="tier" style="color:${CRAR[c.r].c}">${c.r==="S"?"Carte de saison":c.r==="B"?"Nouveau joueur":"Carte permanente · "+CRAR[c.r].n}</div><b>${c.r==="B"?"Bébé du groupe":esc(c.n)}</b><div>${esc(c.d)}</div><div class="muted small">${c.r==="B"?"Bienvenue !":c.r==="S"?"Détenue par 1 joueur":n+" joueur"+(n>1?"s":"")+" la possède"+(n>1?"nt":"")}</div></div>`;placePop(el);return;}
   const b=BMAP[el.dataset.bdg];if(!b)return;
   const tr=TIERS[b[4]],pc=C&&C.bpool&&b[4]?Math.round(100*(C.bstat[b[0]]||0)/C.bpool):null,ek=el.dataset.emb;
   popEl.innerHTML=`<div class="bpe">${b[1]}</div><div>${ek?`<div class="tier" style="color:var(--gold)">Emblème permanent · ${esc(mName(+ek))}</div>`:""}<b>${esc(b[2])}</b> <span class="tier" style="color:${tr.c}">${tr.n} · +${tr.xp} XP</span><div>${esc(b[3])}</div>${pc!=null?`<div class="muted small">${pc} % des joueurs l’ont obtenu cette saison</div>`:""}</div>`;
@@ -957,7 +986,8 @@ function renderBoard(){
   const rows=list.map((p,i)=>{const sk=skAttr(p);return `<button class="row ${i===0?"top1":""} ${sk.cls} ${V.me===p.slug?"me":""}" style="${sk.st}" data-p="${esc(p.slug)}" ${V.me===p.slug?'id="merow"':""}>
     <div class="pos">${i+1}${lvlChip(p)}</div>
     <div class="who"><div class="nm nmf">${embHTML(p)}<span class="nmt">${V.me===p.slug?'<span class="metag">Toi</span>':""}${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(p.lastBadges||[]).length||p.lastTroll?`<span class="bdgs">${(p.lastBadges||[]).slice(0,2).map(b=>bdg(b.id)).join("")}${trollChip(p)}</span>`:""}</div>
-      <div class="sub">${p.prog&&(p.prog.card||p.prog.title)?cardChip(p)+" · ":""}${p.estimated&&!p.n?"Pas encore de match":`${p.sessions} session${p.sessions>1?"s":""} · ${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · K/D ${fmt(p.K/Math.max(p.D,1),2)} · ${p.M} MVP`}</div>
+      ${p.prog&&(p.prog.card||p.prog.title||p.prog.baby)?`<div class="cardsl">${cardChip(p)}</div>`:""}
+      <div class="sub stl">${p.estimated&&!p.n?"Pas encore de match":`<span class="sfull">${p.sessions} session${p.sessions>1?"s":""} · ${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · K/D ${fmt(p.K/Math.max(p.D,1),2)} · ${p.M} MVP</span><span class="sshort"><span class="st">${p.n} matchs</span> <span class="st">· ${fmt(p.pts/Math.max(p.n,1))} pts</span> <span class="st">· K/D ${fmt(p.K/Math.max(p.D,1),2)}</span> <span class="st">· ${p.M} MVP</span></span>`}</div>
       <div class="meter"><i class="${p.estimated?"est":""}" style="width:${Math.max(2,Math.min(100,p.note))}%"></i></div></div>
     <div class="spark">${spark(p)}</div>
     ${trendHTML(p,moveOf(p,i))}
@@ -1081,24 +1111,25 @@ function renderPlayer(mine){
   const above=C.ranked[p.rank-2];
   const goal=`🎯 <b>Prochain défi :</b> ${funGoal(p)}`;
   const goalOld=above?`Prochain objectif : dépasser <b>${esc(above.name)}</b>, ${fmt(above.note-p.note,1)} point${above.note-p.note>=2?"s":""} au-dessus (${p.rank-1}<sup>e</sup>).`:`<b>Numéro 1 du classement.</b> ${C.ranked[1]?`${esc(C.ranked[1].name)} est à ${fmt(p.note-C.ranked[1].note,1)} point${p.note-C.ranked[1].note>=2?"s":""}.`:""}`;
-  const crit=p.sc?CRIT.map(([k,l])=>[l+" · "+Math.round(W[k]*100)+" %",k]).map(([l,k])=>`<div class="crit"><span class="l">${l}</span><span class="bar"><i style="width:${p.sc[k]}%"></i></span><span class="n">${fmt(p.sc[k])}</span></div>`).join(""):'<p class="muted">Pas encore assez de matchs : la note vient de l’estimation de l’organisateur.</p>';
+  const SHORT={imp:"Impact",team:"Équipe",ast:"Collectif",kd:"Efficacité",mvp:"Domination",forme:"Forme",evo:"Évolution"};
+  const crit=p.sc?CRIT.map(([k,l])=>[l+" · "+Math.round(W[k]*100)+" %",k]).map(([l,k])=>`<div class="crit"><span class="l"><span class="sfull">${l}</span><span class="sshort">${SHORT[k]} <small class="muted">${Math.round(W[k]*100)} %</small></span></span><span class="bar"><i style="width:${p.sc[k]}%"></i></span><span class="n">${fmt(p.sc[k])}</span></div>`).join(""):'<p class="muted">Pas encore assez de matchs : la note vient de l’estimation de l’organisateur.</p>';
   const rows=[...p.ms].reverse().map(x=>`<tr><td>${esc(dShort(x.m.date))} ${esc(x.m.time)}</td><td><a href="#match-${esc(x.m.id)}" style="color:var(--fg)">${esc(x.m.map)}</a></td><td class="${x.won?"w":"l"}">${x.won?"V":"D"}</td><td>${x.p.k} / ${x.p.d} / ${x.p.a}</td><td>${x.p.score}${x.p.mvp?' <span class="mvp">MVP</span>':""}${x.p.out?` <span class="tag prov" title="Non compté dans la note">écarté : ${esc(x.p.out)}</span>`:""}</td></tr>`).join("");
   const isMe=V.me===p.slug;
   $app.innerHTML=`${mine?`<div class="tools" style="margin:10px 0 0"><span class="muted small">Ta fiche</span><button class="btn ghost" id="chg">Changer de joueur</button></div>`:`<div class="tools" style="margin:0"><button class="back" id="bk">← Classement</button>${isMe?'<span class="tag coh">Ta fiche</span>':`<button class="btn ghost" id="itsme">C’est moi</button>`}</div>`}
-  <div class="phead"><div><h2 class="${(skinOf(p)&&SKINS.indexOf(skinOf(p))>=2)?"skname":""}" style="${skAttr(p).st}">${esc(p.name)}</h2>${p.prog.card||p.prog.title?`<div class="pcards">${cardChip(p,"big")}</div>`:""}<div class="muted">${lvlChip(p,"inl")} ${p.aliases.length?`Pseudo EVA : ${esc(p.aliases.join(", "))} · `:""}${p.rank}<sup>e</sup> sur ${C.ranked.length} ${tags(p)}${p.cohesion?'<span class="tag coh">Groupe</span>':""}</div></div>
+  <div class="phead"><div><h2 class="${(skinOf(p)&&SKINS.indexOf(skinOf(p))>=2)?"skname":""}" style="${skAttr(p).st}">${esc(p.name)}</h2>${p.prog.card||p.prog.title||p.prog.baby?`<div class="pcards">${cardChip(p,"big")}</div>`:""}<div class="muted">${lvlChip(p,"inl")} ${p.aliases.length?`Pseudo EVA : ${esc(p.aliases.join(", "))} · `:""}${p.rank}<sup>e</sup> sur ${C.ranked.length} ${tags(p)}${p.cohesion?'<span class="tag coh">Groupe</span>':""}</div></div>
     <div class="bignote"><small>Note</small>${fmt(p.note)}</div></div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
+  <div class="grid pstats" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
     ${stat("Sessions",`${p.sessions} / ${C.N}`)}${stat("Matchs",p.n)}${stat("Pts / match",fmt(p.pts/Math.max(p.n,1)))}${stat("K/D",fmt(p.K/Math.max(p.D,1),2))}${stat("MVP",p.M)}${stat("Victoires",p.n?fmt(100*p.wins/p.n)+" %":"–")}${stat("Meilleur match",p.best?p.best.p.score:"–")}
   </div>
   <div class="goal">${goal}</div>
-  <div class="two" style="margin-top:10px">
+  <h2>Cartes de visite</h2>${cardsHTML(p)}
+  <div class="two tw2" style="margin-top:10px">
     <div class="panel"><h3>Détail de la note</h3>${crit}</div>
     <div class="panel"><h3>Note par session</h3>${p.series.length?playerChart(p):'<p class="muted">Aucune session jouée.</p>'}</div>
   </div>
   ${p.per.length?`<div class="panel" style="margin-top:10px"><h3>Points par match, session par session</h3>${barChart(p)}</div>`:""}
   <div style="margin-top:10px">${progHTML(p)}</div>
   <div class="tools" style="margin:10px 0 0"><span class="muted small">Ton récap de saison en image, à partager dans le groupe WhatsApp.</span><button class="btn" id="card">🎴 Mon récap de saison</button></div>
-  <h2>Cartes de visite</h2>${cardsHTML(p)}
   <h2>Rivalités</h2>${rivalHTML(p)}
   <h2>Cette soirée</h2>
   ${p.playedLast?((p.lastBadges||[]).length||p.lastTroll?`<div class="tonight">${(p.lastBadges||[]).map(x=>`<span class="tchip" data-bdg="${x.id}" tabindex="0" role="button" style="border-color:${TIERS[BMAP[x.id][4]].c}">${BMAP[x.id][1]} ${esc(BMAP[x.id][2])} <small style="color:${TIERS[BMAP[x.id][4]].c}">${TIERS[BMAP[x.id][4]].n}</small></span>`).join("")}${p.lastTroll?`<span class="tchip trl" data-bdg="${p.lastTroll}" tabindex="0" role="button">${BMAP[p.lastTroll][1]} ${esc(BMAP[p.lastTroll][2])} <small>Prix troll</small></span>`:""}</div>`:'<p class="muted">Aucun haut fait ce soir.</p>'):`<p class="muted">${esc(p.name)} n’a pas joué la dernière session (${esc(C.sessions[C.N-1].label)}).</p>`}
