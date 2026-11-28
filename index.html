@@ -305,7 +305,7 @@ function notesAt(sorted,lim,players){
   return out;
 }
 
-/* Écarte les matchs qui faussent la note : rodage (1er match) et matchs atypiques (règle des boîtes à moustaches) */
+/* Matchs non comptés : exclusions décidées par l’organisateur, et 1er match d’un nouveau joueur (rodage) */
 const TRACKER_START="2026-11-28"; // un joueur vu pour la 1re fois après cette date est considéré comme nouveau
 function markOutliers(ms,firstKey){
   const by={};
@@ -313,19 +313,12 @@ function markOutliers(ms,firstKey){
   let nOut=0;
   const q=(arr,t)=>{const a=[...arr].sort((x,y)=>x-y),i=(a.length-1)*t,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo);};
   for(const list of Object.values(by)){
+    list.forEach(x=>{if(x.p.excl){x.p.out="exclu par l’organisateur";nOut++;}});
     let rest=list;
     const fk0=firstKey[list[0].p.name];
     const newbie=fk0&&(fk0.m.date>TRACKER_START||(state.players&&Object.values(state.players).some(x=>x.name===list[0].p.name&&x.rodage)));
     if(fk0&&newbie&&fk0.count>=4){const f=list.findIndex(x=>x.m===fk0.m);if(f>=0){list[f].p.out="rodage";nOut++;rest=list.filter((_,i)=>i!==f);}}
-    if(rest.length<5) continue;
-    const fence=k=>{const v=rest.map(x=>x[k]),q1=q(v,.25),q3=q(v,.75),iqr=Math.max(q3-q1,k==="kd"?.3:100);return {lo:q1-3*iqr,hi:q3+3*iqr,iqr};};
-    const fk=fence("kd"),fs=fence("sc"),medS=q(rest.map(r=>r.sc),.5);
-    // K/D hors norme ET score qui va dans le même sens (évite d'écarter un 9/0 au score normal), ou score seul très hors norme
-    const cand=rest.map(x=>{
-      const kdLow=x.kd<fk.lo&&x.sc<medS-fs.iqr, kdHigh=x.kd>fk.hi&&x.sc>medS+fs.iqr;
-      const sev=Math.max(kdLow?(fk.lo-x.kd)/fk.iqr:0,kdHigh?(x.kd-fk.hi)/fk.iqr:0,x.sc<fs.lo?(fs.lo-x.sc)/fs.iqr:0,x.sc>fs.hi?(x.sc-fs.hi)/fs.iqr:0);
-      return {x,sev,low:kdLow||x.sc<fs.lo};}).filter(c=>c.sev>0).sort((a,b)=>b.sev-a.sev);
-    cand.slice(0,Math.floor(rest.length/5)).forEach(c=>{c.x.p.out=c.low?"atypique (bas)":"atypique (haut)";nOut++;});
+    // pas d’écartement automatique : les stats sont prises telles quelles
   }
   return {n:nOut};
 }
@@ -503,7 +496,7 @@ function customCount(){return C&&(C.from>0||C.to<C.N0-1)?1:0;}
 function viewNote(){
   const bits=[];
   if(C.from>0||C.to<C.N0-1) bits.push(`période : ${esc(C.allLabels[C.from])} → ${esc(C.allLabels[C.to])}`);
-  const ex=C.outInfo.n?`<span>${C.outInfo.n} match${C.outInfo.n>1?"s":""} écarté${C.outInfo.n>1?"s":""} du calcul (1er match des nouveaux joueurs et matchs atypiques, voir <a href="#methode">Méthode</a>).</span>`:"";
+  const ex=C.outInfo.n?`<span>${C.outInfo.n} match${C.outInfo.n>1?"s":""} écarté${C.outInfo.n>1?"s":""} du calcul (exclusions de l’organisateur et 1er match des nouveaux joueurs, voir <a href="#methode">Méthode</a>).</span>`:"";
   if(!bits.length) return ex?`<p class="muted small" style="margin:-4px 0 8px">${ex}</p>`:"";
   return `<div class="notice" style="margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span><b>Période choisie</b> · ${bits.join(" · ")}. ${ex}</span><button class="btn ghost" id="resetV">Toute la saison</button></div>`;
 }
@@ -667,9 +660,14 @@ function renderMatch(){
    <div class="bignote" style="color:var(--fg)"><small>Score</small><span style="color:var(--gold)">${m.alliance}</span>–<span style="color:var(--blue)">${m.rebels}</span></div></div>
   <div class="teams">${tbl("A","a")}${tbl("R","b")}</div>
   <h3 style="margin-top:18px">Scoreboard complet</h3>
-  <div class="tbl"><table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>K / D / A</th><th>K/D</th><th>Score</th></tr></thead><tbody>
-  ${[...m.players].sort((a,b)=>b.score-a.score).map((p,i)=>`<tr><td>${i+1}</td><td><b>${esc(p.name)}</b>${p.mvp?' <span class="mvp">MVP</span>':""}</td><td style="color:${p.team==="A"?"var(--gold)":"var(--blue)"};font-weight:700">${teamName(p.team)}</td><td>${p.k} / ${p.d} / ${p.a}</td><td>${fmt(p.k/Math.max(p.d,1),2)}</td><td><b>${p.score}</b></td></tr>`).join("")}
-  </tbody></table></div>`;
+  <div class="tbl"><table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>K / D / A</th><th>K/D</th><th>Score</th>${state.canEdit?"<th>Note</th>":""}</tr></thead><tbody>
+  ${[...m.players].sort((a,b)=>b.score-a.score).map((p,i)=>`<tr${p.out?' style="opacity:.6"':""}><td>${i+1}</td><td><b>${esc(p.name)}</b>${p.mvp?' <span class="mvp">MVP</span>':""}${p.out?` <span class="tag prov">écarté : ${esc(p.out)}</span>`:""}</td><td style="color:${p.team==="A"?"var(--gold)":"var(--blue)"};font-weight:700">${teamName(p.team)}</td><td>${p.k} / ${p.d} / ${p.a}</td><td>${fmt(p.k/Math.max(p.d,1),2)}</td><td><b>${p.score}</b></td>${state.canEdit?`<td><button class="btn ghost" style="padding:5px 10px;font-size:12px" data-ex="${esc(p.orig||p.name)}">${p.excl?"Recompter":"Exclure"}</button></td>`:""}</tr>`).join("")}
+  </tbody></table></div>
+  ${state.canEdit?`<p class="muted small" style="margin-top:8px">« Exclure » retire ce match du calcul de la note de ce joueur seulement (match test, match aberrant). Le match reste affiché et compte normalement pour les autres. <span class="msg" id="exMsg" role="status"></span></p>`:""}`;
+  $app.querySelectorAll("[data-ex]").forEach(b=>b.onclick=async()=>{
+    const raw=state.rawMatches.find(x=>x.id===m.id);if(!raw)return;b.disabled=true;
+    const players=raw.players.map(x=>{const o={name:x.name,team:x.team,k:x.k,d:x.d,a:x.a,score:x.score,mvp:x.mvp};const ex=x.name===b.dataset.ex?!x.excl:x.excl;if(ex)o.excl=true;return o;});
+    try{await state.db.doc("matches/"+m.id).update({players});}catch(e){b.disabled=false;const em=document.getElementById("exMsg");if(em){em.className="msg err";em.textContent="Modification refusée ("+(e&&e.code||"erreur")+").";}}});
   document.getElementById("bk").onclick=()=>go("session-"+(m._s+1));
 }
 
@@ -767,7 +765,7 @@ function renderMethod(){
   <div class="panel"><p>Chaque joueur reçoit une <b>note sur 100</b>, recalculée après chaque session.</p>
   <div class="tbl" style="margin-top:8px"><table><thead><tr><th>Critère</th><th>Ce qui est mesuré</th><th>Poids</th><th>100 / 100 =</th></tr></thead><tbody>
   ${CRIT.map(([k,a,b,ref])=>`<tr><td><b>${a}</b></td><td style="white-space:normal">${b}</td><td><b style="color:var(--gold)">${Math.round(W[k]*100)} %</b></td><td>${ref}</td></tr>`).join("")}</tbody></table></div>
-  <p class="muted" style="margin-top:10px"><b>Barème fixe :</b> chaque critère est noté par rapport à un seuil d’excellence fixe (colonne de droite), comme une note d’examen. Ta note ne dépend donc que de ton jeu, pas de celui des autres, et tout le monde garde une marge de progression. <b>Poids dans l’équipe :</b> à chaque match, ton score est comparé à la moyenne de ton équipe (1 = dans la moyenne, 2 = deux fois plus) ; ça corrige l’avantage de jouer avec des coéquipiers forts. <b>Matchs non comptés :</b> le tout premier match d’un <b>nouveau</b> joueur (rodage : découverte des armes, des spots, des grenades), dès qu’il a au moins 4 matchs — les joueurs déjà présents ne sont pas concernés — ainsi que les matchs atypiques, dont le K/D et le score sont très loin de ses habitudes (vers le haut comme vers le bas ; au moins 5 matchs, au plus 1 match sur 5). Ils restent visibles sur sa fiche, marqués « écarté ». <b>Évolution :</b> forte hausse (+25 %) = 100, hausse = 85, stable = 50, baisse = 30, forte baisse = 15. Les sessions récentes comptent plus : ×1 pour la première, ×2 pour la deuxième, et ainsi de suite. Une session regroupe les matchs d’un même soir espacés de moins de 45 minutes. Les victoires ne comptent pas : elles dépendent de l’équipe.</p>
+  <p class="muted" style="margin-top:10px"><b>Barème fixe :</b> chaque critère est noté par rapport à un seuil d’excellence fixe (colonne de droite), comme une note d’examen. Ta note ne dépend donc que de ton jeu, pas de celui des autres, et tout le monde garde une marge de progression. <b>Poids dans l’équipe :</b> à chaque match, ton score est comparé à la moyenne de ton équipe (1 = dans la moyenne, 2 = deux fois plus) ; ça corrige l’avantage de jouer avec des coéquipiers forts. <b>Matchs non comptés :</b> le tout premier match d’un <b>nouveau</b> joueur (rodage : découverte des armes, des spots, des grenades), dès qu’il a au moins 4 matchs — les joueurs déjà présents ne sont pas concernés — ainsi que les matchs qu’un organisateur a exclus pour un joueur (match test, match aberrant). Tous les autres matchs comptent tels quels. Les matchs non comptés restent visibles sur la fiche du joueur, marqués « écarté ». <b>Évolution :</b> forte hausse (+25 %) = 100, hausse = 85, stable = 50, baisse = 30, forte baisse = 15. Les sessions récentes comptent plus : ×1 pour la première, ×2 pour la deuxième, et ainsi de suite. Une session regroupe les matchs d’un même soir espacés de moins de 45 minutes. Les victoires ne comptent pas : elles dépendent de l’équipe.</p>
   <p class="muted">Un joueur qui n’a pas encore ${MIN_MATCHES} matchs garde la note estimée par l’organisateur (marquée « Estimé »), ou une note « Provisoire » s’il n’en a pas.</p></div>`;
 }
 
@@ -922,7 +920,7 @@ function parseLines(txt){
 function normMatch(d){
   const x=d.data();if(!x||!Array.isArray(x.players))return null;
   return {id:d.id,date:String(x.date||""),time:String(x.time||"00:00"),map:String(x.map||"?"),alliance:+x.alliance||0,rebels:+x.rebels||0,
-    players:x.players.filter(p=>p&&p.name).map(p=>({name:String(p.name),team:p.team==="R"?"R":"A",k:+p.k||0,d:+p.d||0,a:+p.a||0,score:+p.score||0,mvp:!!p.mvp}))};
+    players:x.players.filter(p=>p&&p.name).map(p=>({name:String(p.name),team:p.team==="R"?"R":"A",k:+p.k||0,d:+p.d||0,a:+p.a||0,score:+p.score||0,mvp:!!p.mvp,excl:!!p.excl}))};
 }
 async function start(){
   if(window.EVA_DATA){const D=window.EVA_DATA;
