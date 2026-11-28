@@ -192,6 +192,22 @@ textarea{min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font
   .trend{font-size:11px}.trend .pl{font-size:10px}
   .note{font-size:24px} .phead h2{font-size:30px} .bignote{font-size:52px}
 }
+.fbtn{padding:7px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.fdot{background:var(--gold);color:#1A1405;border-radius:999px;font-size:11px;padding:0 6px;font-weight:800}
+#drawer{position:fixed;inset:0;z-index:50}
+.dov{position:absolute;inset:0;background:rgba(5,8,18,.6)}
+.dpanel{position:absolute;top:0;right:0;bottom:0;width:min(360px,92vw);background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.dhead,.dfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dfoot{border-bottom:0;border-top:1px solid var(--line)}
+.dbody{flex:1;overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:18px}
+.dbody h4{margin:12px 0 8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:6px 11px;font:600 12px var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.plist{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.plist label{padding:7px 2px;border-bottom:1px solid var(--line)}
+.dbody .muted.small{margin:6px 0 0}
 @media (prefers-reduced-motion:no-preference){.row,.card,.pick{transition:background .15s,border-color .15s}}
 </style>
 
@@ -225,6 +241,9 @@ const MONTHS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.
 const dShort=iso=>{const [y,m,d]=iso.split("-").map(Number);return d+" "+MONTHS[m-1];};
 const PALETTE=["#F2C14E","#4F8CFF","#3DD68C","#FF6B6B","#B48CFF","#4FD1D9","#FF9F43","#F78FB3","#A3CB38","#C8D6E5"];
 
+const VDEF={from:null,to:null,outliers:true,first:false,hide:[]};
+let V=(()=>{try{return Object.assign({},VDEF,JSON.parse(localStorage.getItem("eva-view")||"{}"));}catch(e){return Object.assign({},VDEF);}})();
+function saveV(){try{localStorage.setItem("eva-view",JSON.stringify(V));}catch(e){}}
 const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:null,canEdit:false,db:null,view:"classement",player:null,filter:"all",chartOff:{},teamSel:null,teamOpts:null,teamBeg:true,teamMode:"auto",manual:{},sample:null,imgOK:false,imports:[],importBusy:false,arg:null};
 let C=null; // computed model
 
@@ -257,7 +276,7 @@ function notesAt(sorted,lim,players){
   const P={};
   for(const m of sorted){ if(m._s>lim) continue; const w=m._s+1;
     const tAvg={};for(const t of ["A","R"]){const tp=m.players.filter(x=>x.team===t);tAvg[t]=tp.length?tp.reduce((a,b)=>a+b.score,0)/tp.length:0;}
-    for(const p of m.players){ const o=P[p.name]||(P[p.name]={n:0,ws:0,wsc:0,wk:0,wd:0,wm:0,wt:0,per:{}});
+    for(const p of m.players){ if(p.out) continue; const o=P[p.name]||(P[p.name]={n:0,ws:0,wsc:0,wk:0,wd:0,wm:0,wt:0,per:{}});
       const share=tAvg[p.team]>0?p.score/tAvg[p.team]:1;
       o.n++;o.ws+=w;o.wsc+=w*p.score;o.wk+=w*p.k;o.wd+=w*p.d;o.wm+=w*(p.mvp?1:0);o.wt+=w*share;(o.per[m._s]||(o.per[m._s]=[])).push(p.score);}
   }
@@ -282,12 +301,42 @@ function notesAt(sorted,lim,players){
   }
   return out;
 }
+
+/* Écarte les matchs qui faussent la note : rodage (1er match) et matchs atypiques (règle des boîtes à moustaches) */
+function markOutliers(ms,firstKey){
+  const by={};
+  [...ms].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(m=>m.players.forEach(p=>{p.out=null;(by[p.name]||(by[p.name]=[])).push({m,p,kd:p.k/Math.max(p.d,1),sc:p.score});}));
+  let nOut=0;
+  const q=(arr,t)=>{const a=[...arr].sort((x,y)=>x-y),i=(a.length-1)*t,lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo);};
+  for(const list of Object.values(by)){
+    let rest=list;
+    const fk0=firstKey[list[0].p.name];
+    if(V.first&&fk0&&fk0.count>=4){const f=list.findIndex(x=>x.m===fk0.m);if(f>=0){list[f].p.out="rodage";nOut++;rest=list.filter((_,i)=>i!==f);}}
+    if(!V.outliers||rest.length<5) continue;
+    const fence=k=>{const v=rest.map(x=>x[k]),q1=q(v,.25),q3=q(v,.75),iqr=Math.max(q3-q1,k==="kd"?.3:100);return {lo:q1-3*iqr,hi:q3+3*iqr,iqr};};
+    const fk=fence("kd"),fs=fence("sc"),medS=q(rest.map(r=>r.sc),.5);
+    // K/D hors norme ET score qui va dans le même sens (évite d'écarter un 9/0 au score normal), ou score seul très hors norme
+    const cand=rest.map(x=>{
+      const kdLow=x.kd<fk.lo&&x.sc<medS-fs.iqr, kdHigh=x.kd>fk.hi&&x.sc>medS+fs.iqr;
+      const sev=Math.max(kdLow?(fk.lo-x.kd)/fk.iqr:0,kdHigh?(x.kd-fk.hi)/fk.iqr:0,x.sc<fs.lo?(fs.lo-x.sc)/fs.iqr:0,x.sc>fs.hi?(x.sc-fs.hi)/fs.iqr:0);
+      return {x,sev,low:kdLow||x.sc<fs.lo};}).filter(c=>c.sev>0).sort((a,b)=>b.sev-a.sev);
+    cand.slice(0,Math.floor(rest.length/5)).forEach(c=>{c.x.p.out=c.low?"atypique (bas)":"atypique (haut)";nOut++;});
+  }
+  return {n:nOut};
+}
 function aliasMap(){const m={};for(const p of Object.values(state.players)){m[p.name.toLowerCase()]=p.name;(p.aliases||[]).forEach(a=>m[String(a).toLowerCase()]=p.name);}return m;}
 function compute(){
   const am=aliasMap();
   const hid=new Set(Object.values(state.players).filter(p=>p.hidden).map(p=>p.name));
   state.matches=state.rawMatches.map(m=>({...m,players:m.players.map(p=>({...p,orig:p.name,name:am[p.name.toLowerCase()]||p.name})).filter(p=>!hid.has(p.name))}));
-  const {sorted,sessions}=buildSessions(state.matches);
+  const all=buildSessions(state.matches);
+  const N0=all.sessions.length;
+  const allLabels=all.sessions.map(x=>x.label);
+  const from=Math.max(0,Math.min(V.from==null?0:V.from,N0-1)),to=Math.max(from,Math.min(V.to==null?N0-1:V.to,N0-1));
+  const inRange=N0?state.matches.filter(m=>m._s>=from&&m._s<=to):[];
+  const firstKey={};[...state.matches].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(m=>m.players.forEach(p=>{const f=firstKey[p.name]||(firstKey[p.name]={m,count:0});f.count++;}));
+  const outInfo=markOutliers(inRange,firstKey);
+  const {sorted,sessions}=buildSessions(inRange);
   const N=sessions.length;
   const names=new Set(Object.values(state.players).filter(p=>!p.hidden).map(p=>p.name));
   sorted.forEach(m=>m.players.forEach(p=>names.add(p.name)));
@@ -318,7 +367,7 @@ function compute(){
   const rc=list=>{const now=list.map(p=>p.name);const before=list.filter(p=>p.prevNote!=null).slice().sort((a,b)=>b.prevNote-a.prevNote).map(p=>p.name);return n=>{const b=before.indexOf(n);return b<0?null:b-now.indexOf(n);};};
   const rcAll=rc(ranked),rcCoh=rc(ranked.filter(p=>p.cohesion));
   ranked.forEach(p=>{p.moveAll=rcAll(p.name);p.moveCoh=p.cohesion?rcCoh(p.name):null;});
-  C={sorted,sessions,N,pl,ranked};
+  C={sorted,sessions,N,pl,ranked,N0,allLabels,from,to,outInfo};
 }
 
 /* ---------- render helpers ---------- */
@@ -345,6 +394,7 @@ function render(){
   const v=state.view;
   if(!C.sorted.length&&v!=="gerer"){$app.innerHTML=`<div class="empty"><h2>Aucun match pour l’instant</h2><p>Envoie tes scoreboards à Claude ou ajoute un match dans l’onglet Gérer : le classement se remplit tout seul.</p></div>`;return;}
   if(v==="classement") renderBoard();
+  if(v!=="classement"&&drawerEl&&!drawerEl.hidden) closeDrawer();
   else if(v==="joueur") renderPlayer();
   else if(v==="sessions") renderSessions();
   else if(v==="session") renderSession();
@@ -373,7 +423,9 @@ function tags(p){return (p.estimated?'<span class="tag est">Estimé</span>':"")+
 
 /* ---------- classement ---------- */
 function renderBoard(){
-  const list=C.ranked.filter(p=>state.filter==="all"||p.cohesion);
+  const hide=new Set(V.hide);
+  const custom=C.from>0||C.to<C.N0-1;
+  const list=C.ranked.filter(p=>(state.filter==="all"||p.cohesion)&&!hide.has(p.name)&&(!custom||p.n>0));
   const rows=list.map((p,i)=>`<button class="row ${i===0?"top1":""}" data-p="${esc(p.slug)}">
     <div class="pos">${i+1}</div>
     <div class="who"><div class="nm">${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</div>
@@ -385,15 +437,20 @@ function renderBoard(){
   const chartPlayers=list.filter(p=>p.series.length>1).slice(0,10);
   $app.innerHTML=`
   <div class="tools"><h2 style="margin:0">Classement</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <div class="seg" role="group" aria-label="Joueurs affichés">
       <button data-f="coh" aria-pressed="${state.filter==="coh"}">Groupe</button>
-      <button data-f="all" aria-pressed="${state.filter==="all"}">Tous les joueurs</button></div></div>
+      <button data-f="all" aria-pressed="${state.filter==="all"}">Tous les joueurs</button></div>
+    <button class="btn ghost fbtn" id="openF" aria-haspopup="dialog">${FICON} Filtres${customCount()?` <span class="fdot">${customCount()}</span>`:""}</button></div></div>
+  ${viewNote()}
   <div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Courbe</span><span><span class="lg">Depuis la dernière session</span><span class="sh">Depuis dernière session</span></span><span>Note</span></div>
   <div class="lb">${rows||'<div class="empty">Aucun joueur dans ce filtre.</div>'}</div>
   <p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>
   ${chartPlayers.length?`<h2>Évolution des notes</h2><div class="panel">${multiChart(chartPlayers)}<div class="legend">${chartPlayers.map((p,i)=>`<button data-tog="${esc(p.slug)}" aria-pressed="${!state.chartOff[p.slug]}"><i style="background:${PALETTE[i%PALETTE.length]}"></i>${esc(p.name)}</button>`).join("")}</div></div>`:""}`;
   $app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>go("joueur-"+b.dataset.p));
   $app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{state.filter=b.dataset.f;render();});
+  document.getElementById("openF").onclick=openDrawer;
+  const rv=document.getElementById("resetV");if(rv)rv.onclick=()=>{V=Object.assign({},VDEF);saveV();render();};
   $app.querySelectorAll("[data-tog]").forEach(b=>b.onclick=()=>{state.chartOff[b.dataset.tog]=!state.chartOff[b.dataset.tog];render();});
 }
 function multiChart(players){
@@ -410,6 +467,68 @@ function multiChart(players){
   return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Évolution de la note par session">${g}</svg>`;
 }
 
+
+/* ---------- panneau Filtres ---------- */
+const FICON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+function customCount(){let n=0;if(V.from!=null&&V.from>0)n++;if(V.to!=null&&C&&V.to<C.N0-1)n++;if(!V.outliers)n++;if(V.first)n++;if(V.hide.length)n++;return n;}
+function viewNote(){
+  const bits=[];
+  if(C.from>0||C.to<C.N0-1) bits.push(`période : ${esc(C.allLabels[C.from])} → ${esc(C.allLabels[C.to])}`);
+  if(V.hide.length) bits.push(`${V.hide.length} joueur${V.hide.length>1?"s":""} masqué${V.hide.length>1?"s":""}`);
+  if(!V.outliers) bits.push("matchs atypiques comptés");
+  if(V.first) bits.push("1er match ignoré");
+  const ex=C.outInfo.n?`<span>${C.outInfo.n} match${C.outInfo.n>1?"s":""} écarté${C.outInfo.n>1?"s":""} du calcul (valeurs atypiques${V.first?" ou rodage":""}).</span>`:"";
+  if(!bits.length) return ex?`<p class="muted small" style="margin:-4px 0 8px">${ex}</p>`:"";
+  return `<div class="notice" style="margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span><b>Vue personnalisée</b> · ${bits.join(" · ")}. ${ex}</span><button class="btn ghost" id="resetV">Revenir à la vue officielle</button></div>`;
+}
+let drawerEl=null;
+function openDrawer(){
+  if(!drawerEl){drawerEl=document.createElement("div");drawerEl.id="drawer";document.body.appendChild(drawerEl);}
+  drawerEl.hidden=false;renderDrawer();document.body.style.overflow="hidden";
+  setTimeout(()=>{const c=drawerEl.querySelector("#closeF");c&&c.focus();},30);
+}
+function closeDrawer(){if(drawerEl)drawerEl.hidden=true;document.body.style.overflow="";const b=document.getElementById("openF");b&&b.focus();}
+function renderDrawer(){
+  if(!drawerEl||drawerEl.hidden) return;
+  const hide=new Set(V.hide),opts=C.allLabels.map((l,i)=>`<option value="${i}">${esc(l)}</option>`).join("");
+  const players=Object.values(C.pl).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+  const quick=[["Tout",0,C.N0-1],["3 dernières sessions",Math.max(0,C.N0-3),C.N0-1],["Dernière session",C.N0-1,C.N0-1]];
+  drawerEl.innerHTML=`<div class="dov" data-close></div>
+  <aside class="dpanel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+   <div class="dhead"><h3 id="dTitle" style="margin:0">Filtres</h3><button class="btn ghost" id="closeF" aria-label="Fermer les filtres">Fermer</button></div>
+   <div class="dbody">
+    <section><h4>Période</h4>
+     <div class="chips">${quick.map(([l,a,b])=>`<button class="chip" data-q="${a},${b}" aria-pressed="${C.from===a&&C.to===b}">${l}</button>`).join("")}</div>
+     <div class="fr" style="margin-top:8px"><label>Du<select id="vFrom">${opts}</select></label><label>Au<select id="vTo">${opts}</select></label></div>
+     <p class="muted small">Les notes, flèches et courbes sont recalculées uniquement avec les sessions choisies.</p></section>
+    <section><h4>Calcul</h4>
+     <label class="chk"><input type="checkbox" id="vOut" ${V.outliers?"checked":""}> Écarter les matchs atypiques</label>
+     <p class="muted small" style="margin:2px 0 8px 24px">Un match dont le K/D ou le score est très loin des habitudes du joueur (exemple : K/D de 0,3 alors qu’il tourne entre 1,2 et 1,5, ou 4,3 alors qu’il tourne à 0,5) n’est pas compté. Il faut au moins 5 matchs, et au plus 1 match sur 5 est écarté.</p>
+     <label class="chk"><input type="checkbox" id="vFirst" ${V.first?"checked":""}> Ignorer le tout premier match (rodage)</label>
+     <p class="muted small" style="margin:2px 0 0 24px">Pour ne pas pénaliser la découverte des armes, des spots et des grenades. Seulement pour les joueurs qui ont au moins 4 matchs.</p></section>
+    <section><h4>Joueurs affichés <span class="muted small" style="font-weight:500;text-transform:none;letter-spacing:0">${players.length-hide.size} / ${players.length}</span></h4>
+     <div class="chips"><button class="chip" id="allOn">Tout cocher</button><button class="chip" id="allOff">Tout décocher</button><button class="chip" id="cohOnly">SNAIC seulement</button></div>
+     <div class="plist">${players.map(p=>`<label class="chk"><input type="checkbox" data-pn="${esc(p.name)}" ${hide.has(p.name)?"":"checked"}> ${esc(p.name)} <span class="muted small">${fmt(p.note)}</span></label>`).join("")}</div></section>
+   </div>
+   <div class="dfoot"><button class="btn ghost" id="dReset">Vue officielle</button><button class="btn" id="dDone">Voir le classement</button></div>
+  </aside>`;
+  const d=drawerEl,set=()=>{saveV();render();renderDrawer();};
+  d.querySelector("#vFrom").value=C.from;d.querySelector("#vTo").value=C.to;
+  d.querySelectorAll("[data-close]").forEach(x=>x.onclick=closeDrawer);
+  d.querySelector("#closeF").onclick=closeDrawer;d.querySelector("#dDone").onclick=closeDrawer;
+  d.querySelector("#dReset").onclick=()=>{V=Object.assign({},VDEF);set();};
+  d.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.q.split(",").map(Number);V.from=a;V.to=c;set();});
+  d.querySelector("#vFrom").onchange=e=>{V.from=+e.target.value;if(V.to!=null&&V.to<V.from)V.to=V.from;set();};
+  d.querySelector("#vTo").onchange=e=>{V.to=+e.target.value;if(V.from!=null&&V.from>V.to)V.from=V.to;set();};
+  d.querySelector("#vOut").onchange=e=>{V.outliers=e.target.checked;set();};
+  d.querySelector("#vFirst").onchange=e=>{V.first=e.target.checked;set();};
+  d.querySelectorAll("[data-pn]").forEach(i=>i.onchange=()=>{const h=new Set(V.hide);i.checked?h.delete(i.dataset.pn):h.add(i.dataset.pn);V.hide=[...h];set();});
+  d.querySelector("#allOn").onclick=()=>{V.hide=[];set();};
+  d.querySelector("#allOff").onclick=()=>{V.hide=players.map(p=>p.name);set();};
+  d.querySelector("#cohOnly").onclick=()=>{V.hide=players.filter(p=>!p.cohesion).map(p=>p.name);set();};
+  d.querySelector(".dpanel").onkeydown=e=>{if(e.key==="Escape")closeDrawer();};
+}
+
 /* ---------- joueur ---------- */
 function renderPlayer(){
   const p=Object.values(C.pl).find(x=>x.slug===state.player);
@@ -417,7 +536,7 @@ function renderPlayer(){
   const above=C.ranked[p.rank-2];
   const goal=above?`Prochain objectif : dépasser <b>${esc(above.name)}</b>, ${fmt(above.note-p.note,1)} point${above.note-p.note>=2?"s":""} au-dessus (${p.rank-1}<sup>e</sup>).`:`<b>Numéro 1 du classement.</b> ${C.ranked[1]?`${esc(C.ranked[1].name)} est à ${fmt(p.note-C.ranked[1].note,1)} point${p.note-C.ranked[1].note>=2?"s":""}.`:""}`;
   const crit=p.sc?CRIT.map(([k,l])=>[l+" · "+Math.round(W[k]*100)+" %",k]).map(([l,k])=>`<div class="crit"><span class="l">${l}</span><span class="bar"><i style="width:${p.sc[k]}%"></i></span><span class="n">${fmt(p.sc[k])}</span></div>`).join(""):'<p class="muted">Pas encore assez de matchs : la note vient de l’estimation de l’organisateur.</p>';
-  const rows=[...p.ms].reverse().map(x=>`<tr><td>${esc(dShort(x.m.date))} ${esc(x.m.time)}</td><td><a href="#match-${esc(x.m.id)}" style="color:var(--fg)">${esc(x.m.map)}</a></td><td class="${x.won?"w":"l"}">${x.won?"V":"D"}</td><td>${x.p.k} / ${x.p.d} / ${x.p.a}</td><td>${x.p.score}${x.p.mvp?' <span class="mvp">MVP</span>':""}</td></tr>`).join("");
+  const rows=[...p.ms].reverse().map(x=>`<tr><td>${esc(dShort(x.m.date))} ${esc(x.m.time)}</td><td><a href="#match-${esc(x.m.id)}" style="color:var(--fg)">${esc(x.m.map)}</a></td><td class="${x.won?"w":"l"}">${x.won?"V":"D"}</td><td>${x.p.k} / ${x.p.d} / ${x.p.a}</td><td>${x.p.score}${x.p.mvp?' <span class="mvp">MVP</span>':""}${x.p.out?` <span class="tag prov" title="Non compté dans la note">écarté : ${esc(x.p.out)}</span>`:""}</td></tr>`).join("");
   $app.innerHTML=`<button class="back" id="bk">← Classement</button>
   <div class="phead"><div><h2>${esc(p.name)}</h2><div class="muted">${p.aliases.length?`Pseudo EVA : ${esc(p.aliases.join(", "))} · `:""}${p.rank}<sup>e</sup> sur ${C.ranked.length} ${tags(p)}${p.cohesion?'<span class="tag coh">Groupe</span>':""}</div></div>
     <div class="bignote"><small>Note</small>${fmt(p.note)}</div></div>
