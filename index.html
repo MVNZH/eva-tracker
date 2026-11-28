@@ -222,6 +222,23 @@ a.ti:hover{color:var(--gold)}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.ttrack{animation:none;white-space:normal;flex-wrap:wrap;padding:6px 12px}.tdup{display:none}}
 @media (max-width:720px){.tlab{font-size:10px;padding:8px 10px}.ticker{font-size:12.5px}.tdate{display:none}}
+.nmf{display:flex;align-items:center;min-width:0}.nmt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdgs{display:inline-flex;gap:2px;margin-left:6px;flex:none}
+.bdg{font-size:14px;line-height:1;cursor:pointer;border-radius:4px;padding:1px}
+.bdg:focus-visible{outline:2px solid var(--gold)}
+.bpop{position:fixed;z-index:60;background:var(--panel2);border:1px solid var(--gold);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.4);pointer-events:none}
+.bpe{font-size:26px;line-height:1}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.bcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;cursor:pointer}
+.bcard:hover{border-color:var(--gold)}
+.bcard .be{font-size:28px;line-height:1.1}.bcard .bn{font-weight:700;font-size:12.5px}.bcard .bc{font-size:11px;color:var(--gold);font-weight:700}
+.bcard.locked{opacity:.45}.bcard.locked .be{filter:grayscale(1)}.bcard.locked .bc{color:var(--muted)}
+.objs{display:flex;flex-direction:column;gap:6px}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.obj .oe{font-size:22px;text-align:center}.obj .ol{font-size:12px;font-weight:700;color:var(--muted);text-align:right;white-space:nowrap}
+.obar{height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}.obar i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.obj.done{border-color:var(--up)}.obj.done .obar i{background:var(--up)}.obj.done .ol{color:var(--up)}
+@media (max-width:520px){.obj .ol{white-space:normal;max-width:90px}.bdg{font-size:12px;padding:0}.bdgs{margin-left:4px;gap:1px}.bdgs .bdg:nth-child(n+3){display:none}}
 @media (prefers-reduced-motion:no-preference){.row,.card,.pick{transition:background .15s,border-color .15s}}
 </style>
 
@@ -377,7 +394,8 @@ function compute(){
   const rc=list=>{const now=list.map(p=>p.name);const before=list.filter(p=>p.prevNote!=null).slice().sort((a,b)=>b.prevNote-a.prevNote).map(p=>p.name);return n=>{const b=before.indexOf(n);return b<0?null:b-now.indexOf(n);};};
   const rcAll=rc(ranked),rcCoh=rc(ranked.filter(p=>p.cohesion));
   ranked.forEach(p=>{p.moveAll=rcAll(p.name);p.moveCoh=p.cohesion?rcCoh(p.name):null;});
-  C={sorted,sessions,N,pl,ranked,N0,allLabels,from,to,outInfo};
+  C={sorted,sessions,N,pl,ranked,N0,allLabels,from,to,outInfo,hist};
+  computeBadges();
 }
 
 /* ---------- render helpers ---------- */
@@ -402,6 +420,7 @@ function render(){
   compute();
   document.getElementById("meta").textContent=C.N?`${C.sorted.length} matchs · ${C.N} sessions · mis à jour le ${window.EVA_DATA?window.EVA_DATA.updated:""}`:"Aucun match enregistré";
   const v=state.view;
+  hidePop();
   renderTicker(v);
   if(!C.sorted.length&&v!=="gerer"){$app.innerHTML=`<div class="empty"><h2>Aucun match pour l’instant</h2><p>Envoie tes scoreboards à Claude ou ajoute un match dans l’onglet Gérer : le classement se remplit tout seul.</p></div>`;return;}
   if(v==="classement") renderBoard();
@@ -432,6 +451,88 @@ function spark(p){
 }
 function tags(p){return (p.estimated?'<span class="tag est">Estimé</span>':"")+(p.provisional?'<span class="tag prov">Provisoire</span>':"");}
 
+
+
+/* ---------- hauts faits & objectifs ---------- */
+const BADGES=[
+ ["fire","🔥","En feu","1000 points ou plus sur un match"],
+ ["ice","🧊","Intouchable","8 kills ou plus avec 0 ou 1 mort sur un match"],
+ ["skull","💀","Exterminateur","15 kills ou plus sur un match"],
+ ["crown","👑","Couronné","MVP d’un match"],
+ ["hat","🎩","Coup du chapeau","3 MVP dans la même soirée"],
+ ["angel","😇","Ange gardien","5 assists ou plus sur un match"],
+ ["shield","🛡️","Pilier","Score au moins 1,5× la moyenne de ses coéquipiers sur une soirée"],
+ ["team","🤝","Roi du collectif","Plus d’assists de la soirée"],
+ ["hero","🦸","MVP malgré la défaite","MVP d’un match perdu"],
+ ["unbeat","🏆","Invaincu","Toutes ses parties gagnées sur une soirée (3 minimum)"],
+ ["rocket","🚀","Fusée","+5 points de note ou plus en une session"],
+ ["climb","📈","Grimpeur","Gagne 3 places ou plus au classement en une session"],
+ ["star","⭐","Nouveau record","Bat son meilleur score personnel sur un match"],
+ ["comeback","🔄","Remontada","Note en hausse après 2 sessions en baisse"],
+ ["vet","🎖️","Vétéran","25, 50 puis 100 matchs joués"],
+ ["loyal","📅","Assidu","Présent à 5 sessions d’affilée"],
+ ["first","🥇","Numéro 1","Termine une session en tête du classement"],
+ ["wall","🧱","Mur de briques","K/D de 2 ou plus sur une soirée entière"]];
+const BMAP=Object.fromEntries(BADGES.map(b=>[b[0],b]));
+function computeBadges(){
+  const sessScore={},rankAt=[];
+  C.hist.forEach((h,i)=>{const r=Object.entries(h).filter(([,v])=>!v.estimated&&v.n>0).sort((a,b)=>b[1].note-a[1].note).map(e=>e[0]);rankAt[i]=r;});
+  // assists max per session
+  const astMax=C.sessions.map(s=>{const by={};s.matches.forEach(m=>m.players.forEach(p=>by[p.name]=(by[p.name]||0)+p.a));return {by,max:Math.max(0,...Object.values(by))};});
+  for(const p of Object.values(C.pl)){
+    const B={},add=(id,when,extra)=>{const o=B[id]||(B[id]={id,count:0,last:-1});o.count++;if(when>o.last)o.last=when;if(extra)o.extra=extra;};
+    let best=-1,seen=0;
+    p.ms.forEach((x,k)=>{const q=x.p,t=x.m._s*100+k;
+      if(q.score>=1000)add("fire",t);if(q.k>=8&&q.d<=1)add("ice",t);if(q.k>=15)add("skull",t);if(q.mvp)add("crown",t);if(q.a>=5)add("angel",t);if(q.mvp&&!x.won)add("hero",t);
+      if(seen>=3&&q.score>best)add("star",t);best=Math.max(best,q.score);seen++;
+      if(seen===25||seen===50||seen===100)add("vet",t,seen+" matchs");});
+    const bySess={};p.ms.forEach(x=>(bySess[x.m._s]||(bySess[x.m._s]=[])).push(x));
+    for(const [si,list] of Object.entries(bySess)){const i=+si,t=i*100+99;
+      if(list.filter(x=>x.p.mvp).length>=3)add("hat",t);
+      const sh=list.map(x=>{const tp=x.m.players.filter(y=>y.team===x.p.team);const avg=tp.reduce((a,b)=>a+b.score,0)/Math.max(tp.length,1);return avg?x.p.score/avg:1;});
+      if(list.length>=2&&sh.reduce((a,b)=>a+b,0)/sh.length>=1.5)add("shield",t);
+      const am=astMax[i];if(am.max>0&&am.by[p.name]===am.max)add("team",t);
+      if(list.length>=3&&list.every(x=>x.won))add("unbeat",t);
+      const K=list.reduce((a,b)=>a+b.p.k,0),D=list.reduce((a,b)=>a+b.p.d,0);if(list.length>=2&&K/Math.max(D,1)>=2)add("wall",t);
+      if(rankAt[i]&&rankAt[i][0]===p.name)add("first",t);
+      if(i>0&&rankAt[i-1]){const a=rankAt[i-1].indexOf(p.name),b=rankAt[i].indexOf(p.name);if(a>=0&&b>=0&&a-b>=3)add("climb",t);}
+    }
+    const se=p.series;for(let j=1;j<se.length;j++){const t=se[j].i*100+99;if(se[j].note-se[j-1].note>=5)add("rocket",t);
+      if(j>=3&&se[j-2].note<se[j-3].note&&se[j-1].note<se[j-2].note&&se[j].note>se[j-1].note)add("comeback",t);}
+    const played=[...new Set(p.ms.map(x=>x.m._s))].sort((a,b)=>a-b);let run=1;for(let j=1;j<played.length;j++){run=played[j]===played[j-1]+1?run+1:1;if(run===5)add("loyal",played[j]*100+99);}
+    p.badges=Object.values(B).sort((a,b)=>b.last-a.last);
+    p.lastBadges=p.badges.filter(b=>Math.floor(b.last/100)===C.N-1);
+  }
+}
+function bdg(id,cls=""){const b=BMAP[id];return `<span class="bdg ${cls}" tabindex="0" role="button" data-bdg="${id}" aria-label="${esc(b[2])} : ${esc(b[3])}">${b[1]}</span>`;}
+function objectives(p){
+  const above=C.ranked[p.rank-2],maps=[...new Set(C.sorted.map(m=>m.map))],won=new Set(p.ms.filter(x=>x.won).map(x=>x.m.map));
+  return [
+   ["🎯","Le cap des 60","Atteindre une note de 60",p.note,60,fmt(p.note)+" / 60"],
+   ["💯","Club des 1000","Faire un match à 1000 points",p.best?p.best.p.score:0,1000,(p.best?p.best.p.score:0)+" / 1000 pts"],
+   ["⚔️","Centurion","100 kills cumulés",p.K,100,p.K+" / 100 kills"],
+   ["🤝","Esprit d’équipe","50 assists cumulés",p.A,50,p.A+" / 50 assists"],
+   ["👑","Collectionneur","5 MVP cumulés",p.M,5,p.M+" / 5 MVP"],
+   ["📈","Rattrapage",above?`Dépasser ${above.name}`:"Rester numéro 1",above?p.note:1,above?above.note:1,above?`${fmt(above.note-p.note,1)} pt${above.note-p.note>=2?"s":""} à combler`:"Tu es en tête"],
+   ["🗺️","Globe-trotter","Gagner au moins une fois sur chaque carte",won.size,maps.length,won.size+" / "+maps.length+" cartes"]];
+}
+function objHTML(list){return `<div class="objs">${list.map(([e,n,d,v,max,lab])=>{const pc=Math.max(0,Math.min(100,100*v/Math.max(max,1e-9))),done=pc>=100;
+  return `<div class="obj ${done?"done":""}"><span class="oe" aria-hidden="true">${e}</span><div class="ot"><div><b>${esc(n)}</b> <span class="muted small">${esc(d)}</span></div><div class="obar"><i style="width:${pc}%"></i></div></div><span class="ol">${done?"✅ Réussi":esc(lab)}</span></div>`;}).join("")}</div>`;}
+let popEl=null;
+function showPop(el){
+  const b=BMAP[el.dataset.bdg];if(!b)return;
+  if(!popEl){popEl=document.createElement("div");popEl.className="bpop";popEl.setAttribute("role","tooltip");document.body.appendChild(popEl);}
+  popEl.innerHTML=`<div class="bpe">${b[1]}</div><div><b>${esc(b[2])}</b><div>${esc(b[3])}</div>${el.dataset.n?`<div class="muted small">Obtenu ${el.dataset.n} fois</div>`:""}</div>`;
+  popEl.hidden=false;const r=el.getBoundingClientRect(),w=Math.min(260,innerWidth-24);popEl.style.width=w+"px";
+  let x=r.left+r.width/2-w/2;x=Math.max(12,Math.min(x,innerWidth-w-12));popEl.style.left=x+"px";
+  const h=popEl.offsetHeight;popEl.style.top=(r.top>h+16?r.top-h-8:r.bottom+8)+"px";
+}
+function hidePop(){if(popEl)popEl.hidden=true;}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bdg]");if(t){e.preventDefault();e.stopPropagation();showPop(t);}else hidePop();},true);
+document.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest("[data-bdg]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();showPop(t);}if(e.key==="Escape")hidePop();},true);
+document.addEventListener("mouseover",e=>{const t=e.target.closest&&e.target.closest("[data-bdg]");if(t&&matchMedia("(hover:hover)").matches)showPop(t);});
+document.addEventListener("mouseout",e=>{const t=e.target.closest&&e.target.closest("[data-bdg]");if(t&&matchMedia("(hover:hover)").matches)hidePop();});
+addEventListener("scroll",hidePop,{passive:true});
 
 /* ---------- bandeau des hauts faits de la dernière session ---------- */
 function highlights(){
@@ -483,7 +584,7 @@ function renderBoard(){
   const moveOf=(p,i)=>{const k=before.indexOf(p.name);return k<0?null:k-i;};
   const rows=list.map((p,i)=>`<button class="row ${i===0?"top1":""}" data-p="${esc(p.slug)}">
     <div class="pos">${i+1}</div>
-    <div class="who"><div class="nm">${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</div>
+    <div class="who"><div class="nm nmf"><span class="nmt">${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(p.badges||[]).length?`<span class="bdgs">${p.badges.slice(0,3).map(b=>bdg(b.id)).join("")}</span>`:""}</div>
       <div class="sub">${p.estimated&&!p.n?"Pas encore de match":`${p.sessions} session${p.sessions>1?"s":""} · ${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · K/D ${fmt(p.K/Math.max(p.D,1),2)} · ${p.M} MVP`}</div>
       <div class="meter"><i class="${p.estimated?"est":""}" style="width:${Math.max(2,Math.min(100,p.note))}%"></i></div></div>
     <div class="spark">${spark(p)}</div>
@@ -603,6 +704,9 @@ function renderPlayer(){
     ${stat("Sessions",`${p.sessions} / ${C.N}`)}${stat("Matchs",p.n)}${stat("Pts / match",fmt(p.pts/Math.max(p.n,1)))}${stat("K/D",fmt(p.K/Math.max(p.D,1),2))}${stat("MVP",p.M)}${stat("Victoires",p.n?fmt(100*p.wins/p.n)+" %":"–")}${stat("Meilleur match",p.best?p.best.p.score:"–")}
   </div>
   <div class="goal">${goal}</div>
+  <h2>Hauts faits <span class="muted small" style="font-family:var(--body);text-transform:none;letter-spacing:0">${(p.badges||[]).length} / ${BADGES.length} débloqués</span></h2>
+  <div class="bgrid">${BADGES.map(b=>{const got=(p.badges||[]).find(x=>x.id===b[0]);return `<div class="bcard ${got?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}" ${got?`data-n="${got.count}"`:""}><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${got?(got.count>1?"×"+got.count:"Obtenu")+(got.extra?" · "+esc(got.extra):""):"À débloquer"}</span></div>`;}).join("")}</div>
+  <h2>Objectifs</h2>${objHTML(objectives(p))}
   <div class="two" style="margin-top:10px">
     <div class="panel"><h3>Détail de la note</h3>${crit}</div>
     <div class="panel"><h3>Note par session</h3>${p.series.length?playerChart(p):'<p class="muted">Aucune session jouée.</p>'}</div>
@@ -747,6 +851,11 @@ function renderChallenges(){
   const duels=coh.map(p=>{const i=C.ranked.indexOf(p),a=C.ranked[i-1];return a?`<div class="mi"><div class="t"><b>${esc(p.name)}</b> <span class="muted">vise</span> <b>${esc(a.name)}</b></div><span class="muted">${fmt(a.note-p.note,1)} pt${a.note-p.note>=2?"s":""} d’écart</span></div>`:"";}).join("");
   $app.innerHTML=`<h2>Défis</h2><p class="muted" style="margin-top:-4px">Calculés sur la dernière session (${esc(sess.label)}) et sur toute la saison. Ils changent à chaque nouvel envoi de matchs.</p>
   <div class="grid">${cards.map(([k,p,d])=>`<div class="card" tabindex="0" role="link" data-p="${esc(p.slug)}"><span class="k">${k}</span><span class="v">${esc(p.name)}</span><span class="d">${esc(d)}</span></div>`).join("")}</div>
+  <h2>Hauts faits de la dernière session</h2>
+  ${(()=>{const got=Object.values(C.pl).flatMap(p=>(p.lastBadges||[]).map(b=>({p,b})));return got.length?`<div class="mlist">${got.map(({p,b})=>`<div class="mi"><div class="t">${bdg(b.id)} <a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a> · ${esc(BMAP[b.id][2])}</div><span class="muted small">${esc(BMAP[b.id][3])}</span></div>`).join("")}</div>`:'<p class="muted">Aucun haut fait débloqué lors de la dernière session.</p>';})()}
+  <h2>Objectif de groupe</h2>${(()=>{const K=C.sorted.reduce((a,m)=>a+m.players.reduce((x,p)=>x+p.k,0),0);return objHTML([["👥","Défi de groupe","Le groupe cumule 1000 kills sur la saison",K,1000,K+" / 1000 kills"]]);})()}
+  <h2>Tous les hauts faits</h2><p class="muted" style="margin-top:-4px">Touche un badge pour voir ce qu’il récompense.</p>
+  <div class="bgrid">${BADGES.map(b=>{const n=Object.values(C.pl).filter(p=>(p.badges||[]).some(x=>x.id===b[0])).length;return `<div class="bcard ${n?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${n?n+" joueur"+(n>1?"s":""):"Personne encore"}</span></div>`;}).join("")}</div>
   ${duels?`<h2>Duels du groupe</h2><p class="muted" style="margin-top:-4px">Le joueur juste au-dessus dans le classement, et l’écart à combler.</p><div class="mlist">${duels}</div>`:""}`;
   $app.querySelectorAll("[data-p]").forEach(c=>{c.onclick=()=>go("joueur-"+c.dataset.p);c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go("joueur-"+c.dataset.p);}};});
 }
