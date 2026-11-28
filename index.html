@@ -239,6 +239,33 @@ a.ti:hover{color:var(--gold)}
 .obar{height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}.obar i{display:block;height:100%;background:var(--blue);border-radius:3px}
 .obj.done{border-color:var(--up)}.obj.done .obar i{background:var(--up)}.obj.done .ol{color:var(--up)}
 @media (max-width:520px){.obj .ol{white-space:normal;max-width:90px}.bdg{font-size:12px;padding:0}.bdgs{margin-left:4px;gap:1px}.bdgs .bdg:nth-child(n+3){display:none}}
+.pos{display:flex;flex-direction:column;align-items:center;gap:2px}
+.lvl{display:inline-block;font:700 10px/1 var(--body);letter-spacing:0;padding:2px 3px;border-radius:4px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.lvl.inl{font-size:11px;padding:2px 5px;margin-right:4px;vertical-align:1px}
+.lvl.big{font:800 22px/1 var(--display);padding:8px 10px;border-radius:8px}
+.skin .lvl,.lvl.skin,.skin.lvl{border-color:var(--sk);color:var(--sk)}
+.row.skin{border-left:3px solid var(--sk)}
+.row.sk-or .nmt,.row.sk-diamant .nmt,.row.sk-neon .nmt,.row.sk-legende .nmt,.skname{color:var(--sk)}
+.row.sk-neon,.row.sk-legende{box-shadow:0 0 0 1px var(--sk),0 0 14px -4px var(--sk)}
+.ttl{color:var(--gold);font-weight:700}
+.ptitle{font:700 18px var(--display);color:var(--gold);letter-spacing:.3px;margin:2px 0 4px}
+.pg1{display:flex;gap:12px;align-items:center}
+.sktrack{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:10px}
+.skc{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--dim);text-align:center}
+.skc i{width:100%;height:8px;border-radius:4px;background:var(--line)}
+.skc.on{color:var(--fg)}.skc.on i{background:var(--sk)}.skc.cur i{outline:2px solid var(--fg);outline-offset:1px}
+.skc small{font-weight:500;color:var(--dim);font-size:9.5px}
+.bdg.t2{background:#2A2147}.bdg.t3{background:#3A3116;box-shadow:0 0 0 1px #F2C14E inset}
+.tier{font-size:11px;font-weight:700;white-space:nowrap}
+.bcard{position:relative;border-top-width:3px}.bcard.t1{border-top-color:#4F8CFF}.bcard.t2{border-top-color:#B48CFF}.bcard.t3{border-top-color:#F2C14E}
+.btier{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
+.bcard.t1 .btier{color:#4F8CFF}.bcard.t2 .btier{color:#B48CFF}.bcard.t3 .btier{color:#F2C14E}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(5,8,18,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;max-width:440px;width:100%;max-height:100%;overflow:auto}
+.mbox img{display:block;width:100%;height:auto;border-radius:8px}
+.mact{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+@media (max-width:520px){.row .lvl{font-size:9px;padding:1px 2px}.row{grid-template-columns:24px minmax(0,1fr) 46px 66px 40px}.lbh{grid-template-columns:24px minmax(0,1fr) 46px 66px 40px}.sktrack{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}}
 @media (prefers-reduced-motion:no-preference){.row,.card,.pick{transition:background .15s,border-color .15s}}
 </style>
 
@@ -353,6 +380,13 @@ function markOutliers(ms,firstKey){
 }
 function aliasMap(){const m={};for(const p of Object.values(state.players)){m[p.name.toLowerCase()]=p.name;(p.aliases||[]).forEach(a=>m[String(a).toLowerCase()]=p.name);}return m;}
 function compute(){
+  if(V.from==null&&V.to==null){computeCore();return;}
+  const f=V.from,t=V.to;V.from=V.to=null;computeCore();
+  const keep={},titles=C.titles;for(const p of Object.values(C.pl))keep[p.name]=p.prog;
+  V.from=f;V.to=t;computeCore();
+  for(const p of Object.values(C.pl))if(keep[p.name])p.prog=keep[p.name];C.titles=titles;
+}
+function computeCore(){
   const am=aliasMap();
   const hid=new Set(Object.values(state.players).filter(p=>p.hidden).map(p=>p.name));
   state.matches=state.rawMatches.map(m=>({...m,players:m.players.map(p=>({...p,orig:p.name,name:am[p.name.toLowerCase()]||p.name})).filter(p=>!hid.has(p.name))}));
@@ -396,6 +430,7 @@ function compute(){
   ranked.forEach(p=>{p.moveAll=rcAll(p.name);p.moveCoh=p.cohesion?rcCoh(p.name):null;});
   C={sorted,sessions,N,pl,ranked,N0,allLabels,from,to,outInfo,hist};
   computeBadges();
+  computeProgress();
 }
 
 /* ---------- render helpers ---------- */
@@ -412,7 +447,7 @@ function route(){
   if(state.view==="gerer"&&!state.canEdit) state.view="classement";
   render();window.scrollTo(0,0);
 }
-window.addEventListener("hashchange",route);
+window.addEventListener("hashchange",()=>{closeCard();route();});
 
 function render(){
   setNav();
@@ -454,57 +489,186 @@ function tags(p){return (p.estimated?'<span class="tag est">Estimé</span>':"")+
 
 
 /* ---------- hauts faits & objectifs ---------- */
+const TIERS={1:{k:"rare",n:"Rare",c:"#4F8CFF",xp:5},2:{k:"epic",n:"Épique",c:"#B48CFF",xp:15},3:{k:"leg",n:"Légendaire",c:"#F2C14E",xp:30}};
 const BADGES=[
- ["fire","🔥","En feu","1000 points ou plus sur un match"],
- ["ice","🧊","Intouchable","8 kills ou plus avec 0 ou 1 mort sur un match"],
- ["skull","💀","Exterminateur","15 kills ou plus sur un match"],
- ["crown","👑","Couronné","MVP d’un match"],
- ["hat","🎩","Coup du chapeau","3 MVP dans la même soirée"],
- ["angel","😇","Ange gardien","5 assists ou plus sur un match"],
- ["shield","🛡️","Pilier","Score au moins 1,5× la moyenne de ses coéquipiers sur une soirée"],
- ["team","🤝","Roi du collectif","Plus d’assists de la soirée"],
- ["hero","🦸","MVP malgré la défaite","MVP d’un match perdu"],
- ["unbeat","🏆","Invaincu","Toutes ses parties gagnées sur une soirée (3 minimum)"],
- ["rocket","🚀","Fusée","+5 points de note ou plus en une session"],
- ["climb","📈","Grimpeur","Gagne 3 places ou plus au classement en une session"],
- ["star","⭐","Nouveau record","Bat son meilleur score personnel sur un match"],
- ["comeback","🔄","Remontada","Note en hausse après 2 sessions en baisse"],
- ["vet","🎖️","Vétéran","25, 50 puis 100 matchs joués"],
- ["loyal","📅","Assidu","Présent à 5 sessions d’affilée"],
- ["first","🥇","Numéro 1","Termine une session en tête du classement"],
- ["wall","🧱","Mur de briques","K/D de 2 ou plus sur une soirée entière"]];
+ ["fire","🔥","En feu","1000 points ou plus sur un match",1],
+ ["shield","🛡️","Pilier","Score au moins 1,6× la moyenne de ses coéquipiers sur la soirée (2 matchs minimum)",1],
+ ["hero","🦸","MVP malgré la défaite","MVP d’un match perdu",1],
+ ["unbeat","🏆","Invaincu","Tous ses matchs gagnés sur la soirée (4 minimum)",1],
+ ["skull","💀","Exterminateur","15 kills ou plus sur un match",2],
+ ["ice","🧊","Intouchable","8 kills ou plus avec 0 ou 1 mort sur un match",2],
+ ["wall","🧱","Mur de briques","K/D de 2 ou plus sur toute la soirée (2 matchs minimum)",2],
+ ["hat","🎩","Coup du chapeau","3 MVP dans la même soirée",3],
+ ["ghost","👻","Fantôme","Aucune mort sur un match, avec au moins 5 kills",3],
+ ["record","🌟","Record absolu","Bat le meilleur score de match de tout le groupe",3]];
 const BMAP=Object.fromEntries(BADGES.map(b=>[b[0],b]));
 function computeBadges(){
-  const sessScore={},rankAt=[];
-  C.hist.forEach((h,i)=>{const r=Object.entries(h).filter(([,v])=>!v.estimated&&v.n>0).sort((a,b)=>b[1].note-a[1].note).map(e=>e[0]);rankAt[i]=r;});
-  // assists max per session
-  const astMax=C.sessions.map(s=>{const by={};s.matches.forEach(m=>m.players.forEach(p=>by[p.name]=(by[p.name]||0)+p.a));return {by,max:Math.max(0,...Object.values(by))};});
+  // record absolu : meilleur score du match au-dessus du record du groupe jusque-là
+  const recBy={};let gb=-1;
+  C.sorted.forEach(m=>{const top=Math.max(-1,...m.players.map(p=>p.score));if(gb>=0&&top>gb)m.players.forEach(p=>{if(p.score===top)recBy[m.id+"|"+p.name]=1;});gb=Math.max(gb,top);});
+  const bst={};
   for(const p of Object.values(C.pl)){
-    const B={},add=(id,when,extra)=>{const o=B[id]||(B[id]={id,count:0,last:-1});o.count++;if(when>o.last)o.last=when;if(extra)o.extra=extra;};
-    let best=-1,seen=0;
-    p.ms.forEach((x,k)=>{const q=x.p,t=x.m._s*100+k;
-      if(q.score>=1000)add("fire",t);if(q.k>=8&&q.d<=1)add("ice",t);if(q.k>=15)add("skull",t);if(q.mvp)add("crown",t);if(q.a>=5)add("angel",t);if(q.mvp&&!x.won)add("hero",t);
-      if(seen>=3&&q.score>best)add("star",t);best=Math.max(best,q.score);seen++;
-      if(seen===25||seen===50||seen===100)add("vet",t,seen+" matchs");});
+    const B={},ev=[],add=(id,s,k,extra)=>{const t=s*100+k,o=B[id]||(B[id]={id,count:0,last:-1});o.count++;if(t>o.last)o.last=t;if(extra)o.extra=extra;ev.push([id,s]);};
+    let best=-1,seen=0;p.recs=[];
+    p.ms.forEach((x,k)=>{const q=x.p,s=x.m._s;
+      if(q.score>=1000)add("fire",s,k);if(q.k>=8&&q.d<=1)add("ice",s,k);if(q.k>=15)add("skull",s,k);if(q.mvp&&!x.won)add("hero",s,k);
+      if(q.d===0&&q.k>=5)add("ghost",s,k);if(recBy[x.m.id+"|"+p.name])add("record",s,k,q.score+" pts");
+      if(seen>=3&&q.score>best)p.recs.push(s);best=Math.max(best,q.score);seen++;});
     const bySess={};p.ms.forEach(x=>(bySess[x.m._s]||(bySess[x.m._s]=[])).push(x));
-    for(const [si,list] of Object.entries(bySess)){const i=+si,t=i*100+99;
-      if(list.filter(x=>x.p.mvp).length>=3)add("hat",t);
+    for(const [si,list] of Object.entries(bySess)){const i=+si;
+      if(list.filter(x=>x.p.mvp).length>=3)add("hat",i,99);
       const sh=list.map(x=>{const tp=x.m.players.filter(y=>y.team===x.p.team);const avg=tp.reduce((a,b)=>a+b.score,0)/Math.max(tp.length,1);return avg?x.p.score/avg:1;});
-      if(list.length>=2&&sh.reduce((a,b)=>a+b,0)/sh.length>=1.5)add("shield",t);
-      const am=astMax[i];if(am.max>0&&am.by[p.name]===am.max)add("team",t);
-      if(list.length>=3&&list.every(x=>x.won))add("unbeat",t);
-      const K=list.reduce((a,b)=>a+b.p.k,0),D=list.reduce((a,b)=>a+b.p.d,0);if(list.length>=2&&K/Math.max(D,1)>=2)add("wall",t);
-      if(rankAt[i]&&rankAt[i][0]===p.name)add("first",t);
-      if(i>0&&rankAt[i-1]){const a=rankAt[i-1].indexOf(p.name),b=rankAt[i].indexOf(p.name);if(a>=0&&b>=0&&a-b>=3)add("climb",t);}
+      if(list.length>=2&&sh.reduce((a,b)=>a+b,0)/sh.length>=1.6)add("shield",i,99);
+      if(list.length>=4&&list.every(x=>x.won))add("unbeat",i,99);
+      const K=list.reduce((a,b)=>a+b.p.k,0),D=list.reduce((a,b)=>a+b.p.d,0);if(list.length>=2&&K/Math.max(D,1)>=2)add("wall",i,99);
     }
-    const se=p.series;for(let j=1;j<se.length;j++){const t=se[j].i*100+99;if(se[j].note-se[j-1].note>=5)add("rocket",t);
-      if(j>=3&&se[j-2].note<se[j-3].note&&se[j-1].note<se[j-2].note&&se[j].note>se[j-1].note)add("comeback",t);}
-    const played=[...new Set(p.ms.map(x=>x.m._s))].sort((a,b)=>a-b);let run=1;for(let j=1;j<played.length;j++){run=played[j]===played[j-1]+1?run+1:1;if(run===5)add("loyal",played[j]*100+99);}
-    p.badges=Object.values(B).sort((a,b)=>b.last-a.last);
+    const tier=id=>BMAP[id][4];
+    p.badges=Object.values(B).sort((a,b)=>tier(b.id)-tier(a.id)||b.last-a.last);
+    p.bev=ev;
     p.lastBadges=p.badges.filter(b=>Math.floor(b.last/100)===C.N-1);
+    p.badges.forEach(b=>bst[b.id]=(bst[b.id]||0)+1);
   }
+  C.bstat=bst;C.bpool=Object.values(C.pl).filter(p=>p.n>0).length;
 }
-function bdg(id,cls=""){const b=BMAP[id];return `<span class="bdg ${cls}" tabindex="0" role="button" data-bdg="${id}" aria-label="${esc(b[2])} : ${esc(b[3])}">${b[1]}</span>`;}
+
+/* ---------- progression : XP, niveaux, skins, titres, contrats ---------- */
+const XP={match:10,win:5,mvp:10,rec:3,contract:15};
+const LMAX=30;
+const xpAt=L=>40*(L-1)+2.5*(L-1)*(L-2);
+const levelOf=xp=>{let L=1;while(L<LMAX&&xp>=xpAt(L+1))L++;return L;};
+const SKINS=[[5,"bronze","Bronze","#CD7F32","Cadre bronze"],[10,"argent","Argent","#C8D6E5","Cadre argent"],[15,"or","Or","#F2C14E","Cadre or et pseudo doré"],[20,"diamant","Diamant","#4FD1D9","Cadre diamant et pseudo coloré"],[25,"neon","Néon","#FF4FD8","Cadre néon lumineux"],[30,"legende","Légende","#FF9F43","Cadre Légende et couronne"]];
+const SKMAP=Object.fromEntries(SKINS.map(s=>[s[1],s]));
+function skinOf(p){const g=p&&p.prog;if(!g)return null;const un=SKINS.filter(s=>g.level>=s[0]);if(g.skinPref==="none")return null;if(g.skinPref&&un.some(s=>s[1]===g.skinPref))return SKMAP[g.skinPref];return un.length?un[un.length-1]:null;}
+const skAttr=p=>{const k=skinOf(p);return k?{cls:`skin sk-${k[1]}`,st:`--sk:${k[3]}`,k}:{cls:"",st:"",k:null};};
+const hashS=s=>{let h=2166136261;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+const TITLES=[
+ ["mur","Le Mur","Meilleur K/D de la saison",p=>p.K/Math.max(p.D,1),v=>"K/D "+fmt(v,2)],
+ ["altruiste","L’Altruiste","Le plus d’assists par match",p=>p.A/Math.max(p.n,1),v=>fmt(v,1)+" assists par match"],
+ ["clutch","Le Clutch","Le plus de MVP dans un match perdu",p=>p.prog.mvpLoss,v=>v+" MVP en défaite"],
+ ["revenant","Le Revenant","Plus forte progression de note depuis sa 1re session",p=>p.series.length>=3?p.series[p.series.length-1].note-p.series[0].note:null,v=>"+"+fmt(v,1)+" pts de note"],
+ ["pilier","Le Pilier","Le plus de sessions jouées",p=>p.sessions+p.n/1000,v=>Math.floor(v)+" sessions"]];
+function contractFor(p,si){
+  const pr=p.ms.filter(x=>x.m._s<si),n=pr.length,sum=f=>pr.reduce((a,x)=>a+f(x.p),0);
+  let tk=4,td=4,ta=2,ts=400,tkd=1;
+  if(n>=3){const K=sum(q=>q.k),D=sum(q=>q.d);
+    tk=Math.max(3,Math.ceil(K/n*1.3));td=Math.max(1,Math.floor(D/n*.6));ta=Math.max(2,Math.ceil(sum(q=>q.a)/n*1.5));
+    ts=Math.max(300,Math.round(sum(q=>q.score)/n*1.2/50)*50);tkd=Math.max(1,Math.round(K/Math.max(D,1)*1.15*10)/10);}
+  const pool=[
+   {t:`Fais ${tk} kills ou plus sur un match`,ok:l=>l.some(x=>x.p.k>=tk)},
+   {t:`Termine un match avec ${td} mort${td>1?"s":""} ou moins (et au moins 3 kills)`,ok:l=>l.some(x=>x.p.d<=td&&x.p.k>=3)},
+   {t:`Fais ${ta} assists ou plus sur un match`,ok:l=>l.some(x=>x.p.a>=ta)},
+   {t:`Dépasse ${fmt(ts)} points sur un match`,ok:l=>l.some(x=>x.p.score>=ts)},
+   {t:`Finis la soirée avec un K/D de ${fmt(tkd,1)} ou plus`,ok:l=>{const K=l.reduce((a,x)=>a+x.p.k,0),D=l.reduce((a,x)=>a+x.p.d,0);return l.length>=2&&K/Math.max(D,1)>=tkd;}}];
+  return pool[hashS(p.name+"|"+si)%pool.length];
+}
+function computeProgress(){
+  const N=C.N;
+  for(const p of Object.values(C.pl)){
+    const xs=new Array(Math.max(N,1)).fill(0),bySess={};
+    p.ms.forEach(x=>{xs[x.m._s]+=XP.match+(x.won?XP.win:0)+(x.p.mvp?XP.mvp:0);(bySess[x.m._s]||(bySess[x.m._s]=[])).push(x);});
+    (p.recs||[]).forEach(s=>xs[s]+=XP.rec);
+    (p.bev||[]).forEach(([id,s])=>xs[s]+=TIERS[BMAP[id][4]].xp);
+    const contracts=Object.entries(bySess).map(([si,l])=>{const c=contractFor(p,+si),ok=c.ok(l);if(ok)xs[+si]+=XP.contract;return {si:+si,t:c.t,ok};}).sort((a,b)=>a.si-b.si);
+    const xp=xs.reduce((a,b)=>a+b,0),xpLast=N?xs[N-1]:0;
+    const meta=Object.values(state.players).find(m=>m.name===p.name)||{};
+    p.prog={xp,level:levelOf(xp),levelBefore:levelOf(xp-xpLast),xpLast,contracts,next:contractFor(p,N).t,skinPref:meta.skin||null,
+      mvpLoss:p.ms.filter(x=>x.p.mvp&&!x.won).length,title:null};
+  }
+  const el=Object.values(C.pl).filter(p=>!p.estimated&&p.n>=6),taken=new Set();C.titles=[];
+  for(const t of TITLES){const c=el.filter(p=>!taken.has(p.name)).map(p=>[p,t[3](p)]).filter(e=>e[1]!=null&&e[1]>0).sort((a,b)=>b[1]-a[1])[0];
+    if(c){taken.add(c[0].name);c[0].prog.title=t;C.titles.push({t,name:c[0].name,slug:c[0].slug,v:c[1]});}}
+}
+function lvlChip(p,cls=""){const g=p.prog;if(!g)return "";const k=skinOf(p);return `<span class="lvl ${cls}" title="Niveau ${g.level}${k?" · skin "+k[2]:""}">${k&&k[1]==="legende"?"♛ ":""}N${g.level}</span>`;}
+function progHTML(p){
+  const g=p.prog,k=skinOf(p),L=g.level,lo=xpAt(L),hi=xpAt(Math.min(L+1,LMAX)),pc=L>=LMAX?100:100*(g.xp-lo)/Math.max(hi-lo,1),nx=SKINS.find(s=>s[0]>L);
+  return `<div class="panel"><h3>Niveau et skins</h3>
+   <div class="pg1"><span class="lvl big ${k?"skin":""}" style="${k?"--sk:"+k[3]:""}">${k&&k[1]==="legende"?"♛ ":""}Niv ${L}</span>
+   <div style="flex:1;min-width:0"><div><b>${fmt(g.xp)} XP</b> <span class="muted small">${L>=LMAX?"niveau maximum":`encore ${fmt(hi-g.xp)} XP avant le niveau ${L+1}`}</span></div><div class="obar"><i style="width:${pc}%"></i></div></div></div>
+   <div class="sktrack">${SKINS.map(s=>`<span class="skc ${L>=s[0]?"on":""} ${k&&k[1]===s[1]?"cur":""}" style="--sk:${s[3]}" title="${esc(s[4])}"><i aria-hidden="true"></i>${s[2]}<small>niv ${s[0]}</small></span>`).join("")}</div>
+   <p class="muted small" style="margin:8px 0 0">${nx?`Prochain skin : <b>${nx[2]}</b> au niveau ${nx[0]}. `:"Tous les skins sont débloqués. "}${p.playedLast&&g.xpLast?`+${g.xpLast} XP à la dernière session. `:""}XP : match joué +${XP.match} · victoire +${XP.win} · MVP +${XP.mvp} · haut fait +5 à +30 · contrat réussi +${XP.contract} · record perso +${XP.rec}.</p></div>`;
+}
+const PKEY=(a,b)=>a<b?a+"|"+b:b+"|"+a;
+function pairStats(){
+  if(C._pairs)return C._pairs;const P={};
+  for(const m of C.sorted){const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R"),ps=m.players;
+    for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){let a=ps[i],b=ps[j];if(b.name<a.name)[a,b]=[b,a];if(a.name===b.name)continue;
+      const o=P[PKEY(a.name,b.name)]||(P[PKEY(a.name,b.name)]={a:a.name,b:b.name,tn:0,tw:0,vn:0,va:0,vb:0});
+      if(a.team===b.team){o.tn++;if(w===a.team)o.tw++;}else{o.vn++;if(w===a.team)o.va++;else if(w===b.team)o.vb++;}}}
+  return C._pairs=P;
+}
+function h2h(pn,qn){const o=pairStats()[PKEY(pn,qn)];if(!o)return {tn:0,tw:0,vn:0,vw:0,vl:0};return pn===o.a?{tn:o.tn,tw:o.tw,vn:o.vn,vw:o.va,vl:o.vb}:{tn:o.tn,tw:o.tw,vn:o.vn,vw:o.vb,vl:o.va};}
+function rivalHTML(p){
+  const rival=C.ranked[p.rank-2]||C.ranked[p.rank];
+  const others=Object.values(C.pl).filter(q=>q.name!==p.name).map(q=>({q,h:h2h(p.name,q.name)}));
+  const nem=others.filter(e=>e.h.vn>=3&&e.h.vw<e.h.vl).sort((a,b)=>a.h.vw/a.h.vn-b.h.vw/b.h.vn||b.h.vn-a.h.vn)[0];
+  const duo=others.filter(e=>e.h.tn>=3&&e.h.tw/e.h.tn>.5).sort((a,b)=>b.h.tw/b.h.tn-a.h.tw/a.h.tn||b.h.tn-a.h.tn)[0];
+  const L=[];
+  if(rival){const h=h2h(p.name,rival.name),up=rival.rank<p.rank;
+    L.push(`<div class="mi"><div class="t">🎯 <b>Rival : <a href="#joueur-${esc(rival.slug)}" style="color:var(--fg)">${esc(rival.name)}</a></b> <span class="muted small">${up?`juste au-dessus, ${fmt(rival.note-p.note,1)} pt d’écart`:`juste derrière, à ${fmt(p.note-rival.note,1)} pt`}</span></div><span class="muted small">${h.vn?`Face-à-face : <b style="color:var(--fg)">${h.vw} V – ${h.vl} D</b>`:"Jamais affrontés"}${h.tn?` · ensemble : ${h.tw} V sur ${h.tn}`:""}</span></div>`);}
+  if(nem)L.push(`<div class="mi"><div class="t">😈 <b>Bête noire : <a href="#joueur-${esc(nem.q.slug)}" style="color:var(--fg)">${esc(nem.q.name)}</a></b></div><span class="muted small">${nem.h.vw} V – ${nem.h.vl} D en équipes adverses</span></div>`);
+  if(duo)L.push(`<div class="mi"><div class="t">🤝 <b>Meilleur duo : <a href="#joueur-${esc(duo.q.slug)}" style="color:var(--fg)">${esc(duo.q.name)}</a></b></div><span class="muted small">${duo.h.tw} victoires sur ${duo.h.tn} matchs ensemble</span></div>`);
+  return L.length?`<div class="mlist">${L.join("")}</div>`:'<p class="muted">Pas encore assez de matchs en commun avec les autres joueurs.</p>';
+}
+function contractHTML(p){
+  const g=p.prog,lastC=g.contracts[g.contracts.length-1],ok=g.contracts.filter(c=>c.ok).length;
+  return `<div class="panel"><h3>Contrat</h3>
+   <div class="goal" style="margin-top:0">📜 <b>Prochaine session :</b> ${esc(g.next)} <span class="muted small">(+${XP.contract} XP)</span></div>
+   ${lastC?`<p class="muted small" style="margin:8px 0 0">Dernier contrat (${esc(C.sessions[lastC.si].label)}) : « ${esc(lastC.t)} » — ${lastC.ok?'<b style="color:var(--up)">réussi ✅</b>':'<b style="color:var(--down)">raté</b>'}. ${ok} contrat${ok>1?"s":""} réussi${ok>1?"s":""} sur ${g.contracts.length}.</p>`:'<p class="muted small" style="margin:8px 0 0">Calculé sur ta propre moyenne : il est aussi accessible à un débutant qu’à un joueur confirmé.</p>'}</div>`;
+}
+function contractsText(){
+  const list=Object.values(C.pl).filter(p=>p.ms.some(x=>x.m._s>=C.N-3)).sort((a,b)=>a.name.localeCompare(b.name));
+  return `📜 Contrats EVA – prochaine session\n\n${list.map(p=>`• ${p.name} : ${p.prog.next}`).join("\n")}\n\nContrat réussi = +${XP.contract} XP. Chaque contrat est calé sur la moyenne du joueur.`;
+}
+/* carte de saison (image partageable) */
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+async function seasonCard(p){
+  try{await document.fonts.ready;}catch(e){}
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  const k=skinOf(p),acc=k?k[3]:"#F2C14E",D='"Barlow Condensed","Arial Narrow",sans-serif',B='Inter,system-ui,sans-serif';
+  const T=(t,a,b,f,c,al="left")=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.fillText(t,a,b);};
+  x.fillStyle="#0B1020";x.fillRect(0,0,W,H);
+  x.lineWidth=14;x.strokeStyle=acc;rr(x,28,28,W-56,H-56,36);x.stroke();
+  const s0=C.sessions[0].label.split(" · ")[0],s1=C.sessions[C.N-1].label.split(" · ")[0];
+  T("EVA BATTLE ARENA · RÉCAP DE SAISON",90,130,`700 40px ${D}`,"#9AA4C6");
+  T(`${s0} → ${s1} · ${C.N} sessions`,90,180,`500 30px ${B}`,"#6D7699");
+  let fs=150;x.font=`800 ${fs}px ${D}`;while(x.measureText(p.name.toUpperCase()).width>W-180&&fs>60){fs-=6;x.font=`800 ${fs}px ${D}`;}
+  T(p.name.toUpperCase(),90,340,`800 ${fs}px ${D}`,k&&SKINS.indexOf(k)>=2?acc:"#EEF1FA");
+  T([p.prog.title?`« ${p.prog.title[1]} »`:null,`Niveau ${p.prog.level}`,k?`skin ${k[2]}`:null].filter(Boolean).join("  ·  "),90,405,`700 42px ${D}`,acc);
+  const box=(a,b,w,h,lab,val,sub)=>{x.fillStyle="#141B33";rr(x,a,b,w,h,22);x.fill();T(lab,a+28,b+52,`700 28px ${D}`,"#9AA4C6");T(val,a+28,b+h-(sub?62:34),`800 ${sub?84:72}px ${D}`,"#EEF1FA");if(sub)T(sub,a+28,b+h-24,`500 24px ${B}`,"#9AA4C6");};
+  box(90,460,440,210,"NOTE",fmt(p.note)+" / 100",`${p.rank}e sur ${C.ranked.length}`);
+  box(550,460,440,210,"EXPÉRIENCE",fmt(p.prog.xp)+" XP",`${p.prog.contracts.filter(c=>c.ok).length} contrat(s) réussi(s)`);
+  const st=[["MATCHS",p.n],["SESSIONS",p.sessions],["K/D",fmt(p.K/Math.max(p.D,1),2)],["MVP",p.M],["PTS / MATCH",fmt(p.pts/Math.max(p.n,1))],["VICTOIRES",p.n?fmt(100*p.wins/p.n)+" %":"–"]];
+  st.forEach(([l,v],i)=>box(90+(i%3)*306,700+Math.floor(i/3)*190,286,170,l,String(v)));
+  const lines=[];
+  if(p.best)lines.push(["🔥",`Meilleur match : ${p.best.p.score} pts · ${p.best.p.k}/${p.best.p.d}/${p.best.p.a} · ${p.best.m.map}`]);
+  const rb=(p.badges||[])[0];if(rb)lines.push([BMAP[rb.id][1],`Haut fait le plus rare : ${BMAP[rb.id][2]} (${TIERS[BMAP[rb.id][4]].n})`]);
+  const rv=C.ranked[p.rank-2]||C.ranked[p.rank];if(rv){const h=h2h(p.name,rv.name);lines.push(["🎯",`Rival : ${rv.name}${h.vn?` · ${h.vw} V – ${h.vl} D`:""}`]);}
+  lines.slice(0,3).forEach(([e,t],i)=>{T(e,90,1120+i*62,`40px ${B}`,"#EEF1FA");let f=34;x.font=`600 ${f}px ${B}`;while(x.measureText(t).width>W-250&&f>22){f-=2;x.font=`600 ${f}px ${B}`;}T(t,150,1120+i*62,`600 ${f}px ${B}`,"#EEF1FA");});
+  T("mvnzh.github.io/eva-tracker",W/2,1290,`500 26px ${B}`,"#6D7699","center");
+  return cv;
+}
+async function saveBlob(blob,name){
+  try{const d=window.claude&&typeof claude.use==="function"?await claude.use("downloads"):null;if(d){await d.save({filename:name,data:blob});return "ok";}}catch(e){if(e&&e.code==="declined")return "declined";if(e&&e.code&&e.code!=="unavailable")return "err";}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);return "ok";
+}
+async function openCard(p){
+  let m=document.getElementById("cardm");
+  if(!m){m=document.createElement("div");m.id="cardm";m.className="modal";document.body.appendChild(m);m.onclick=e=>{if(e.target===m)closeCard();};}
+  m.hidden=false;document.body.style.overflow="hidden";
+  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="Carte de saison"><p class="muted">Création de la carte…</p></div>`;
+  const cv=await seasonCard(p),url=cv.toDataURL("image/png"),blob=await new Promise(r=>cv.toBlob(r,"image/png")),fn=`EVA_${slug(p.name)}_saison.png`;
+  let file=null;try{file=new File([blob],fn,{type:"image/png"});}catch(e){}
+  const share=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
+  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="Carte de saison de ${esc(p.name)}"><img src="${url}" alt="Carte de saison de ${esc(p.name)}">
+   <div class="mact">${share?'<button class="btn" id="cshare">Partager</button>':""}<button class="btn ${share?"ghost":""}" id="csave">Télécharger</button><button class="btn ghost" id="cclose">Fermer</button></div>
+   <p class="muted small" style="margin:6px 0 0;text-align:center">Sur téléphone, tu peux aussi faire un appui long sur l’image pour l’enregistrer. <span class="msg" id="cmsg" role="status"></span></p></div>`;
+  document.getElementById("cclose").onclick=closeCard;document.getElementById("cclose").focus();
+  document.getElementById("csave").onclick=async()=>{const r=await saveBlob(blob,fn),el=document.getElementById("cmsg");if(el&&r==="err"){el.className="msg err";el.textContent="Téléchargement impossible ici : utilise l’appui long.";}};
+  if(share)document.getElementById("cshare").onclick=()=>navigator.share({files:[file],title:"Récap de saison EVA"}).catch(()=>{});
+}
+function closeCard(){const m=document.getElementById("cardm");if(m){m.hidden=true;m.innerHTML="";}document.body.style.overflow="";}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCard();});
+function bdg(id,cls=""){const b=BMAP[id];return `<span class="bdg t${b[4]} ${cls}" tabindex="0" role="button" data-bdg="${id}" aria-label="${esc(b[2])} : ${esc(b[3])}">${b[1]}</span>`;}
 function objectives(p){
   const above=C.ranked[p.rank-2],maps=[...new Set(C.sorted.map(m=>m.map))],won=new Set(p.ms.filter(x=>x.won).map(x=>x.m.map));
   return [
@@ -522,7 +686,8 @@ let popEl=null;
 function showPop(el){
   const b=BMAP[el.dataset.bdg];if(!b)return;
   if(!popEl){popEl=document.createElement("div");popEl.className="bpop";popEl.setAttribute("role","tooltip");document.body.appendChild(popEl);}
-  popEl.innerHTML=`<div class="bpe">${b[1]}</div><div><b>${esc(b[2])}</b><div>${esc(b[3])}</div>${el.dataset.n?`<div class="muted small">Obtenu ${el.dataset.n} fois</div>`:""}</div>`;
+  const tr=TIERS[b[4]],pc=C&&C.bpool?Math.round(100*(C.bstat[b[0]]||0)/C.bpool):null;
+  popEl.innerHTML=`<div class="bpe">${b[1]}</div><div><b>${esc(b[2])}</b> <span class="tier" style="color:${tr.c}">${tr.n} · +${tr.xp} XP</span><div>${esc(b[3])}</div>${pc!=null?`<div class="muted small">${pc} % des joueurs l’ont obtenu cette saison</div>`:""}</div>`;
   popEl.hidden=false;const r=el.getBoundingClientRect(),w=Math.min(260,innerWidth-24);popEl.style.width=w+"px";
   let x=r.left+r.width/2-w/2;x=Math.max(12,Math.min(x,innerWidth-w-12));popEl.style.left=x+"px";
   const h=popEl.offsetHeight;popEl.style.top=(r.top>h+16?r.top-h-8:r.bottom+8)+"px";
@@ -545,6 +710,10 @@ function highlights(){
   const mv=d.rows.slice().sort((a,b)=>b.mvp-a.mvp||b.pts-a.pts)[0];
   if(mv&&mv.mvp>=2) out.push(["👑",`${mv.name} enchaîne ${mv.mvp} MVP sur la soirée`,mv.slug]);
   else if(mv&&mv.mvp===1) out.push(["👑",`${mv.name} décroche le MVP`,mv.slug]);
+  Object.values(C.pl).filter(p=>p.playedLast).forEach(p=>(p.lastBadges||[]).filter(b=>BMAP[b.id][4]===3).forEach(b=>out.push([BMAP[b.id][1],`Légendaire : ${p.name} décroche « ${BMAP[b.id][2]} »`,p.slug])));
+  Object.values(C.pl).filter(p=>p.playedLast&&p.prog&&p.prog.level>p.prog.levelBefore).sort((a,b)=>b.prog.level-a.prog.level).forEach(p=>{const k=SKINS.find(s=>s[0]>p.prog.levelBefore&&s[0]<=p.prog.level);
+    if(k)out.push(["🎨",`${p.name} atteint le niveau ${p.prog.level} et débloque le skin ${k[2]}`,p.slug]);});
+  {const cs=Object.values(C.pl).filter(p=>p.playedLast&&p.prog).map(p=>p.prog.contracts[p.prog.contracts.length-1]).filter(c=>c&&c.si===C.N-1);if(cs.length)out.push(["📜",`${cs.filter(c=>c.ok).length} contrat${cs.filter(c=>c.ok).length>1?"s":""} réussi${cs.filter(c=>c.ok).length>1?"s":""} sur ${cs.length}`,null]);}
   let bm=null;d.rows.forEach(r=>{if(r.best&&(!bm||r.best.p.score>bm.p.score))bm={...r.best,name:r.name,slug:r.slug};});
   if(bm) out.push(["🔥",`Match de feu pour ${bm.name} : ${bm.p.score} pts (${bm.p.k}/${bm.p.d}/${bm.p.a}) sur ${bm.m.map}`,bm.slug]);
   // poids dans l'équipe sur la session
@@ -582,14 +751,14 @@ function renderBoard(){
   const list=C.ranked.filter(p=>(state.filter!=="custom"||mine.has(p.name))&&(!period||p.n>0));
   const before=list.filter(p=>p.prevNote!=null).slice().sort((a,b)=>b.prevNote-a.prevNote).map(p=>p.name);
   const moveOf=(p,i)=>{const k=before.indexOf(p.name);return k<0?null:k-i;};
-  const rows=list.map((p,i)=>`<button class="row ${i===0?"top1":""}" data-p="${esc(p.slug)}">
-    <div class="pos">${i+1}</div>
-    <div class="who"><div class="nm nmf"><span class="nmt">${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(p.lastBadges||[]).length?`<span class="bdgs">${p.lastBadges.slice(0,3).map(b=>bdg(b.id)).join("")}</span>`:""}</div>
-      <div class="sub">${p.estimated&&!p.n?"Pas encore de match":`${p.sessions} session${p.sessions>1?"s":""} · ${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · K/D ${fmt(p.K/Math.max(p.D,1),2)} · ${p.M} MVP`}</div>
+  const rows=list.map((p,i)=>{const sk=skAttr(p);return `<button class="row ${i===0?"top1":""} ${sk.cls}" style="${sk.st}" data-p="${esc(p.slug)}">
+    <div class="pos">${i+1}${lvlChip(p)}</div>
+    <div class="who"><div class="nm nmf"><span class="nmt">${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(p.lastBadges||[]).length?`<span class="bdgs">${p.lastBadges.slice(0,2).map(b=>bdg(b.id)).join("")}</span>`:""}</div>
+      <div class="sub">${p.prog&&p.prog.title?`<b class="ttl">${esc(p.prog.title[1])}</b> · `:""}${p.estimated&&!p.n?"Pas encore de match":`${p.sessions} session${p.sessions>1?"s":""} · ${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · K/D ${fmt(p.K/Math.max(p.D,1),2)} · ${p.M} MVP`}</div>
       <div class="meter"><i class="${p.estimated?"est":""}" style="width:${Math.max(2,Math.min(100,p.note))}%"></i></div></div>
     <div class="spark">${spark(p)}</div>
     ${trendHTML(p,moveOf(p,i))}
-    <div class="note">${fmt(p.note)}</div></button>`).join("");
+    <div class="note">${fmt(p.note)}</div></button>`;}).join("");
   const chartPlayers=list.filter(p=>p.series.length>1).slice(0,10);
   $app.innerHTML=`
   <div class="tools"><h2 style="margin:0">Classement</h2>
@@ -602,7 +771,7 @@ function renderBoard(){
   ${viewNote()}
   <div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Courbe</span><span><span class="lg">Depuis la dernière session</span><span class="sh">Depuis dernière session</span></span><span>Note</span></div>
   <div class="lb">${rows||'<div class="empty">Aucun joueur dans ce filtre.</div>'}</div>
-  <p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>
+  <p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Sous le rang : le niveau du joueur (N7 = niveau 7) ; la couleur du cadre est son skin. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>
   ${chartPlayers.length?`<h2>Évolution des notes</h2><div class="panel">${multiChart(chartPlayers)}<div class="legend">${chartPlayers.map((p,i)=>`<button data-tog="${esc(p.slug)}" aria-pressed="${!state.chartOff[p.slug]}"><i style="background:${PALETTE[i%PALETTE.length]}"></i>${esc(p.name)}</button>`).join("")}</div></div>`:""}`;
   $app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>go("joueur-"+b.dataset.p));
   $app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;
@@ -698,15 +867,18 @@ function renderPlayer(){
   const crit=p.sc?CRIT.map(([k,l])=>[l+" · "+Math.round(W[k]*100)+" %",k]).map(([l,k])=>`<div class="crit"><span class="l">${l}</span><span class="bar"><i style="width:${p.sc[k]}%"></i></span><span class="n">${fmt(p.sc[k])}</span></div>`).join(""):'<p class="muted">Pas encore assez de matchs : la note vient de l’estimation de l’organisateur.</p>';
   const rows=[...p.ms].reverse().map(x=>`<tr><td>${esc(dShort(x.m.date))} ${esc(x.m.time)}</td><td><a href="#match-${esc(x.m.id)}" style="color:var(--fg)">${esc(x.m.map)}</a></td><td class="${x.won?"w":"l"}">${x.won?"V":"D"}</td><td>${x.p.k} / ${x.p.d} / ${x.p.a}</td><td>${x.p.score}${x.p.mvp?' <span class="mvp">MVP</span>':""}${x.p.out?` <span class="tag prov" title="Non compté dans la note">écarté : ${esc(x.p.out)}</span>`:""}</td></tr>`).join("");
   $app.innerHTML=`<button class="back" id="bk">← Classement</button>
-  <div class="phead"><div><h2>${esc(p.name)}</h2><div class="muted">${p.aliases.length?`Pseudo EVA : ${esc(p.aliases.join(", "))} · `:""}${p.rank}<sup>e</sup> sur ${C.ranked.length} ${tags(p)}${p.cohesion?'<span class="tag coh">Groupe</span>':""}</div></div>
+  <div class="phead"><div><h2 class="${(skinOf(p)&&SKINS.indexOf(skinOf(p))>=2)?"skname":""}" style="${skAttr(p).st}">${esc(p.name)}</h2>${p.prog.title?`<div class="ptitle">« ${esc(p.prog.title[1])} » <span class="muted small">${esc(p.prog.title[2])}</span></div>`:""}<div class="muted">${lvlChip(p,"inl")} ${p.aliases.length?`Pseudo EVA : ${esc(p.aliases.join(", "))} · `:""}${p.rank}<sup>e</sup> sur ${C.ranked.length} ${tags(p)}${p.cohesion?'<span class="tag coh">Groupe</span>':""}</div></div>
     <div class="bignote"><small>Note</small>${fmt(p.note)}</div></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
     ${stat("Sessions",`${p.sessions} / ${C.N}`)}${stat("Matchs",p.n)}${stat("Pts / match",fmt(p.pts/Math.max(p.n,1)))}${stat("K/D",fmt(p.K/Math.max(p.D,1),2))}${stat("MVP",p.M)}${stat("Victoires",p.n?fmt(100*p.wins/p.n)+" %":"–")}${stat("Meilleur match",p.best?p.best.p.score:"–")}
   </div>
   <div class="goal">${goal}</div>
+  <div class="two" style="margin-top:10px">${progHTML(p)}${contractHTML(p)}</div>
+  <div class="tools" style="margin:10px 0 0"><span class="muted small">Ta carte de saison, à partager dans le groupe WhatsApp.</span><button class="btn" id="card">🎴 Ma carte de saison</button></div>
+  <h2>Rivalités</h2>${rivalHTML(p)}
   <h2>Hauts faits de la dernière session <span class="muted small" style="font-family:var(--body);text-transform:none;letter-spacing:0">${(p.lastBadges||[]).length} / ${BADGES.length}</span></h2>
   <p class="muted" style="margin-top:-4px">${p.playedLast?`Session du ${esc(C.sessions[C.N-1].label)}. Ils sont remis en jeu à chaque nouvelle session.`:`${esc(p.name)} n’a pas joué la dernière session (${esc(C.sessions[C.N-1].label)}).`}</p>
-  <div class="bgrid">${BADGES.map(b=>{const got=(p.lastBadges||[]).find(x=>x.id===b[0]),ever=(p.badges||[]).find(x=>x.id===b[0]);return `<div class="bcard ${got?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${got?"Obtenu"+(got.extra?" · "+esc(got.extra):""):ever?"Déjà obtenu cette saison":"À débloquer"}</span></div>`;}).join("")}</div>
+  <div class="bgrid">${BADGES.map(b=>{const got=(p.lastBadges||[]).find(x=>x.id===b[0]),ever=(p.badges||[]).find(x=>x.id===b[0]);return `<div class="bcard t${b[4]} ${got?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="btier">${TIERS[b[4]].n}</span><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${got?"Obtenu"+(got.extra?" · "+esc(got.extra):""):ever?"Déjà obtenu cette saison":"À débloquer"}</span></div>`;}).join("")}</div>
   <h2>Objectifs</h2>${objHTML(objectives(p))}
   <div class="two" style="margin-top:10px">
     <div class="panel"><h3>Détail de la note</h3>${crit}</div>
@@ -715,6 +887,7 @@ function renderPlayer(){
   ${p.per.length?`<div class="panel" style="margin-top:10px"><h3>Points par match, session par session</h3>${barChart(p)}</div>`:""}
   ${rows?`<h2>Ses matchs</h2><div class="tbl"><table><thead><tr><th>Date</th><th>Carte</th><th>Rés.</th><th>K / D / A</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table></div>`:""}`;
   document.getElementById("bk").onclick=()=>go("classement");
+  document.getElementById("card").onclick=()=>openCard(p);
 }
 const stat=(k,v)=>`<div class="card"><span class="k">${k}</span><span class="v" style="font-size:24px;color:var(--fg)">${esc(v)}</span></div>`;
 function playerChart(p){
@@ -852,12 +1025,25 @@ function renderChallenges(){
   const duels=coh.map(p=>{const i=C.ranked.indexOf(p),a=C.ranked[i-1];return a?`<div class="mi"><div class="t"><b>${esc(p.name)}</b> <span class="muted">vise</span> <b>${esc(a.name)}</b></div><span class="muted">${fmt(a.note-p.note,1)} pt${a.note-p.note>=2?"s":""} d’écart</span></div>`:"";}).join("");
   $app.innerHTML=`<h2>Défis</h2><p class="muted" style="margin-top:-4px">Calculés sur la dernière session (${esc(sess.label)}) et sur toute la saison. Ils changent à chaque nouvel envoi de matchs.</p>
   <div class="grid">${cards.map(([k,p,d])=>`<div class="card" tabindex="0" role="link" data-p="${esc(p.slug)}"><span class="k">${k}</span><span class="v">${esc(p.name)}</span><span class="d">${esc(d)}</span></div>`).join("")}</div>
+  ${C.titles&&C.titles.length?`<h2>Titres de la saison</h2><p class="muted" style="margin-top:-4px">Un seul détenteur par titre, et un seul titre par joueur. Ils changent de main dès que quelqu’un fait mieux (6 matchs minimum).</p>
+  <div class="mlist">${C.titles.map(e=>`<div class="mi"><div class="t"><b class="ttl">${esc(e.t[1])}</b> · <a href="#joueur-${esc(e.slug)}" style="color:var(--fg);font-weight:700">${esc(e.name)}</a></div><span class="muted small">${esc(e.t[2])} · ${esc(e.t[4](e.v))}</span></div>`).join("")}</div>`:""}
+  <h2>Contrats de la prochaine session</h2><p class="muted" style="margin-top:-4px">Un objectif par joueur, calé sur sa propre moyenne. Réussi = +${XP.contract} XP.</p>
+  <div class="mlist">${Object.values(C.pl).filter(p=>p.ms.some(x=>x.m._s>=C.N-3)).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<div class="mi"><div class="t"><a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a></div><span class="muted small">${esc(p.prog.next)}</span></div>`).join("")}</div>
+  <div class="tools" style="margin:8px 0 0"><span></span><button class="btn ghost" id="cpc">Copier les contrats pour WhatsApp</button></div><textarea id="cpctxt" hidden readonly style="width:100%;min-height:140px;margin-top:6px"></textarea>
   <h2>Hauts faits de la dernière session</h2>
   ${(()=>{const got=Object.values(C.pl).flatMap(p=>(p.lastBadges||[]).map(b=>({p,b})));return got.length?`<div class="mlist">${got.map(({p,b})=>`<div class="mi"><div class="t">${bdg(b.id)} <a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a> · ${esc(BMAP[b.id][2])}</div><span class="muted small">${esc(BMAP[b.id][3])}</span></div>`).join("")}</div>`:'<p class="muted">Aucun haut fait débloqué lors de la dernière session.</p>';})()}
-  <h2>Objectif de groupe</h2>${(()=>{const K=C.sorted.reduce((a,m)=>a+m.players.reduce((x,p)=>x+p.k,0),0);return objHTML([["👥","Défi de groupe","Le groupe cumule 1000 kills sur la saison",K,1000,K+" / 1000 kills"]]);})()}
-  <h2>Tous les hauts faits</h2><p class="muted" style="margin-top:-4px">Ils sont attribués sur la dernière session et remis en jeu à chaque soirée. Touche un badge pour voir ce qu’il récompense.</p>
-  <div class="bgrid">${BADGES.map(b=>{const n=Object.values(C.pl).filter(p=>(p.lastBadges||[]).some(x=>x.id===b[0])).length;return `<div class="bcard ${n?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${n?n+" joueur"+(n>1?"s":"")+" cette session":"Personne cette session"}</span></div>`;}).join("")}</div>
-  ${duels?`<h2>Duels du groupe</h2><p class="muted" style="margin-top:-4px">Le joueur juste au-dessus dans le classement, et l’écart à combler.</p><div class="mlist">${duels}</div>`:""}`;
+  <h2>Tous les hauts faits</h2><p class="muted" style="margin-top:-4px">10 hauts faits en trois raretés : <b style="color:${TIERS[1].c}">Rare</b>, <b style="color:${TIERS[2].c}">Épique</b> et <b style="color:${TIERS[3].c}">Légendaire</b>. Ils sont attribués sur la dernière session et remis en jeu à chaque soirée ; à côté des noms, seuls les deux plus rares s’affichent. Touche un badge pour voir ce qu’il récompense.</p>
+  <div class="bgrid">${BADGES.map(b=>{const n=Object.values(C.pl).filter(p=>(p.lastBadges||[]).some(x=>x.id===b[0])).length;return `<div class="bcard t${b[4]} ${n?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="btier">${TIERS[b[4]].n}</span><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${n?n+" joueur"+(n>1?"s":"")+" cette session":"Personne cette session"}</span></div>`;}).join("")}</div>
+  ${duels?`<h2>Duels du groupe</h2><p class="muted" style="margin-top:-4px">Le joueur juste au-dessus dans le classement, et l’écart à combler.</p><div class="mlist">${duels}</div>`:""}
+  ${(()=>{const P=Object.values(pairStats()),nm=n=>C.pl[n]?`<a href="#joueur-${esc(C.pl[n].slug)}" style="color:var(--fg);font-weight:700">${esc(n)}</a>`:esc(n);
+    const duo=P.filter(o=>o.tn>=4&&C.pl[o.a]&&C.pl[o.b]).sort((a,b)=>b.tw/b.tn-a.tw/a.tn||b.tn-a.tn)[0];
+    const riv=P.filter(o=>o.vn>=4&&C.pl[o.a]&&C.pl[o.b]).sort((a,b)=>Math.abs(a.va-a.vb)-Math.abs(b.va-b.vb)||b.vn-a.vn)[0];
+    const L=[];if(duo)L.push(`<div class="mi"><div class="t">🤝 <b>Meilleur duo</b> · ${nm(duo.a)} &amp; ${nm(duo.b)}</div><span class="muted small">${duo.tw} victoires sur ${duo.tn} matchs ensemble</span></div>`);
+    if(riv)L.push(`<div class="mi"><div class="t">⚔️ <b>Rivalité la plus serrée</b> · ${nm(riv.a)} vs ${nm(riv.b)}</div><span class="muted small">${riv.va} – ${riv.vb} en ${riv.vn} affrontements</span></div>`);
+    return L.length?`<h2>Duos et rivalités</h2><div class="mlist">${L.join("")}</div>`:"";})()}`;
+  const cpc=document.getElementById("cpc"),cta=document.getElementById("cpctxt");
+  if(cpc)cpc.onclick=()=>{const t=contractsText();cta.value=t;const fb=()=>{cta.hidden=false;cta.focus();cta.select();cpc.textContent="Texte sélectionné : copie-le";};
+    try{navigator.clipboard.writeText(t).then(()=>{cpc.textContent="Contrats copiés ✓";setTimeout(()=>cpc.textContent="Copier les contrats pour WhatsApp",2500);},fb);}catch(e){fb();}};
   $app.querySelectorAll("[data-p]").forEach(c=>{c.onclick=()=>go("joueur-"+c.dataset.p);c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go("joueur-"+c.dataset.p);}};});
 }
 
@@ -930,6 +1116,11 @@ function renderMethod(){
   <div class="tbl" style="margin-top:8px"><table><thead><tr><th>Critère</th><th>Ce qui est mesuré</th><th>Poids</th><th>100 / 100 =</th></tr></thead><tbody>
   ${CRIT.map(([k,a,b,ref])=>`<tr><td><b>${a}</b></td><td style="white-space:normal">${b}</td><td><b style="color:var(--gold)">${Math.round(W[k]*100)} %</b></td><td>${ref}</td></tr>`).join("")}</tbody></table></div>
   <p class="muted" style="margin-top:10px"><b>Barème fixe :</b> chaque critère est noté par rapport à un seuil d’excellence fixe (colonne de droite), comme une note d’examen. Ta note ne dépend donc que de ton jeu, pas de celui des autres, et tout le monde garde une marge de progression. <b>Poids dans l’équipe :</b> à chaque match, ton score est comparé à la moyenne de ton équipe (1 = dans la moyenne, 2 = deux fois plus) ; ça corrige l’avantage de jouer avec des coéquipiers forts. <b>Matchs non comptés :</b> le tout premier match d’un <b>nouveau</b> joueur (rodage : découverte des armes, des spots, des grenades), dès qu’il a au moins 4 matchs — les joueurs déjà présents ne sont pas concernés — ainsi que les matchs qu’un organisateur a exclus pour un joueur (match test, match aberrant). Tous les autres matchs comptent tels quels. Les matchs non comptés restent visibles sur la fiche du joueur, marqués « écarté ». <b>Évolution :</b> forte hausse (+25 %) = 100, hausse = 85, stable = 50, baisse = 30, forte baisse = 15. Les sessions récentes comptent plus : ×1 pour la première, ×2 pour la deuxième, et ainsi de suite. Une session regroupe les matchs d’un même soir espacés de moins de 45 minutes. Les victoires ne comptent pas : elles dépendent de l’équipe.</p>
+  <h2>Niveaux, skins, titres et contrats</h2>
+  <div class="panel"><p><b>XP</b> (sur toute la saison, quel que soit le filtre de période) : match joué +${XP.match}, victoire +${XP.win}, MVP +${XP.mvp}, record personnel +${XP.rec}, contrat réussi +${XP.contract}, haut fait +${TIERS[1].xp} (rare), +${TIERS[2].xp} (épique) ou +${TIERS[3].xp} (légendaire). L’XP récompense surtout la présence : un débutant assidu monte aussi vite qu’un bon joueur.</p>
+  <p><b>Niveaux</b> 1 à ${LMAX}, chaque niveau demande un peu plus d’XP que le précédent. <b>Skins</b> : ${SKINS.map(k=>`${k[2]} au niveau ${k[0]}`).join(", ")}. Le plus haut débloqué s’affiche automatiquement (l’organisateur peut en choisir un autre parmi ceux débloqués).</p>
+  <p><b>Titres</b> : ${TITLES.map(t=>`${t[1]} (${t[2].toLowerCase()})`).join(", ")}. Un seul détenteur par titre, un seul titre par joueur, 6 matchs minimum.</p>
+  <p><b>Contrats</b> : avant chaque session, chaque joueur reçoit un objectif calé sur sa propre moyenne (kills, morts, assists, points ou K/D), environ 30 % au-dessus de son niveau habituel. Un débutant reçoit des objectifs de départ fixes.</p></div>
   <p class="muted">Un joueur qui n’a pas encore ${MIN_MATCHES} matchs garde la note estimée par l’organisateur (marquée « Estimé »), ou une note « Provisoire » s’il n’en a pas.</p></div>`;
 }
 
@@ -962,6 +1153,7 @@ function renderAdmin(){
      <label>Note estimée (facultatif)<input type="number" id="p-est" min="0" max="100" placeholder="ex. 40"></label>
      <label>Pseudos EVA (séparés par des virgules)<input id="p-al" placeholder="ex. CUCKMAKER"></label></div>
      <datalist id="pnames">${players.map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>
+     <label>Skin affiché<select id="p-skin"><option value="">Automatique (le plus haut débloqué)</option><option value="none">Aucun</option>${SKINS.map(k=>`<option value="${k[1]}">${k[2]} (niveau ${k[0]})</option>`).join("")}</select></label>
      <label class="chk"><input type="checkbox" id="p-coh"> Fait partie du Groupe</label>
      <label class="chk"><input type="checkbox" id="p-hid"> Masquer ce joueur partout (classement, sessions, matchs)</label>
      <label class="chk"><input type="checkbox" id="p-rod"> Nouveau joueur : ne pas compter son tout premier match (rodage)</label>
@@ -979,8 +1171,8 @@ function renderAdmin(){
   document.getElementById("fm").onsubmit=saveMatch;
   bindImport();
   document.getElementById("fp").onsubmit=savePlayer;
-  document.getElementById("p-name").oninput=e=>{const p=players.find(x=>x.name.toLowerCase()===e.target.value.trim().toLowerCase());if(p){document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;}};
-  $app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=state.players[b.dataset.edit];document.getElementById("p-name").value=p.name;document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;document.getElementById("p-name").focus();});
+  document.getElementById("p-name").oninput=e=>{const p=players.find(x=>x.name.toLowerCase()===e.target.value.trim().toLowerCase());if(p){document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;document.getElementById("p-skin").value=p.skin||"";}};
+  $app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=state.players[b.dataset.edit];document.getElementById("p-name").value=p.name;document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;document.getElementById("p-skin").value=p.skin||"";document.getElementById("p-name").focus();});
   $app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{state.openM=state.openM||new Set();const id=b.dataset.open;state.openM.has(id)?state.openM.delete(id):state.openM.add(id);render();});
   $app.querySelectorAll("[data-cnt]").forEach(i=>i.onchange=async()=>{i.disabled=true;try{await setExcl(i.dataset.cnt,i.dataset.pn,!i.checked);}catch(e){i.disabled=false;i.checked=!i.checked;const em=$app.querySelector(`[data-cmsg="${CSS.escape(i.dataset.cnt)}"]`);if(em){em.className="msg err";em.textContent="Modification refusée ("+(e&&e.code||"erreur")+").";}}});
   $app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const id=b.dataset.del,box=$app.querySelector(`[data-c="${CSS.escape(id)}"]`);
@@ -1010,7 +1202,7 @@ async function savePlayer(e){
   const existing=Object.entries(state.players).find(([,p])=>p.name.toLowerCase()===name.toLowerCase());
   const id=existing?existing[0]:slug(name);
   const body={name:existing?existing[1].name:name,cohesion:coh};if(est!=="")body.estimate=Math.max(0,Math.min(100,+est));
-  const al=document.getElementById("p-al").value.split(",").map(x=>x.trim()).filter(Boolean);if(al.length)body.aliases=al;if(document.getElementById("p-hid").checked)body.hidden=true;if(document.getElementById("p-rod").checked)body.rodage=true;
+  const al=document.getElementById("p-al").value.split(",").map(x=>x.trim()).filter(Boolean);if(al.length)body.aliases=al;if(document.getElementById("p-hid").checked)body.hidden=true;if(document.getElementById("p-rod").checked)body.rodage=true;const sk=document.getElementById("p-skin").value;if(sk)body.skin=sk;
   try{await state.db.doc("players/"+id).set(body);msg.className="msg ok";msg.textContent=`${body.name} enregistré.`;}
   catch(err){msg.className="msg err";msg.textContent=`Enregistrement refusé (${err&&err.code||"erreur"}).`;}
 }
@@ -1101,7 +1293,7 @@ function normMatch(d){
 async function start(){
   if(window.EVA_DATA){const D=window.EVA_DATA;
     state.rawMatches=Object.entries(D.matches).map(([id,x])=>normMatch({id,data:()=>x})).filter(Boolean);
-    const o={};for(const [id,x] of Object.entries(D.players))o[id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage};
+    const o={};for(const [id,x] of Object.entries(D.players))o[id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined};
     state.players=o;state.loaded.m=state.loaded.p=true;state.canEdit=false;render();return;}
   render();
   const timer=setTimeout(()=>{if(!state.loaded.m){state.error="Les données ne répondent pas encore. Vérifie ta connexion, la page se mettra à jour seule.";render();}},10000);
@@ -1115,7 +1307,7 @@ async function start(){
   if((location.hash||"").slice(1)==="gerer"&&state.canEdit) state.view="gerer";
   db.collection("matches").onSnapshot(s=>{state.rawMatches=s.docs.map(normMatch).filter(Boolean);state.loaded.m=true;if(!s.metadata.fromCache)clearTimeout(timer);state.error=null;render();},
     e=>{clearTimeout(timer);state.error="Impossible de lire les matchs ("+(e&&e.code||"erreur")+").";render();});
-  db.collection("players").onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.name)o[d.id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage};});state.players=o;state.loaded.p=true;render();},
+  db.collection("players").onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.name)o[d.id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined};});state.players=o;state.loaded.p=true;render();},
     e=>{state.loaded.p=true;render();});
 }
 route();start();
