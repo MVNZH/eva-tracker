@@ -707,7 +707,7 @@ function computeProgress(){
     const cnt={},mast={},ups=[];
     (p.bev||[]).slice().sort((a,b)=>a[1]-b[1]).forEach(([id,s])=>{const r=BMAP[id][4],before=mTier(r,cnt[id]||0);cnt[id]=(cnt[id]||0)+1;const after=mTier(r,cnt[id]);for(let k=before+1;k<=after;k++){xs[s]+=mRew(k);ups.push({id,k,s});}});
     BADGES.forEach(b=>{const c=cnt[b[0]]||0,k=mTier(b[4],c);mast[b[0]]={c,k,next:mThr(b[4],k+1),prev:k?mThr(b[4],k):0};});
-    const contracts=Object.entries(bySess).map(([si,l])=>{const c=contractFor(p,+si),ok=c.ok(l);if(ok)xs[+si]+=XP.contract;return {si:+si,t:c.t,ok};}).sort((a,b)=>a.si-b.si);
+    const contracts=Object.entries(bySess).map(([si,l])=>{const c=contractFor(p,+si),ok=c.ok(l);return {si:+si,t:c.t,ok};}).sort((a,b)=>a.si-b.si);
     const xp=xs.reduce((a,b)=>a+b,0),xpLast=N?xs[N-1]:0;
     const meta=Object.values(state.players).find(m=>m.name===p.name)||{};
     const embs=BADGES.filter(b=>mast[b[0]].k>=EMB_MIN).sort((a,b)=>mast[b[0]].k-mast[a[0]].k||b[4]-a[4]);
@@ -735,7 +735,7 @@ function progHTML(p){
    <div class="pg1"><span class="lvl big ${k?"skin":""}" style="${k?"--sk:"+k[3]:""}">${k&&k[1]==="legende"?"♛ ":""}Niv ${L}</span>
    <div style="flex:1;min-width:0"><div><b>${fmt(g.xp)} XP</b> <span class="muted small">${L>=LMAX?"niveau maximum":`encore ${fmt(hi-g.xp)} XP avant le niveau ${L+1}`}</span></div><div class="obar"><i style="width:${pc}%"></i></div></div></div>
    <div class="sktrack">${SKINS.map(s=>`<span class="skc ${L>=s[0]?"on":""} ${k&&k[1]===s[1]?"cur":""}" style="--sk:${s[3]}" title="${esc(s[4])}"><i aria-hidden="true"></i>${s[2]}<small>niv ${s[0]}</small></span>`).join("")}</div>
-   <p class="muted small" style="margin:8px 0 0">${nx?`Prochain skin : <b>${nx[2]}</b> au niveau ${nx[0]}. `:"Tous les skins sont débloqués. "}${p.playedLast&&g.xpLast?`+${g.xpLast} XP à la dernière session. `:""}XP : match joué +${XP.match} · victoire +${XP.win} · MVP +${XP.mvp} · haut fait +5 à +30 · contrat réussi +${XP.contract} · record perso +${XP.rec}.</p></div>`;
+   <p class="muted small" style="margin:8px 0 0">${nx?`Prochain skin : <b>${nx[2]}</b> au niveau ${nx[0]}. `:"Tous les skins sont débloqués. "}${p.playedLast&&g.xpLast?`+${g.xpLast} XP à la dernière session. `:""}XP : match joué +${XP.match} · victoire +${XP.win} · MVP +${XP.mvp} · haut fait +5 à +30 · record perso +${XP.rec}.</p></div>`;
 }
 const PKEY=(a,b)=>a<b?a+"|"+b:b+"|"+a;
 function pairStats(){
@@ -782,6 +782,24 @@ function bindCards(p){
       msg.className="msg ok";msg.textContent="Enregistré.";}
     catch(err){msg.className="msg err";msg.textContent="Refusé ("+(err&&err.code||"erreur")+").";}};
 }
+function funGoal(p){
+  if(!p.n)return "jouer ton premier match. Le plus dur, c’est de venir.";
+  const n=p.n,aK=p.K/n,aD=p.D/n,aA=p.A/n,E=s=>`<b>${esc(s)}</b>`;
+  const above=C.ranked[p.rank-2],top=C.ranked[0],second=C.ranked[1],L=[];
+  const others=Object.values(C.pl).filter(q=>q.name!==p.name).map(q=>({q,h:h2h(p.name,q.name)}));
+  const nem=others.filter(e=>e.h.vn>=3&&e.h.vw<e.h.vl).sort((a,b)=>a.h.vw/a.h.vn-b.h.vw/b.h.vn)[0];
+  if(above){L.push(`finir devant ${E(above.name)} au score sur au moins un match. Il ne s’y attend pas.`);
+    L.push(`faire plus de kills que ${E(above.name)} sur un match. Un seul, on n’est pas exigeants.`);}
+  if(top&&top.name!==p.name&&aD>top.D/Math.max(top.n,1))L.push(`mourir moins que ${E(top.name)} sur un match. Oui, c’est possible.`);
+  if(nem)L.push(`battre enfin ${E(nem.q.name)} en équipes adverses (bilan actuel : ${nem.h.vw} V – ${nem.h.vl} D).`);
+  if(aK<4)L.push(`dépasser la barre mythique des ${Math.max(2,Math.ceil(aK)+1)} kills sur un match.`);
+  if(aD>=7)L.push(`survivre : moins de ${Math.max(2,Math.floor(aD)-2)} morts sur un match. Respire, ça va bien se passer.`);
+  if(aA<1.5)L.push(`faire une passe décisive. Une seule. Tes coéquipiers existent.`);
+  if(p.lastTroll)L.push(`ne pas reprendre le prix « ${esc(BMAP[p.lastTroll][2])} » à la prochaine session.`);
+  if(p.rank===1&&second)L.push(`rester devant ${E(second.name)}, qui regarde ta fiche plus souvent que la sienne.`);
+  if(p.ms.some(x=>{const tp=x.m.players.filter(y=>y.team===x.p.team);return tp.length>1&&x.p.score===Math.min(...tp.map(y=>y.score));}))L.push(`ne jamais finir dernier de ton équipe sur toute une session.`);
+  return L.length?L[hashS(p.name+"|"+C.N)%L.length]:"rester comme tu es. Pour l’instant.";
+}
 function contractHTML(p){
   const g=p.prog,lastC=g.contracts[g.contracts.length-1],ok=g.contracts.filter(c=>c.ok).length;
   return `<div class="panel"><h3>Contrat</h3>
@@ -806,10 +824,13 @@ async function seasonCard(p){
   T(`${s0} → ${s1} · ${C.N} sessions`,90,180,`500 30px ${B}`,"#6D7699");
   let fs=150;x.font=`800 ${fs}px ${D}`;while(x.measureText(p.name.toUpperCase()).width>W-180&&fs>60){fs-=6;x.font=`800 ${fs}px ${D}`;}
   T(p.name.toUpperCase(),90,340,`800 ${fs}px ${D}`,k&&SKINS.indexOf(k)>=2?acc:"#EEF1FA");
-  T([p.prog.card?`« ${cardInfo(p.prog.card).n} »`:null,`Niveau ${p.prog.level}`,k?`skin ${k[2]}`:null].filter(Boolean).join("  ·  "),90,405,`700 42px ${D}`,acc);
+  {let cx=90;const pc=cardInfo(p.prog.card),sc=p.prog.title?cardInfo("t-"+p.prog.title[0]):null;
+   if(pc){T(pc.n,cx,405,`700 42px ${D}`,CRAR[pc.r].c);x.font=`700 42px ${D}`;cx+=x.measureText(pc.n).width+24;}
+   if(sc){const t=sc.n+" (carte de saison)";x.font=`italic 600 32px ${B}`;const w=x.measureText(t).width;x.strokeStyle="#2C6E73";x.lineWidth=3;rr(x,cx,368,w+32,50,25);x.stroke();T(t,cx+16,404,`italic 600 32px ${B}`,"#4FD1D9");}
+   if(!pc&&!sc)T("Pas encore de carte de visite",90,405,`600 34px ${B}`,"#6D7699");}
   const box=(a,b,w,h,lab,val,sub)=>{x.fillStyle="#141B33";rr(x,a,b,w,h,22);x.fill();T(lab,a+28,b+52,`700 28px ${D}`,"#9AA4C6");T(val,a+28,b+h-(sub?62:34),`800 ${sub?84:72}px ${D}`,"#EEF1FA");if(sub)T(sub,a+28,b+h-24,`500 24px ${B}`,"#9AA4C6");};
   box(90,460,440,210,"NOTE",fmt(p.note)+" / 100",`${p.rank}e sur ${C.ranked.length}`);
-  box(550,460,440,210,"EXPÉRIENCE",fmt(p.prog.xp)+" XP",`${p.prog.contracts.filter(c=>c.ok).length} contrat(s) réussi(s)`);
+  box(550,460,440,210,"EXPÉRIENCE",fmt(p.prog.xp)+" XP",`Niveau ${p.prog.level}${k?" · skin "+k[2]:""}`);
   const st=[["MATCHS",p.n],["SESSIONS",p.sessions],["K/D",fmt(p.K/Math.max(p.D,1),2)],["MVP",p.M],["PTS / MATCH",fmt(p.pts/Math.max(p.n,1))],["VICTOIRES",p.n?fmt(100*p.wins/p.n)+" %":"–"]];
   st.forEach(([l,v],i)=>box(90+(i%3)*306,700+Math.floor(i/3)*190,286,170,l,String(v)));
   const lines=[];
@@ -828,11 +849,11 @@ async function openCard(p){
   let m=document.getElementById("cardm");
   if(!m){m=document.createElement("div");m.id="cardm";m.className="modal";document.body.appendChild(m);m.onclick=e=>{if(e.target===m)closeCard();};}
   m.hidden=false;document.body.style.overflow="hidden";
-  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="Carte de saison"><p class="muted">Création de la carte…</p></div>`;
-  const cv=await seasonCard(p),url=cv.toDataURL("image/png"),blob=await new Promise(r=>cv.toBlob(r,"image/png")),fn=`EVA_${slug(p.name)}_saison.png`;
+  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="Récap de saison"><p class="muted">Création du récap…</p></div>`;
+  const cv=await seasonCard(p),url=cv.toDataURL("image/png"),blob=await new Promise(r=>cv.toBlob(r,"image/png")),fn=`EVA_recap_saison_${slug(p.name)}.png`;
   let file=null;try{file=new File([blob],fn,{type:"image/png"});}catch(e){}
   const share=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
-  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="Carte de saison de ${esc(p.name)}"><img src="${url}" alt="Carte de saison de ${esc(p.name)}">
+  m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="Récap de saison de ${esc(p.name)}"><img src="${url}" alt="Récap de saison de ${esc(p.name)}">
    <div class="mact">${share?'<button class="btn" id="cshare">Partager</button>':""}<button class="btn ${share?"ghost":""}" id="csave">Télécharger</button><button class="btn ghost" id="cclose">Fermer</button></div>
    <p class="muted small" style="margin:6px 0 0;text-align:center">Sur téléphone, tu peux aussi faire un appui long sur l’image pour l’enregistrer. <span class="msg" id="cmsg" role="status"></span></p></div>`;
   document.getElementById("cclose").onclick=closeCard;document.getElementById("cclose").focus();
@@ -893,7 +914,6 @@ function highlights(){
     if(k)out.push(["🎨",`${p.name} atteint le niveau ${p.prog.level} et débloque le skin ${k[2]}`,p.slug]);});
   Object.values(C.pl).forEach(p=>(p.prog&&p.prog.mups||[]).filter(u=>u.s===C.N-1&&u.k>=EMB_MIN).sort((a,b)=>b.k-a.k).slice(0,1).forEach(u=>out.push(["🏅",`${p.name} monte « ${BMAP[u.id][2]} » en ${mName(u.k)}${u.k===EMB_MIN?" et débloque l’emblème":""}`,p.slug])));
   Object.values(C.pl).filter(p=>p.lastTroll).forEach(p=>out.push([BMAP[p.lastTroll][1],`Prix troll : ${p.name}, ${BMAP[p.lastTroll][2].toLowerCase()} de la soirée`,p.slug]));
-  {const cs=Object.values(C.pl).filter(p=>p.playedLast&&p.prog).map(p=>p.prog.contracts[p.prog.contracts.length-1]).filter(c=>c&&c.si===C.N-1);if(cs.length)out.push(["📜",`${cs.filter(c=>c.ok).length} contrat${cs.filter(c=>c.ok).length>1?"s":""} réussi${cs.filter(c=>c.ok).length>1?"s":""} sur ${cs.length}`,null]);}
   let bm=null;d.rows.forEach(r=>{if(r.best&&(!bm||r.best.p.score>bm.p.score))bm={...r.best,name:r.name,slug:r.slug};});
   if(bm) out.push(["🔥",`Match de feu pour ${bm.name} : ${bm.p.score} pts (${bm.p.k}/${bm.p.d}/${bm.p.a}) sur ${bm.m.map}`,bm.slug]);
   // poids dans l'équipe sur la session
@@ -1059,7 +1079,8 @@ function renderPlayer(mine){
   const p=Object.values(C.pl).find(x=>x.slug===state.player);
   if(!p){$app.innerHTML=`<button class="back" id="bk">← Classement</button><div class="empty">Joueur introuvable.</div>`;document.getElementById("bk").onclick=()=>go("classement");return;}
   const above=C.ranked[p.rank-2];
-  const goal=above?`Prochain objectif : dépasser <b>${esc(above.name)}</b>, ${fmt(above.note-p.note,1)} point${above.note-p.note>=2?"s":""} au-dessus (${p.rank-1}<sup>e</sup>).`:`<b>Numéro 1 du classement.</b> ${C.ranked[1]?`${esc(C.ranked[1].name)} est à ${fmt(p.note-C.ranked[1].note,1)} point${p.note-C.ranked[1].note>=2?"s":""}.`:""}`;
+  const goal=`🎯 <b>Prochain défi :</b> ${funGoal(p)}`;
+  const goalOld=above?`Prochain objectif : dépasser <b>${esc(above.name)}</b>, ${fmt(above.note-p.note,1)} point${above.note-p.note>=2?"s":""} au-dessus (${p.rank-1}<sup>e</sup>).`:`<b>Numéro 1 du classement.</b> ${C.ranked[1]?`${esc(C.ranked[1].name)} est à ${fmt(p.note-C.ranked[1].note,1)} point${p.note-C.ranked[1].note>=2?"s":""}.`:""}`;
   const crit=p.sc?CRIT.map(([k,l])=>[l+" · "+Math.round(W[k]*100)+" %",k]).map(([l,k])=>`<div class="crit"><span class="l">${l}</span><span class="bar"><i style="width:${p.sc[k]}%"></i></span><span class="n">${fmt(p.sc[k])}</span></div>`).join(""):'<p class="muted">Pas encore assez de matchs : la note vient de l’estimation de l’organisateur.</p>';
   const rows=[...p.ms].reverse().map(x=>`<tr><td>${esc(dShort(x.m.date))} ${esc(x.m.time)}</td><td><a href="#match-${esc(x.m.id)}" style="color:var(--fg)">${esc(x.m.map)}</a></td><td class="${x.won?"w":"l"}">${x.won?"V":"D"}</td><td>${x.p.k} / ${x.p.d} / ${x.p.a}</td><td>${x.p.score}${x.p.mvp?' <span class="mvp">MVP</span>':""}${x.p.out?` <span class="tag prov" title="Non compté dans la note">écarté : ${esc(x.p.out)}</span>`:""}</td></tr>`).join("");
   const isMe=V.me===p.slug;
@@ -1075,8 +1096,8 @@ function renderPlayer(mine){
     <div class="panel"><h3>Note par session</h3>${p.series.length?playerChart(p):'<p class="muted">Aucune session jouée.</p>'}</div>
   </div>
   ${p.per.length?`<div class="panel" style="margin-top:10px"><h3>Points par match, session par session</h3>${barChart(p)}</div>`:""}
-  <div class="two" style="margin-top:10px">${progHTML(p)}${contractHTML(p)}</div>
-  <div class="tools" style="margin:10px 0 0"><span class="muted small">Ta carte de saison, à partager dans le groupe WhatsApp.</span><button class="btn" id="card">🎴 Ma carte de saison</button></div>
+  <div style="margin-top:10px">${progHTML(p)}</div>
+  <div class="tools" style="margin:10px 0 0"><span class="muted small">Ton récap de saison en image, à partager dans le groupe WhatsApp.</span><button class="btn" id="card">🎴 Mon récap de saison</button></div>
   <h2>Cartes de visite</h2>${cardsHTML(p)}
   <h2>Rivalités</h2>${rivalHTML(p)}
   <h2>Cette soirée</h2>
@@ -1293,13 +1314,13 @@ function renderMethod(){
   ${CRIT.map(([k,a,b,ref])=>`<tr><td><b>${a}</b></td><td style="white-space:normal">${b}</td><td><b style="color:var(--gold)">${Math.round(W[k]*100)} %</b></td><td>${ref}</td></tr>`).join("")}</tbody></table></div>
   <p class="muted" style="margin-top:10px"><b>Barème fixe :</b> chaque critère est noté par rapport à un seuil d’excellence fixe (colonne de droite), comme une note d’examen. Ta note ne dépend donc que de ton jeu, pas de celui des autres, et tout le monde garde une marge de progression. <b>Poids dans l’équipe :</b> à chaque match, ton score est comparé à la moyenne de ton équipe (1 = dans la moyenne, 2 = deux fois plus) ; ça corrige l’avantage de jouer avec des coéquipiers forts. <b>Matchs non comptés :</b> le tout premier match d’un <b>nouveau</b> joueur (rodage : découverte des armes, des spots, des grenades), dès qu’il a au moins 4 matchs — les joueurs déjà présents ne sont pas concernés — ainsi que les matchs qu’un organisateur a exclus pour un joueur (match test, match aberrant). Tous les autres matchs comptent tels quels. Les matchs non comptés restent visibles sur la fiche du joueur, marqués « écarté ». <b>Évolution :</b> forte hausse (+25 %) = 100, hausse = 85, stable = 50, baisse = 30, forte baisse = 15. Les sessions récentes comptent plus : ×1 pour la première, ×2 pour la deuxième, et ainsi de suite. Une session regroupe les matchs d’un même soir espacés de moins de 45 minutes. Les victoires ne comptent pas : elles dépendent de l’équipe.</p>
   <h2>Niveaux, skins, titres et contrats</h2>
-  <div class="panel"><p><b>XP</b> (sur toute la saison, quel que soit le filtre de période) : match joué +${XP.match}, victoire +${XP.win}, MVP +${XP.mvp}, record personnel +${XP.rec}, contrat réussi +${XP.contract}, haut fait +${TIERS[1].xp} (rare), +${TIERS[2].xp} (épique) ou +${TIERS[3].xp} (légendaire). L’XP récompense surtout la présence : un débutant assidu monte aussi vite qu’un bon joueur.</p>
+  <div class="panel"><p><b>XP</b> (sur toute la saison, quel que soit le filtre de période) : match joué +${XP.match}, victoire +${XP.win}, MVP +${XP.mvp}, record personnel +${XP.rec}, haut fait +${TIERS[1].xp} (rare), +${TIERS[2].xp} (épique) ou +${TIERS[3].xp} (légendaire). L’XP récompense surtout la présence : un débutant assidu monte aussi vite qu’un bon joueur.</p>
   <p><b>Niveaux</b> sans plafond (jusqu’à ${LMAX}), chaque niveau demande un peu plus d’XP que le précédent. <b>Skins</b> : ${SKINS.map(k=>`${k[2]} au niveau ${k[0]}`).join(", ")}. Le plus haut débloqué s’affiche automatiquement (l’organisateur peut en choisir un autre parmi ceux débloqués).</p>
   <p><b>Collection</b> : chaque haut fait se cumule sans fin. Paliers Bronze I à III, Argent I à III, Or I à III, Platine, Diamant, Obsidienne, puis Prestige 1, 2, 3… Seuils : rare ${MAST[1].slice(0,6).join(", ")}…, épique ${MAST[2].slice(0,6).join(", ")}…, légendaire ${MAST[3].slice(0,6).join(", ")}… Chaque palier rapporte +10 XP × son rang (Bronze I +10, Or I +70, Obsidienne +120, Prestige +150). À partir d’Argent I, le haut fait devient un emblème permanent affiché devant le pseudo (le plus haut palier, ou celui choisi par l’organisateur). Platine et au-delà : entrée au Panthéon.</p>
   <p><b>Prix trolls</b> : ${TROLLS.map(t=>`${t[1]} ${t[2]}`).join(", ")}. Deux par session, à deux joueurs différents ; on épargne si possible les joueurs à leur 1re ou 2e session ; +${TIERS[0].xp} XP de consolation.</p>
   <p><b>Cartes de visite</b> : ${CARDS.map(c=>`${c[1]} ${c[2]} (${c[3].toLowerCase()})`).join(", ")}. Les cartes de saison ci-dessous en font aussi partie. La plus rare s’affiche sous le pseudo ; un joueur peut demander à l’organisateur d’en afficher une autre.</p>
   <p><b>Cartes de saison</b> : ${TITLES.map(t=>`${t[1]} (${t[2].toLowerCase()})`).join(", ")}. Un seul détenteur par titre, un seul titre par joueur, 6 matchs minimum.</p>
-  <p><b>Contrats</b> : avant chaque session, chaque joueur reçoit un objectif calé sur sa propre moyenne (kills, morts, assists, points ou K/D), environ 30 % au-dessus de son niveau habituel. Un débutant reçoit des objectifs de départ fixes.</p></div>
+/div>
   <p class="muted">Un joueur qui n’a pas encore ${MIN_MATCHES} matchs garde la note estimée par l’organisateur (marquée « Estimé »), ou une note « Provisoire » s’il n’en a pas.</p></div>`;
 }
 
