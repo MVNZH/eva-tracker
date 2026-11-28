@@ -225,7 +225,7 @@ const MONTHS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.
 const dShort=iso=>{const [y,m,d]=iso.split("-").map(Number);return d+" "+MONTHS[m-1];};
 const PALETTE=["#F2C14E","#4F8CFF","#3DD68C","#FF6B6B","#B48CFF","#4FD1D9","#FF9F43","#F78FB3","#A3CB38","#C8D6E5"];
 
-const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:null,canEdit:false,db:null,view:"classement",player:null,filter:"coh",chartOff:{},teamSel:null,teamOpts:null,teamBeg:true,teamMode:"auto",manual:{},sample:null,imgOK:false,imports:[],importBusy:false,arg:null};
+const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:null,canEdit:false,db:null,view:"classement",player:null,filter:"all",chartOff:{},teamSel:null,teamOpts:null,teamBeg:true,teamMode:"auto",manual:{},sample:null,imgOK:false,imports:[],importBusy:false,arg:null};
 let C=null; // computed model
 
 /* ---------- model ---------- */
