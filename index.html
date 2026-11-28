@@ -217,8 +217,8 @@ textarea{min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 <header>
   <div class="hbar">
     <div class="toprow"><div class="brand"><h1>EVA <b>Battle Arena</b> Tracker</h1><span class="meta" id="meta">Chargement des matchs…</span></div>
-      <a class="formula" href="#methode" title="Comment la note sur 100 est calculée" aria-label="Calcul de la note : Impact 25 %, Poids dans l’équipe 15 %, K/D 20 %, MVP 15 %, Forme 15 %, Évolution 10 %">
-        <span class="fl">Note /100 =</span><span>Impact <b>25%</b></span><span>Poids équipe <b>15%</b></span><span>K/D <b>20%</b></span><span>MVP <b>15%</b></span><span>Forme <b>15%</b></span><span>Évolution <b>10%</b></span></a></div>
+      <a class="formula" href="#methode" title="Comment la note sur 100 est calculée" aria-label="Calcul de la note : Impact 20 %, Poids dans l’équipe 20 %, Jeu collectif 10 %, K/D 15 %, MVP 10 %, Forme 15 %, Évolution 10 %">
+        <span class="fl">Note /100 =</span><span>Impact <b>20%</b></span><span>Poids équipe <b>20%</b></span><span>Assists <b>10%</b></span><span>K/D <b>15%</b></span><span>MVP <b>10%</b></span><span>Forme <b>15%</b></span><span>Évolution <b>10%</b></span></a></div>
     <nav aria-label="Sections">
       <a href="#classement" data-v="classement"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11M16 21V7M12 21V3M4 21h16"/></svg><span>Classement</span></a>
       <a href="#sessions" data-v="sessions"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Sessions</span></a>
@@ -251,10 +251,10 @@ const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:
 let C=null; // computed model
 
 /* ---------- model ---------- */
-const W={imp:.25,team:.15,kd:.20,mvp:.15,forme:.15,evo:.10};
+const W={imp:.20,team:.20,ast:.10,kd:.15,mvp:.10,forme:.15,evo:.10};
 // Barème fixe : la valeur qui vaut 100 sur chaque critère
-const REF={imp:1000,team:2,kd:2.5,mvp:.5,forme:1000};
-const CRIT=[["imp","Impact","Points EVA par match","1000 pts"],["team","Poids dans l’équipe","Score comparé à la moyenne de son équipe","2× la moyenne"],["kd","Efficacité","Kills ÷ morts (K/D)","K/D 2,5"],["mvp","Domination","Part des matchs finis MVP","1 match sur 2"],["forme","Forme","Points par match à sa dernière session","1000 pts"],["evo","Évolution","Dernières sessions comparées aux précédentes","forte hausse"]];
+const REF={imp:1000,team:2,ast:4,kd:2.5,mvp:.5,forme:1000};
+const CRIT=[["imp","Impact","Points EVA par match","1000 pts"],["team","Poids dans l’équipe","Score comparé à la moyenne de son équipe","2× la moyenne"],["ast","Jeu collectif","Assists par match","4 assists"],["kd","Efficacité","Kills ÷ morts (K/D)","K/D 2,5"],["mvp","Domination","Part des matchs finis MVP","1 match sur 2"],["forme","Forme","Points par match à sa dernière session","1000 pts"],["evo","Évolution","Dernières sessions comparées aux précédentes","forte hausse"]];
 const MIN_MATCHES=3;
 function evoScore(avgs){
   if(avgs.length<2) return {s:50,ch:null};
@@ -281,14 +281,14 @@ function notesAt(sorted,lim,players){
     const tAvg={};for(const t of ["A","R"]){const tp=m.players.filter(x=>x.team===t);tAvg[t]=tp.length?tp.reduce((a,b)=>a+b.score,0)/tp.length:0;}
     for(const p of m.players){ if(p.out) continue; const o=P[p.name]||(P[p.name]={n:0,ws:0,wsc:0,wk:0,wd:0,wm:0,wt:0,per:{}});
       const share=tAvg[p.team]>0?p.score/tAvg[p.team]:1;
-      o.n++;o.ws+=w;o.wsc+=w*p.score;o.wk+=w*p.k;o.wd+=w*p.d;o.wm+=w*(p.mvp?1:0);o.wt+=w*share;(o.per[m._s]||(o.per[m._s]=[])).push(p.score);}
+      o.n++;o.ws+=w;o.wsc+=w*p.score;o.wk+=w*p.k;o.wd+=w*p.d;o.wm+=w*(p.mvp?1:0);o.wt+=w*share;o.wa=(o.wa||0)+w*p.a;(o.per[m._s]||(o.per[m._s]=[])).push(p.score);}
   }
   const raw={};
   for(const [n,o] of Object.entries(P)){
     const keys=Object.keys(o.per).map(Number).sort((a,b)=>a-b);
     const avgs=keys.map(k=>o.per[k].reduce((a,b)=>a+b,0)/o.per[k].length);
     const ev=evoScore(avgs);
-    raw[n]={n:o.n,imp:o.wsc/o.ws,team:o.wt/o.ws,kd:o.wk/Math.max(o.wd,1),mvp:o.wm/o.ws,forme:avgs[avgs.length-1],evo:ev.s,ch:ev.ch,avgs,keys};
+    raw[n]={n:o.n,imp:o.wsc/o.ws,team:o.wt/o.ws,ast:(o.wa||0)/o.ws,kd:o.wk/Math.max(o.wd,1),mvp:o.wm/o.ws,forme:avgs[avgs.length-1],evo:ev.s,ch:ev.ch,avgs,keys};
   }
   const out={};
   for(const [n,r] of Object.entries(raw)){
@@ -663,11 +663,11 @@ function renderMatch(){
   <div class="tbl"><table><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>K / D / A</th><th>K/D</th><th>Score</th>${state.canEdit?"<th>Note</th>":""}</tr></thead><tbody>
   ${[...m.players].sort((a,b)=>b.score-a.score).map((p,i)=>`<tr${p.out?' style="opacity:.6"':""}><td>${i+1}</td><td><b>${esc(p.name)}</b>${p.mvp?' <span class="mvp">MVP</span>':""}${p.out?` <span class="tag prov">écarté : ${esc(p.out)}</span>`:""}</td><td style="color:${p.team==="A"?"var(--gold)":"var(--blue)"};font-weight:700">${teamName(p.team)}</td><td>${p.k} / ${p.d} / ${p.a}</td><td>${fmt(p.k/Math.max(p.d,1),2)}</td><td><b>${p.score}</b></td>${state.canEdit?`<td><button class="btn ghost" style="padding:5px 10px;font-size:12px" data-ex="${esc(p.orig||p.name)}">${p.excl?"Recompter":"Exclure"}</button></td>`:""}</tr>`).join("")}
   </tbody></table></div>
-  ${state.canEdit?`<p class="muted small" style="margin-top:8px">« Exclure » retire ce match du calcul de la note de ce joueur seulement (match test, match aberrant). Le match reste affiché et compte normalement pour les autres. <span class="msg" id="exMsg" role="status"></span></p>`:""}`;
+  ${state.canEdit?`<p class="muted small" style="margin-top:8px">« Exclure » retire ce match du calcul de la note de ce joueur seulement (même réglage que dans Gérer › Joueurs) (match test, match aberrant). Le match reste affiché et compte normalement pour les autres. <span class="msg" id="exMsg" role="status"></span></p>`:""}`;
   $app.querySelectorAll("[data-ex]").forEach(b=>b.onclick=async()=>{
     const raw=state.rawMatches.find(x=>x.id===m.id);if(!raw)return;b.disabled=true;
-    const players=raw.players.map(x=>{const o={name:x.name,team:x.team,k:x.k,d:x.d,a:x.a,score:x.score,mvp:x.mvp};const ex=x.name===b.dataset.ex?!x.excl:x.excl;if(ex)o.excl=true;return o;});
-    try{await state.db.doc("matches/"+m.id).update({players});}catch(e){b.disabled=false;const em=document.getElementById("exMsg");if(em){em.className="msg err";em.textContent="Modification refusée ("+(e&&e.code||"erreur")+").";}}});
+    const cur=raw.players.find(x=>x.name===b.dataset.ex);
+    try{await setExcl(m.id,b.dataset.ex,!(cur&&cur.excl));}catch(e){b.disabled=false;const em=document.getElementById("exMsg");if(em){em.className="msg err";em.textContent="Modification refusée ("+(e&&e.code||"erreur")+").";}}});
   document.getElementById("bk").onclick=()=>go("session-"+(m._s+1));
 }
 
@@ -805,15 +805,22 @@ function renderAdmin(){
    </form>
    <div class="mlist">${players.map(p=>`<div class="mi"><div class="t"><b>${esc(p.name)}</b> ${p.cohesion?'<span class="tag coh">Groupe</span>':""} ${typeof p.estimate==="number"?`<span class="tag est">Estimé ${p.estimate}</span>`:""}${p.aliases&&p.aliases.length?` <span class="muted small">pseudo : ${esc(p.aliases.join(", "))}</span>`:""}${p.hidden?' <span class="tag prov">Masqué</span>':""}</div><button class="btn ghost" data-edit="${esc(p.id)}">Modifier</button></div>`).join("")}</div></div>
   <h2>Matchs enregistrés (${ms.length})</h2>
-  <div class="mlist">${ms.map(m=>`<div class="mi"><div class="t"><b>${esc(dShort(m.date))} ${esc(m.time)}</b> · ${esc(m.map)} · ${m.alliance}% – ${m.rebels}% <span class="muted small">(${m.players.length} joueurs)</span></div><span class="confirm" data-c="${esc(m.id)}"><button class="btn ghost" data-del="${esc(m.id)}">Supprimer</button></span></div>`).join("")}</div>`;
+  <p class="muted" style="margin-top:-4px">Ouvre <b>Joueurs</b> pour choisir, joueur par joueur, si ce match compte dans sa note. Un joueur décoché garde le match affiché, mais il ne compte plus pour lui ; les autres ne changent pas. « Supprimer le match » efface le match entier pour tout le monde.</p>
+  <div class="mlist">${ms.map(m=>{const nEx=m.players.filter(p=>p.excl).length,open=state.openM&&state.openM.has(m.id);return `<div class="mi" style="flex-direction:column;align-items:stretch">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="t"><b>${esc(dShort(m.date))} ${esc(m.time)}</b> · ${esc(m.map)} · ${m.alliance}% – ${m.rebels}% <span class="muted small">(${m.players.length} joueurs${nEx?`, <b style="color:var(--gold)">${nEx} non compté${nEx>1?"s":""}</b>`:""})</span></div>
+   <span class="confirm" data-c="${esc(m.id)}"><button class="btn ghost" data-open="${esc(m.id)}" aria-expanded="${!!open}">Joueurs ${open?"▴":"▾"}</button><button class="btn ghost" data-del="${esc(m.id)}">Supprimer le match</button></span></div>
+   ${open?`<div class="ddgrid" style="margin-top:6px">${[...m.players].sort((a,b)=>b.score-a.score).map(p=>`<label class="chk"><input type="checkbox" data-cnt="${esc(m.id)}" data-pn="${esc(p.orig||p.name)}" ${p.excl?"":"checked"}> ${esc(p.name)} <span class="muted small">${p.k}/${p.d}/${p.a} · ${p.score}</span></label>`).join("")}</div><p class="muted small" style="margin:6px 0 0">Coché = compté dans la note du joueur. <span class="msg" data-cmsg="${esc(m.id)}" role="status"></span></p>`:""}
+  </div>`;}).join("")}</div>`;
   const now=new Date();document.getElementById("m-date").value=now.toISOString().slice(0,10);
   document.getElementById("fm").onsubmit=saveMatch;
   bindImport();
   document.getElementById("fp").onsubmit=savePlayer;
   document.getElementById("p-name").oninput=e=>{const p=players.find(x=>x.name.toLowerCase()===e.target.value.trim().toLowerCase());if(p){document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;}};
   $app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=state.players[b.dataset.edit];document.getElementById("p-name").value=p.name;document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;document.getElementById("p-name").focus();});
+  $app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{state.openM=state.openM||new Set();const id=b.dataset.open;state.openM.has(id)?state.openM.delete(id):state.openM.add(id);render();});
+  $app.querySelectorAll("[data-cnt]").forEach(i=>i.onchange=async()=>{i.disabled=true;try{await setExcl(i.dataset.cnt,i.dataset.pn,!i.checked);}catch(e){i.disabled=false;i.checked=!i.checked;const em=$app.querySelector(`[data-cmsg="${CSS.escape(i.dataset.cnt)}"]`);if(em){em.className="msg err";em.textContent="Modification refusée ("+(e&&e.code||"erreur")+").";}}});
   $app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const id=b.dataset.del,box=$app.querySelector(`[data-c="${CSS.escape(id)}"]`);
-    box.innerHTML=`<span class="muted small">Supprimer ce match ?</span><button class="btn danger" data-yes>Supprimer</button><button class="btn ghost" data-no>Annuler</button>`;
+    box.innerHTML=`<span class="muted small">Effacer ce match pour tous les joueurs ?</span><button class="btn danger" data-yes>Effacer le match</button><button class="btn ghost" data-no>Annuler</button>`;
     box.querySelector("[data-no]").onclick=()=>render();
     box.querySelector("[data-yes]").onclick=async()=>{try{await state.db.doc("matches/"+id).delete();}catch(e){box.innerHTML=`<span class="msg err">Suppression refusée (${esc(e&&e.code||"erreur")}).</span>`;}};});
 }
@@ -845,6 +852,11 @@ async function savePlayer(e){
 }
 
 
+async function setExcl(matchId,origName,ex){
+  const raw=state.rawMatches.find(x=>x.id===matchId);if(!raw)throw {code:"introuvable"};
+  const players=raw.players.map(x=>{const o={name:x.name,team:x.team,k:x.k,d:x.d,a:x.a,score:x.score,mvp:x.mvp};const e=x.name===origName?ex:x.excl;if(e)o.excl=true;return o;});
+  await state.db.doc("matches/"+matchId).update({players});
+}
 /* ---------- import de captures ---------- */
 function importHTML(){
   if(!state.imports.length) return "";
@@ -936,6 +948,7 @@ async function start(){
   try{const s=await window.claude.use("sample");if(s){state.sample=s;const lim=await s.limits().catch(()=>null);state.imgOK=lim&&lim.images?lim.images:false;}}catch(e){}
   try{state.canEdit=!!(user&&await user.isOwner());}catch(e){}
   document.getElementById("navGerer").hidden=!state.canEdit;
+  if((location.hash||"").slice(1)==="gerer"&&state.canEdit) state.view="gerer";
   db.collection("matches").onSnapshot(s=>{state.rawMatches=s.docs.map(normMatch).filter(Boolean);state.loaded.m=true;if(!s.metadata.fromCache)clearTimeout(timer);state.error=null;render();},
     e=>{clearTimeout(timer);state.error="Impossible de lire les matchs ("+(e&&e.code||"erreur")+").";render();});
   db.collection("players").onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.name)o[d.id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage};});state.players=o;state.loaded.p=true;render();},
