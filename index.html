@@ -507,7 +507,7 @@ function renderDrawer(){
      <label class="chk"><input type="checkbox" id="vFirst" ${V.first?"checked":""}> Ignorer le tout premier match (rodage)</label>
      <p class="muted small" style="margin:2px 0 0 24px">Pour ne pas pénaliser la découverte des armes, des spots et des grenades. Seulement pour les joueurs qui ont au moins 4 matchs.</p></section>
     <section><h4>Joueurs affichés <span class="muted small" style="font-weight:500;text-transform:none;letter-spacing:0">${players.length-hide.size} / ${players.length}</span></h4>
-     <div class="chips"><button class="chip" id="allOn">Tout cocher</button><button class="chip" id="allOff">Tout décocher</button><button class="chip" id="cohOnly">SNAIC seulement</button></div>
+     <div class="chips"><button class="chip" id="allOn">Tout cocher</button><button class="chip" id="allOff">Tout décocher</button><button class="chip" id="cohOnly">Groupe seulement</button></div>
      <div class="plist">${players.map(p=>`<label class="chk"><input type="checkbox" data-pn="${esc(p.name)}" ${hide.has(p.name)?"":"checked"}> ${esc(p.name)} <span class="muted small">${fmt(p.note)}</span></label>`).join("")}</div></section>
    </div>
    <div class="dfoot"><button class="btn ghost" id="dReset">Vue officielle</button><button class="btn" id="dDone">Voir le classement</button></div>
@@ -788,7 +788,7 @@ function renderAdmin(){
      <label>Note estimée (facultatif)<input type="number" id="p-est" min="0" max="100" placeholder="ex. 40"></label>
      <label>Pseudos EVA (séparés par des virgules)<input id="p-al" placeholder="ex. CUCKMAKER"></label></div>
      <datalist id="pnames">${players.map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>
-     <label class="chk"><input type="checkbox" id="p-coh"> Fait partie du SNAIC</label>
+     <label class="chk"><input type="checkbox" id="p-coh"> Fait partie du Groupe</label>
      <label class="chk"><input type="checkbox" id="p-hid"> Masquer ce joueur partout (classement, sessions, matchs)</label>
      <div class="tools" style="margin:0"><span class="msg" id="fp-msg" role="status"></span><button class="btn" type="submit">Enregistrer le joueur</button></div>
    </form>
