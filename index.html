@@ -279,6 +279,8 @@ a.ti:hover{color:var(--gold)}
 .ccard .cn{font:800 20px var(--display);color:var(--fg)}
 .ccard .obar i{background:var(--rc)}.cgrid{row-gap:14px;padding-top:6px}
 .ccard .cl{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-top:5px}
+.fsh{display:none}
+@media (max-width:520px){.flg{display:none}.fsh{display:inline}}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(5,8,18,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
 .mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;max-width:440px;width:100%;max-height:100%;overflow:auto}
@@ -319,10 +321,10 @@ const MONTHS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.
 const dShort=iso=>{const [y,m,d]=iso.split("-").map(Number);return d+" "+MONTHS[m-1];};
 const PALETTE=["#F2C14E","#4F8CFF","#3DD68C","#FF6B6B","#B48CFF","#4FD1D9","#FF9F43","#F78FB3","#A3CB38","#C8D6E5"];
 
-const VDEF={from:null,to:null,mode:"all",custom:null};
+const VDEF={from:null,to:null,mode:"last",custom:null,seen:null};
 let V=(()=>{try{return Object.assign({},VDEF,JSON.parse(localStorage.getItem("eva-view")||"{}"));}catch(e){return Object.assign({},VDEF);}})();
 function saveV(){try{localStorage.setItem("eva-view",JSON.stringify(V));}catch(e){}}
-const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:null,canEdit:false,db:null,view:"classement",player:null,filter:(V.mode==="custom"?"custom":"all"),ddOpen:false,chartOff:{},teamSel:null,teamOpts:null,teamBeg:true,teamMode:"auto",manual:{},sample:null,imgOK:false,imports:[],importBusy:false,arg:null};
+const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:null,canEdit:false,db:null,view:"classement",player:null,filter:(["custom","all"].includes(V.mode)?V.mode:"last"),ddOpen:false,chartOff:{},teamSel:null,teamOpts:null,teamBeg:true,teamMode:"auto",manual:{},sample:null,imgOK:false,imports:[],importBusy:false,arg:null};
 let C=null; // computed model
 
 /* ---------- model ---------- */
@@ -819,7 +821,10 @@ function renderBoard(){
   if(!Array.isArray(V.custom)) V.custom=C.ranked.filter(p=>p.cohesion).map(p=>p.name);
   const mine=new Set(V.custom);
   const period=C.from>0||C.to<C.N0-1;
-  const list=C.ranked.filter(p=>(state.filter!=="custom"||mine.has(p.name))&&(!period||p.n>0));
+  // après chaque nouvelle session, on revient sur « Dernière session »
+  const lastLab=C.sessions[C.N-1].label;
+  if(V.seen!==lastLab){V.seen=lastLab;state.filter="last";V.mode="last";state.ddOpen=false;saveV();}
+  const list=C.ranked.filter(p=>(state.filter==="last"?p.playedLast:state.filter!=="custom"||mine.has(p.name))&&(!period||p.n>0));
   const before=list.filter(p=>p.prevNote!=null).slice().sort((a,b)=>b.prevNote-a.prevNote).map(p=>p.name);
   const moveOf=(p,i)=>{const k=before.indexOf(p.name);return k<0?null:k-i;};
   const rows=list.map((p,i)=>{const sk=skAttr(p);return `<button class="row ${i===0?"top1":""} ${sk.cls}" style="${sk.st}" data-p="${esc(p.slug)}">
@@ -835,10 +840,12 @@ function renderBoard(){
   <div class="tools"><h2 style="margin:0">Classement</h2>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <div class="seg" role="group" aria-label="Joueurs affichés">
-      <button data-f="all" aria-pressed="${state.filter==="all"}">Tous les joueurs</button>
-      <button data-f="custom" aria-pressed="${state.filter==="custom"}" aria-expanded="${state.ddOpen}" aria-controls="dd">Personnalisé (${mine.size}) ${state.ddOpen?"▴":"▾"}</button></div>
+      <button data-f="last" aria-pressed="${state.filter==="last"}"><span class="flg">Dernière session</span><span class="fsh">Dernière</span></button>
+      <button data-f="all" aria-pressed="${state.filter==="all"}"><span class="flg">Tous les joueurs</span><span class="fsh">Tous</span></button>
+      <button data-f="custom" aria-pressed="${state.filter==="custom"}" aria-expanded="${state.ddOpen}" aria-controls="dd"><span class="flg">Personnalisé</span><span class="fsh">Perso</span> (${mine.size}) ${state.ddOpen?"▴":"▾"}</button></div>
     <button class="btn ghost fbtn" id="openF" aria-haspopup="dialog">${FICON} Période${customCount()?` <span class="fdot">•</span>`:""}</button></div></div>
   ${state.ddOpen?customDD(mine):""}
+  ${state.filter==="last"?`<p class="muted small" style="margin:0 0 8px">Les ${list.length} joueurs de la session du ${esc(lastLab)}, classés selon leur note générale.</p>`:""}
   ${viewNote()}
   <div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Courbe</span><span><span class="lg">Depuis la dernière session</span><span class="sh">Depuis dernière session</span></span><span>Note</span></div>
   <div class="lb">${rows||'<div class="empty">Aucun joueur dans ce filtre.</div>'}</div>
