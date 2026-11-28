@@ -270,12 +270,14 @@ a.ti:hover{color:var(--gold)}
 .tchip small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
 .tchip.trl{border-color:#4A5272;color:var(--muted)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-.ccard{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--fc);border-radius:10px;padding:10px 12px;cursor:pointer}
+.ccard{position:relative;background:var(--panel);border:1px solid var(--rb);border-left:4px solid var(--rc);border-radius:10px;padding:10px 12px;cursor:pointer}
+.ccard.r1{--rc:#4F8CFF;--rb:#2B4A8A;background:#111B38}.ccard.r2{--rc:#B48CFF;--rb:#4A3A7A;background:#191538}.ccard.r3{--rc:#F2C14E;--rb:#6A5420;background:#1F1B16}
+.crar{position:absolute;top:-8px;right:10px;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#0B1020;background:var(--rc);border-radius:4px;padding:1px 6px}
 .ccard .ch{display:flex;align-items:center;gap:10px}.ccard .ce{font-size:24px;line-height:1}
 .ccard .cnm{flex:1;min-width:0;display:flex;flex-direction:column}.ccard .cnm b{font-size:13px}
-.ctier{font-size:11px;font-weight:700;color:var(--fc)}.fam-none .ctier{color:var(--dim)}
+.ctier{font-size:11px;font-weight:700;color:var(--fg)}.ctier.none{color:var(--dim)}
 .ccard .cn{font:800 20px var(--display);color:var(--fg)}
-.ccard .obar i{background:var(--fc)}.ccard.fam-none .obar i{background:var(--blue)}
+.ccard .obar i{background:var(--rc)}.cgrid{row-gap:14px;padding-top:6px}
 .ccard .cl{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-top:5px}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(5,8,18,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
@@ -641,8 +643,8 @@ function embHTML(p){const id=p.prog&&p.prog.emblem;if(!id)return "";const k=p.pr
 function trollChip(p){return p.lastTroll?bdg(p.lastTroll,"trl"):"";}
 function collectionHTML(p){
   const m=p.prog.mast;
-  return `<div class="cgrid">${BADGES.map(b=>{const x=m[b[0]],pc=Math.max(0,Math.min(100,100*x.c/Math.max(x.next,1))),cur=p.prog.emblem===b[0];
-    return `<div class="ccard fam-${mFam(x.k)}" tabindex="0" role="button" data-bdg="${b[0]}"><div class="ch"><span class="ce" aria-hidden="true">${b[1]}</span><div class="cnm"><b>${esc(b[2])}</b><span class="ctier">${esc(mName(x.k))}${x.k>=EMB_MIN?" · emblème"+(cur?" affiché":" débloqué"):""}</span></div><span class="cn">×${x.c}</span></div>
+  return `<div class="cgrid">${BADGES.slice().sort((a,b)=>b[4]-a[4]).map(b=>{const x=m[b[0]],pc=Math.max(0,Math.min(100,100*x.c/Math.max(x.next,1))),cur=p.prog.emblem===b[0];
+    return `<div class="ccard r${b[4]}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="crar">${TIERS[b[4]].n}</span><div class="ch"><span class="ce" aria-hidden="true">${b[1]}</span><div class="cnm"><b>${esc(b[2])}</b><span class="ctier ${x.k?"":"none"}">${esc(mName(x.k))}${x.k>=EMB_MIN?" · emblème"+(cur?" affiché":" débloqué"):""}</span></div><span class="cn">×${x.c}</span></div>
      <div class="obar"><i style="width:${pc}%"></i></div><div class="cl"><span>${x.c} / ${x.next} → ${esc(mName(x.k+1))}</span><span>+${mRew(x.k+1)} XP${x.k+1===EMB_MIN?" · emblème":""}</span></div></div>`;}).join("")}</div>`;
 }
 function lvlChip(p,cls=""){const g=p.prog;if(!g)return "";const k=skinOf(p);return `<span class="lvl ${cls}" title="Niveau ${g.level}${k?" · skin "+k[2]:""}">${k&&k[1]==="legende"?"♛ ":""}N${g.level}</span>`;}
@@ -948,7 +950,7 @@ function renderPlayer(){
   <h2>Cette soirée</h2>
   ${p.playedLast?((p.lastBadges||[]).length||p.lastTroll?`<div class="tonight">${(p.lastBadges||[]).map(x=>`<span class="tchip" data-bdg="${x.id}" tabindex="0" role="button" style="border-color:${TIERS[BMAP[x.id][4]].c}">${BMAP[x.id][1]} ${esc(BMAP[x.id][2])} <small style="color:${TIERS[BMAP[x.id][4]].c}">${TIERS[BMAP[x.id][4]].n}</small></span>`).join("")}${p.lastTroll?`<span class="tchip trl" data-bdg="${p.lastTroll}" tabindex="0" role="button">${BMAP[p.lastTroll][1]} ${esc(BMAP[p.lastTroll][2])} <small>Prix troll</small></span>`:""}</div>`:'<p class="muted">Aucun haut fait ce soir.</p>'):`<p class="muted">${esc(p.name)} n’a pas joué la dernière session (${esc(C.sessions[C.N-1].label)}).</p>`}
   <h2>Collection</h2>
-  <p class="muted" style="margin-top:-4px">Chaque haut fait se cumule à l’infini : Bronze, Argent, Or, Platine, Diamant, Obsidienne, puis Prestige. Chaque palier rapporte de l’XP ; à partir d’Argent I, le haut fait devient un <b>emblème</b> affichable en permanence devant le pseudo.</p>
+  <p class="muted" style="margin-top:-4px"><b style="color:${TIERS[3].c}">Légendaire</b> en jaune, <b style="color:${TIERS[2].c}">Épique</b> en violet, <b style="color:${TIERS[1].c}">Rare</b> en bleu. Chaque haut fait se cumule à l’infini : Bronze, Argent, Or, Platine, Diamant, Obsidienne, puis Prestige. Chaque palier rapporte de l’XP ; à partir d’Argent I, le haut fait devient un <b>emblème</b> affichable en permanence devant le pseudo.</p>
   ${collectionHTML(p)}
   ${(p.trolls||[]).length?`<h3 style="margin-top:12px">Prix trolls</h3><div class="tonight">${TROLLS.map(t=>{const n=p.trolls.filter(x=>x[0]===t[0]).length;return n?`<span class="tchip trl" data-bdg="${t[0]}" tabindex="0" role="button">${t[1]} ${esc(t[2])} ×${n}${n>=10?" · officiel":""}</span>`:"";}).join("")}</div>`:""}
   <h2>Objectifs</h2>${objHTML(objectives(p))}
