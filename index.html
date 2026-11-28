@@ -260,12 +260,29 @@ a.ti:hover{color:var(--gold)}
 .bcard{position:relative;border-top-width:3px}.bcard.t1{border-top-color:#4F8CFF}.bcard.t2{border-top-color:#B48CFF}.bcard.t3{border-top-color:#F2C14E}
 .btier{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--dim)}
 .bcard.t1 .btier{color:#4F8CFF}.bcard.t2 .btier{color:#B48CFF}.bcard.t3 .btier{color:#F2C14E}
+.emb{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:6px;border-radius:6px;font-size:13px;line-height:1;border:2px solid var(--fc,#6D7699);background:var(--panel2);cursor:pointer}
+.fam-bronze{--fc:#CD7F32}.fam-argent{--fc:#C8D6E5}.fam-or{--fc:#F2C14E}.fam-platine{--fc:#E5E4E2}.fam-diamant{--fc:#4FD1D9}.fam-obsi{--fc:#B48CFF}.fam-prestige{--fc:#FF4FD8}.fam-none{--fc:var(--line)}
+.emb.fam-platine,.emb.fam-diamant,.emb.fam-obsi,.emb.fam-prestige{box-shadow:0 0 10px -2px var(--fc)}
+.fam-t{color:var(--fc)}
+.bdg.trl,.bdg.t0{background:#262C40;filter:grayscale(.35);border-radius:6px;margin-left:3px;opacity:.9}
+.tonight{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-left-width:3px;border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer}
+.tchip small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.tchip.trl{border-color:#4A5272;color:var(--muted)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.ccard{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--fc);border-radius:10px;padding:10px 12px;cursor:pointer}
+.ccard .ch{display:flex;align-items:center;gap:10px}.ccard .ce{font-size:24px;line-height:1}
+.ccard .cnm{flex:1;min-width:0;display:flex;flex-direction:column}.ccard .cnm b{font-size:13px}
+.ctier{font-size:11px;font-weight:700;color:var(--fc)}.fam-none .ctier{color:var(--dim)}
+.ccard .cn{font:800 20px var(--display);color:var(--fg)}
+.ccard .obar i{background:var(--fc)}.ccard.fam-none .obar i{background:var(--blue)}
+.ccard .cl{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-top:5px}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(5,8,18,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
 .mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;max-width:440px;width:100%;max-height:100%;overflow:auto}
 .mbox img{display:block;width:100%;height:auto;border-radius:8px}
 .mact{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-@media (max-width:520px){.row .lvl{font-size:9px;padding:1px 2px}.row{grid-template-columns:24px minmax(0,1fr) 46px 66px 40px}.lbh{grid-template-columns:24px minmax(0,1fr) 46px 66px 40px}.sktrack{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}}
+@media (max-width:520px){.emb{width:19px;height:19px;font-size:11px;margin-right:4px;border-width:1.5px}.bdgs .bdg:not(.trl):nth-child(n+2){display:none}.bdgs .bdg.trl{display:inline-block}.cgrid{grid-template-columns:1fr}.row .lvl{font-size:9px;padding:1px 2px}.row{grid-template-columns:24px minmax(0,1fr) 46px 66px 40px}.lbh{grid-template-columns:24px minmax(0,1fr) 46px 66px 40px}.sktrack{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}}
 @media (prefers-reduced-motion:no-preference){.row,.card,.pick{transition:background .15s,border-color .15s}}
 </style>
 
@@ -501,7 +518,24 @@ const BADGES=[
  ["hat","🎩","Coup du chapeau","3 MVP dans la même soirée",3],
  ["ghost","👻","Fantôme","Aucune mort sur un match, avec au moins 5 kills",3],
  ["record","🌟","Record absolu","Bat le meilleur score de match de tout le groupe",3]];
-const BMAP=Object.fromEntries(BADGES.map(b=>[b[0],b]));
+const TROLLS=[
+ ["aimant","🧲","Aimant à balles","Le pire match de la soirée en morts (12 morts ou plus)",0],
+ ["pacif","🕊️","Pacifiste","Un match terminé sans aucun kill",0],
+ ["passager","🎒","Passager clandestin","Le plus de victoires en finissant dernier de son équipe : porté par les copains",0],
+ ["patate","🥔","Patate chaude","Le plus de morts par match sur la soirée",0],
+ ["rollercoaster","🎢","Montagnes russes","La plus grosse chute de note de la session (−5 points ou plus)",0],
+ ["loup","🐺","Loup solitaire","Aucun assist sur toute la soirée (3 matchs minimum)",0]];
+TIERS[0]={k:"troll",n:"Prix troll",c:"#9AA4C6",xp:2};
+const BMAP=Object.fromEntries([...BADGES,...TROLLS].map(b=>[b[0],b]));
+/* maîtrise : paliers sans fin, à la Call of Duty */
+const MAST={1:[1,2,4,6,9,12,16,20,25,35,50,75],2:[1,2,3,5,7,9,12,15,20,25,35,50],3:[1,2,3,4,5,6,8,10,12,15,20,25]},MSTEP={1:25,2:15,3:5};
+const MNAMES=["Bronze I","Bronze II","Bronze III","Argent I","Argent II","Argent III","Or I","Or II","Or III","Platine","Diamant","Obsidienne"];
+const mThr=(r,k)=>k<=12?MAST[r][k-1]:MAST[r][11]+(k-12)*MSTEP[r];
+const mName=k=>k<=0?"Pas encore":k<=12?MNAMES[k-1]:"Prestige "+(k-12);
+const mFam=k=>k<=0?"none":k<=3?"bronze":k<=6?"argent":k<=9?"or":k===10?"platine":k===11?"diamant":k===12?"obsi":"prestige";
+const mRew=k=>k<=12?10*k:150;
+const mTier=(r,c)=>{let k=0;while(c>=mThr(r,k+1))k++;return k;};
+const EMB_MIN=4; // emblème débloqué à Argent I
 function computeBadges(){
   // record absolu : meilleur score du match au-dessus du record du groupe jusque-là
   const recBy={};let gb=-1;
@@ -528,12 +562,30 @@ function computeBadges(){
     p.lastBadges=p.badges.filter(b=>Math.floor(b.last/100)===C.N-1);
     p.badges.forEach(b=>bst[b.id]=(bst[b.id]||0)+1);
   }
+  // prix trolls : 2 par soirée maximum, 2 joueurs différents, pas pour un joueur à sa 1re ou 2e session
+  Object.values(C.pl).forEach(p=>{p.trolls=[];p.lastTroll=null;});
+  C.sessions.forEach((S,i)=>{
+    const by={};S.matches.forEach(m=>{const w=m.alliance>m.rebels?"A":m.rebels>m.alliance?"R":null;
+      const lowW=w?Math.min(...m.players.filter(x=>x.team===w).map(x=>x.score)):null,nW=w?m.players.filter(x=>x.team===w).length:0;
+      m.players.forEach(q=>{const o=by[q.name]||(by[q.name]={name:q.name,n:0,k:0,d:0,a:0,maxD:0,zero:0,pass:0,sc:0});o.n++;o.k+=q.k;o.d+=q.d;o.a+=q.a;o.sc+=q.score;o.maxD=Math.max(o.maxD,q.d);if(q.k===0)o.zero++;if(w&&q.team===w&&nW>=2&&q.score===lowW)o.pass++;});});
+    const el=Object.values(by).filter(o=>{const p=C.pl[o.name];if(!p||o.n<2)return false;const ss=[...new Set(p.ms.map(x=>x.m._s))].sort((a,b)=>a-b);return ss.indexOf(i)>=2;});
+    const drop=o=>{const se=C.pl[o.name].series,j=se.findIndex(e=>e.i===i);return j>0?se[j].note-se[j-1].note:0;};
+    const cat={
+      aimant:el.filter(o=>o.maxD>=12).sort((a,b)=>b.maxD-a.maxD),
+      pacif:el.filter(o=>o.zero>0).sort((a,b)=>b.zero-a.zero||a.k-b.k),
+      passager:el.filter(o=>o.pass>0).sort((a,b)=>b.pass-a.pass||a.sc-b.sc),
+      patate:el.slice().sort((a,b)=>b.d/b.n-a.d/a.n),
+      rollercoaster:el.filter(o=>drop(o)<=-5).sort((a,b)=>drop(a)-drop(b)),
+      loup:el.filter(o=>o.n>=3&&o.a===0).sort((a,b)=>b.n-a.n||b.k-a.k)};
+    const used=new Set();
+    for(const t of TROLLS){if(used.size>=2)break;const w=(cat[t[0]]||[]).find(o=>!used.has(o.name));if(w){used.add(w.name);const p=C.pl[w.name];p.trolls.push([t[0],i]);if(i===C.N-1)p.lastTroll=t[0];}}
+  });
   C.bstat=bst;C.bpool=Object.values(C.pl).filter(p=>p.n>0).length;
 }
 
 /* ---------- progression : XP, niveaux, skins, titres, contrats ---------- */
 const XP={match:10,win:5,mvp:10,rec:3,contract:15};
-const LMAX=30;
+const LMAX=100;
 const xpAt=L=>40*(L-1)+2.5*(L-1)*(L-2);
 const levelOf=xp=>{let L=1;while(L<LMAX&&xp>=xpAt(L+1))L++;return L;};
 const SKINS=[[5,"bronze","Bronze","#CD7F32","Cadre bronze"],[10,"argent","Argent","#C8D6E5","Cadre argent"],[15,"or","Or","#F2C14E","Cadre or et pseudo doré"],[20,"diamant","Diamant","#4FD1D9","Cadre diamant et pseudo coloré"],[25,"neon","Néon","#FF4FD8","Cadre néon lumineux"],[30,"legende","Légende","#FF9F43","Cadre Légende et couronne"]];
@@ -568,15 +620,30 @@ function computeProgress(){
     p.ms.forEach(x=>{xs[x.m._s]+=XP.match+(x.won?XP.win:0)+(x.p.mvp?XP.mvp:0);(bySess[x.m._s]||(bySess[x.m._s]=[])).push(x);});
     (p.recs||[]).forEach(s=>xs[s]+=XP.rec);
     (p.bev||[]).forEach(([id,s])=>xs[s]+=TIERS[BMAP[id][4]].xp);
+    (p.trolls||[]).forEach(([id,s])=>xs[s]+=TIERS[0].xp);
+    // maîtrise : chaque palier franchi rapporte de l'XP à la session où il est atteint
+    const cnt={},mast={},ups=[];
+    (p.bev||[]).slice().sort((a,b)=>a[1]-b[1]).forEach(([id,s])=>{const r=BMAP[id][4],before=mTier(r,cnt[id]||0);cnt[id]=(cnt[id]||0)+1;const after=mTier(r,cnt[id]);for(let k=before+1;k<=after;k++){xs[s]+=mRew(k);ups.push({id,k,s});}});
+    BADGES.forEach(b=>{const c=cnt[b[0]]||0,k=mTier(b[4],c);mast[b[0]]={c,k,next:mThr(b[4],k+1),prev:k?mThr(b[4],k):0};});
     const contracts=Object.entries(bySess).map(([si,l])=>{const c=contractFor(p,+si),ok=c.ok(l);if(ok)xs[+si]+=XP.contract;return {si:+si,t:c.t,ok};}).sort((a,b)=>a.si-b.si);
     const xp=xs.reduce((a,b)=>a+b,0),xpLast=N?xs[N-1]:0;
     const meta=Object.values(state.players).find(m=>m.name===p.name)||{};
-    p.prog={xp,level:levelOf(xp),levelBefore:levelOf(xp-xpLast),xpLast,contracts,next:contractFor(p,N).t,skinPref:meta.skin||null,
+    const embs=BADGES.filter(b=>mast[b[0]].k>=EMB_MIN).sort((a,b)=>mast[b[0]].k-mast[a[0]].k||b[4]-a[4]);
+    const ep=meta.emblem;let emb=ep==="none"?null:(ep&&embs.some(b=>b[0]===ep)?ep:(embs[0]?embs[0][0]:null));
+    p.prog={xp,level:levelOf(xp),mast,mups:ups,emblem:emb,levelBefore:levelOf(xp-xpLast),xpLast,contracts,next:contractFor(p,N).t,skinPref:meta.skin||null,
       mvpLoss:p.ms.filter(x=>x.p.mvp&&!x.won).length,title:null};
   }
   const el=Object.values(C.pl).filter(p=>!p.estimated&&p.n>=6),taken=new Set();C.titles=[];
   for(const t of TITLES){const c=el.filter(p=>!taken.has(p.name)).map(p=>[p,t[3](p)]).filter(e=>e[1]!=null&&e[1]>0).sort((a,b)=>b[1]-a[1])[0];
     if(c){taken.add(c[0].name);c[0].prog.title=t;C.titles.push({t,name:c[0].name,slug:c[0].slug,v:c[1]});}}
+}
+function embHTML(p){const id=p.prog&&p.prog.emblem;if(!id)return "";const k=p.prog.mast[id].k,b=BMAP[id];return `<span class="emb fam-${mFam(k)}" tabindex="0" role="button" data-bdg="${id}" data-emb="${k}" aria-label="Emblème ${esc(b[2])} ${esc(mName(k))}">${b[1]}</span>`;}
+function trollChip(p){return p.lastTroll?bdg(p.lastTroll,"trl"):"";}
+function collectionHTML(p){
+  const m=p.prog.mast;
+  return `<div class="cgrid">${BADGES.map(b=>{const x=m[b[0]],pc=Math.max(0,Math.min(100,100*x.c/Math.max(x.next,1))),cur=p.prog.emblem===b[0];
+    return `<div class="ccard fam-${mFam(x.k)}" tabindex="0" role="button" data-bdg="${b[0]}"><div class="ch"><span class="ce" aria-hidden="true">${b[1]}</span><div class="cnm"><b>${esc(b[2])}</b><span class="ctier">${esc(mName(x.k))}${x.k>=EMB_MIN?" · emblème"+(cur?" affiché":" débloqué"):""}</span></div><span class="cn">×${x.c}</span></div>
+     <div class="obar"><i style="width:${pc}%"></i></div><div class="cl"><span>${x.c} / ${x.next} → ${esc(mName(x.k+1))}</span><span>+${mRew(x.k+1)} XP${x.k+1===EMB_MIN?" · emblème":""}</span></div></div>`;}).join("")}</div>`;
 }
 function lvlChip(p,cls=""){const g=p.prog;if(!g)return "";const k=skinOf(p);return `<span class="lvl ${cls}" title="Niveau ${g.level}${k?" · skin "+k[2]:""}">${k&&k[1]==="legende"?"♛ ":""}N${g.level}</span>`;}
 function progHTML(p){
@@ -686,8 +753,8 @@ let popEl=null;
 function showPop(el){
   const b=BMAP[el.dataset.bdg];if(!b)return;
   if(!popEl){popEl=document.createElement("div");popEl.className="bpop";popEl.setAttribute("role","tooltip");document.body.appendChild(popEl);}
-  const tr=TIERS[b[4]],pc=C&&C.bpool?Math.round(100*(C.bstat[b[0]]||0)/C.bpool):null;
-  popEl.innerHTML=`<div class="bpe">${b[1]}</div><div><b>${esc(b[2])}</b> <span class="tier" style="color:${tr.c}">${tr.n} · +${tr.xp} XP</span><div>${esc(b[3])}</div>${pc!=null?`<div class="muted small">${pc} % des joueurs l’ont obtenu cette saison</div>`:""}</div>`;
+  const tr=TIERS[b[4]],pc=C&&C.bpool&&b[4]?Math.round(100*(C.bstat[b[0]]||0)/C.bpool):null,ek=el.dataset.emb;
+  popEl.innerHTML=`<div class="bpe">${b[1]}</div><div>${ek?`<div class="tier" style="color:var(--gold)">Emblème permanent · ${esc(mName(+ek))}</div>`:""}<b>${esc(b[2])}</b> <span class="tier" style="color:${tr.c}">${tr.n} · +${tr.xp} XP</span><div>${esc(b[3])}</div>${pc!=null?`<div class="muted small">${pc} % des joueurs l’ont obtenu cette saison</div>`:""}</div>`;
   popEl.hidden=false;const r=el.getBoundingClientRect(),w=Math.min(260,innerWidth-24);popEl.style.width=w+"px";
   let x=r.left+r.width/2-w/2;x=Math.max(12,Math.min(x,innerWidth-w-12));popEl.style.left=x+"px";
   const h=popEl.offsetHeight;popEl.style.top=(r.top>h+16?r.top-h-8:r.bottom+8)+"px";
@@ -713,6 +780,8 @@ function highlights(){
   Object.values(C.pl).filter(p=>p.playedLast).forEach(p=>(p.lastBadges||[]).filter(b=>BMAP[b.id][4]===3).forEach(b=>out.push([BMAP[b.id][1],`Légendaire : ${p.name} décroche « ${BMAP[b.id][2]} »`,p.slug])));
   Object.values(C.pl).filter(p=>p.playedLast&&p.prog&&p.prog.level>p.prog.levelBefore).sort((a,b)=>b.prog.level-a.prog.level).forEach(p=>{const k=SKINS.find(s=>s[0]>p.prog.levelBefore&&s[0]<=p.prog.level);
     if(k)out.push(["🎨",`${p.name} atteint le niveau ${p.prog.level} et débloque le skin ${k[2]}`,p.slug]);});
+  Object.values(C.pl).forEach(p=>(p.prog&&p.prog.mups||[]).filter(u=>u.s===C.N-1&&u.k>=EMB_MIN).sort((a,b)=>b.k-a.k).slice(0,1).forEach(u=>out.push(["🏅",`${p.name} monte « ${BMAP[u.id][2]} » en ${mName(u.k)}${u.k===EMB_MIN?" et débloque l’emblème":""}`,p.slug])));
+  Object.values(C.pl).filter(p=>p.lastTroll).forEach(p=>out.push([BMAP[p.lastTroll][1],`Prix troll : ${p.name}, ${BMAP[p.lastTroll][2].toLowerCase()} de la soirée`,p.slug]));
   {const cs=Object.values(C.pl).filter(p=>p.playedLast&&p.prog).map(p=>p.prog.contracts[p.prog.contracts.length-1]).filter(c=>c&&c.si===C.N-1);if(cs.length)out.push(["📜",`${cs.filter(c=>c.ok).length} contrat${cs.filter(c=>c.ok).length>1?"s":""} réussi${cs.filter(c=>c.ok).length>1?"s":""} sur ${cs.length}`,null]);}
   let bm=null;d.rows.forEach(r=>{if(r.best&&(!bm||r.best.p.score>bm.p.score))bm={...r.best,name:r.name,slug:r.slug};});
   if(bm) out.push(["🔥",`Match de feu pour ${bm.name} : ${bm.p.score} pts (${bm.p.k}/${bm.p.d}/${bm.p.a}) sur ${bm.m.map}`,bm.slug]);
@@ -753,7 +822,7 @@ function renderBoard(){
   const moveOf=(p,i)=>{const k=before.indexOf(p.name);return k<0?null:k-i;};
   const rows=list.map((p,i)=>{const sk=skAttr(p);return `<button class="row ${i===0?"top1":""} ${sk.cls}" style="${sk.st}" data-p="${esc(p.slug)}">
     <div class="pos">${i+1}${lvlChip(p)}</div>
-    <div class="who"><div class="nm nmf"><span class="nmt">${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(p.lastBadges||[]).length?`<span class="bdgs">${p.lastBadges.slice(0,2).map(b=>bdg(b.id)).join("")}</span>`:""}</div>
+    <div class="who"><div class="nm nmf">${embHTML(p)}<span class="nmt">${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(p.lastBadges||[]).length||p.lastTroll?`<span class="bdgs">${(p.lastBadges||[]).slice(0,2).map(b=>bdg(b.id)).join("")}${trollChip(p)}</span>`:""}</div>
       <div class="sub">${p.prog&&p.prog.title?`<b class="ttl">${esc(p.prog.title[1])}</b> · `:""}${p.estimated&&!p.n?"Pas encore de match":`${p.sessions} session${p.sessions>1?"s":""} · ${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · K/D ${fmt(p.K/Math.max(p.D,1),2)} · ${p.M} MVP`}</div>
       <div class="meter"><i class="${p.estimated?"est":""}" style="width:${Math.max(2,Math.min(100,p.note))}%"></i></div></div>
     <div class="spark">${spark(p)}</div>
@@ -771,7 +840,7 @@ function renderBoard(){
   ${viewNote()}
   <div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Courbe</span><span><span class="lg">Depuis la dernière session</span><span class="sh">Depuis dernière session</span></span><span>Note</span></div>
   <div class="lb">${rows||'<div class="empty">Aucun joueur dans ce filtre.</div>'}</div>
-  <p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Sous le rang : le niveau du joueur (N7 = niveau 7) ; la couleur du cadre est son skin. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>
+  <p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Sous le rang : le niveau du joueur (N7 = niveau 7) ; la couleur du cadre est son skin. Avant le pseudo : son emblème permanent (encadré). Après : ses hauts faits de la soirée, et en gris un éventuel prix troll. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>
   ${chartPlayers.length?`<h2>Évolution des notes</h2><div class="panel">${multiChart(chartPlayers)}<div class="legend">${chartPlayers.map((p,i)=>`<button data-tog="${esc(p.slug)}" aria-pressed="${!state.chartOff[p.slug]}"><i style="background:${PALETTE[i%PALETTE.length]}"></i>${esc(p.name)}</button>`).join("")}</div></div>`:""}`;
   $app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>go("joueur-"+b.dataset.p));
   $app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;
@@ -876,9 +945,12 @@ function renderPlayer(){
   <div class="two" style="margin-top:10px">${progHTML(p)}${contractHTML(p)}</div>
   <div class="tools" style="margin:10px 0 0"><span class="muted small">Ta carte de saison, à partager dans le groupe WhatsApp.</span><button class="btn" id="card">🎴 Ma carte de saison</button></div>
   <h2>Rivalités</h2>${rivalHTML(p)}
-  <h2>Hauts faits de la dernière session <span class="muted small" style="font-family:var(--body);text-transform:none;letter-spacing:0">${(p.lastBadges||[]).length} / ${BADGES.length}</span></h2>
-  <p class="muted" style="margin-top:-4px">${p.playedLast?`Session du ${esc(C.sessions[C.N-1].label)}. Ils sont remis en jeu à chaque nouvelle session.`:`${esc(p.name)} n’a pas joué la dernière session (${esc(C.sessions[C.N-1].label)}).`}</p>
-  <div class="bgrid">${BADGES.map(b=>{const got=(p.lastBadges||[]).find(x=>x.id===b[0]),ever=(p.badges||[]).find(x=>x.id===b[0]);return `<div class="bcard t${b[4]} ${got?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="btier">${TIERS[b[4]].n}</span><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${got?"Obtenu"+(got.extra?" · "+esc(got.extra):""):ever?"Déjà obtenu cette saison":"À débloquer"}</span></div>`;}).join("")}</div>
+  <h2>Cette soirée</h2>
+  ${p.playedLast?((p.lastBadges||[]).length||p.lastTroll?`<div class="tonight">${(p.lastBadges||[]).map(x=>`<span class="tchip" data-bdg="${x.id}" tabindex="0" role="button" style="border-color:${TIERS[BMAP[x.id][4]].c}">${BMAP[x.id][1]} ${esc(BMAP[x.id][2])} <small style="color:${TIERS[BMAP[x.id][4]].c}">${TIERS[BMAP[x.id][4]].n}</small></span>`).join("")}${p.lastTroll?`<span class="tchip trl" data-bdg="${p.lastTroll}" tabindex="0" role="button">${BMAP[p.lastTroll][1]} ${esc(BMAP[p.lastTroll][2])} <small>Prix troll</small></span>`:""}</div>`:'<p class="muted">Aucun haut fait ce soir.</p>'):`<p class="muted">${esc(p.name)} n’a pas joué la dernière session (${esc(C.sessions[C.N-1].label)}).</p>`}
+  <h2>Collection</h2>
+  <p class="muted" style="margin-top:-4px">Chaque haut fait se cumule à l’infini : Bronze, Argent, Or, Platine, Diamant, Obsidienne, puis Prestige. Chaque palier rapporte de l’XP ; à partir d’Argent I, le haut fait devient un <b>emblème</b> affichable en permanence devant le pseudo.</p>
+  ${collectionHTML(p)}
+  ${(p.trolls||[]).length?`<h3 style="margin-top:12px">Prix trolls</h3><div class="tonight">${TROLLS.map(t=>{const n=p.trolls.filter(x=>x[0]===t[0]).length;return n?`<span class="tchip trl" data-bdg="${t[0]}" tabindex="0" role="button">${t[1]} ${esc(t[2])} ×${n}${n>=10?" · officiel":""}</span>`:"";}).join("")}</div>`:""}
   <h2>Objectifs</h2>${objHTML(objectives(p))}
   <div class="two" style="margin-top:10px">
     <div class="panel"><h3>Détail de la note</h3>${crit}</div>
@@ -1030,6 +1102,9 @@ function renderChallenges(){
   <h2>Contrats de la prochaine session</h2><p class="muted" style="margin-top:-4px">Un objectif par joueur, calé sur sa propre moyenne. Réussi = +${XP.contract} XP.</p>
   <div class="mlist">${Object.values(C.pl).filter(p=>p.ms.some(x=>x.m._s>=C.N-3)).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<div class="mi"><div class="t"><a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a></div><span class="muted small">${esc(p.prog.next)}</span></div>`).join("")}</div>
   <div class="tools" style="margin:8px 0 0"><span></span><button class="btn ghost" id="cpc">Copier les contrats pour WhatsApp</button></div><textarea id="cpctxt" hidden readonly style="width:100%;min-height:140px;margin-top:6px"></textarea>
+  ${(()=>{const tr=Object.values(C.pl).filter(p=>p.lastTroll);return tr.length?`<h2>Prix trolls de la soirée</h2><div class="mlist">${tr.map(p=>`<div class="mi"><div class="t">${bdg(p.lastTroll,"trl")} <a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a> · ${esc(BMAP[p.lastTroll][2])}</div><span class="muted small">${esc(BMAP[p.lastTroll][3])} · +${TIERS[0].xp} XP de consolation</span></div>`).join("")}</div>`:"";})()}
+  ${(()=>{const ups=Object.values(C.pl).flatMap(p=>(p.prog.mups||[]).filter(u=>u.s===C.N-1&&u.k>=2).map(u=>({p,u})));return ups.length?`<h2>Paliers franchis à la dernière session</h2><div class="mlist">${ups.sort((a,b)=>b.u.k-a.u.k).map(({p,u})=>`<div class="mi"><div class="t">${BMAP[u.id][1]} <a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a> · ${esc(BMAP[u.id][2])} <b class="fam-t fam-${mFam(u.k)}">${esc(mName(u.k))}</b></div><span class="muted small">+${mRew(u.k)} XP${u.k===EMB_MIN?" · emblème débloqué":""}</span></div>`).join("")}</div>`:"";})()}
+  <h2>Panthéon</h2>${(()=>{const L=Object.values(C.pl).flatMap(p=>BADGES.filter(b=>p.prog.mast[b[0]].k>=10).map(b=>({p,b,k:p.prog.mast[b[0]].k})));return L.length?`<div class="mlist">${L.sort((a,b)=>b.k-a.k).map(({p,b,k})=>`<div class="mi"><div class="t">${b[1]} <b>${esc(p.name)}</b> · ${esc(b[2])}</div><b class="fam-t fam-${mFam(k)}">${esc(mName(k))}</b></div>`).join("")}</div>`:`<p class="muted">Personne n’y est encore. Le Panthéon accueille les joueurs qui montent un haut fait au palier Platine (par exemple 10 Coups du chapeau, ou 35 matchs « En feu »).</p>`;})()}
   <h2>Hauts faits de la dernière session</h2>
   ${(()=>{const got=Object.values(C.pl).flatMap(p=>(p.lastBadges||[]).map(b=>({p,b})));return got.length?`<div class="mlist">${got.map(({p,b})=>`<div class="mi"><div class="t">${bdg(b.id)} <a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a> · ${esc(BMAP[b.id][2])}</div><span class="muted small">${esc(BMAP[b.id][3])}</span></div>`).join("")}</div>`:'<p class="muted">Aucun haut fait débloqué lors de la dernière session.</p>';})()}
   <h2>Tous les hauts faits</h2><p class="muted" style="margin-top:-4px">10 hauts faits en trois raretés : <b style="color:${TIERS[1].c}">Rare</b>, <b style="color:${TIERS[2].c}">Épique</b> et <b style="color:${TIERS[3].c}">Légendaire</b>. Ils sont attribués sur la dernière session et remis en jeu à chaque soirée ; à côté des noms, seuls les deux plus rares s’affichent. Touche un badge pour voir ce qu’il récompense.</p>
@@ -1118,7 +1193,9 @@ function renderMethod(){
   <p class="muted" style="margin-top:10px"><b>Barème fixe :</b> chaque critère est noté par rapport à un seuil d’excellence fixe (colonne de droite), comme une note d’examen. Ta note ne dépend donc que de ton jeu, pas de celui des autres, et tout le monde garde une marge de progression. <b>Poids dans l’équipe :</b> à chaque match, ton score est comparé à la moyenne de ton équipe (1 = dans la moyenne, 2 = deux fois plus) ; ça corrige l’avantage de jouer avec des coéquipiers forts. <b>Matchs non comptés :</b> le tout premier match d’un <b>nouveau</b> joueur (rodage : découverte des armes, des spots, des grenades), dès qu’il a au moins 4 matchs — les joueurs déjà présents ne sont pas concernés — ainsi que les matchs qu’un organisateur a exclus pour un joueur (match test, match aberrant). Tous les autres matchs comptent tels quels. Les matchs non comptés restent visibles sur la fiche du joueur, marqués « écarté ». <b>Évolution :</b> forte hausse (+25 %) = 100, hausse = 85, stable = 50, baisse = 30, forte baisse = 15. Les sessions récentes comptent plus : ×1 pour la première, ×2 pour la deuxième, et ainsi de suite. Une session regroupe les matchs d’un même soir espacés de moins de 45 minutes. Les victoires ne comptent pas : elles dépendent de l’équipe.</p>
   <h2>Niveaux, skins, titres et contrats</h2>
   <div class="panel"><p><b>XP</b> (sur toute la saison, quel que soit le filtre de période) : match joué +${XP.match}, victoire +${XP.win}, MVP +${XP.mvp}, record personnel +${XP.rec}, contrat réussi +${XP.contract}, haut fait +${TIERS[1].xp} (rare), +${TIERS[2].xp} (épique) ou +${TIERS[3].xp} (légendaire). L’XP récompense surtout la présence : un débutant assidu monte aussi vite qu’un bon joueur.</p>
-  <p><b>Niveaux</b> 1 à ${LMAX}, chaque niveau demande un peu plus d’XP que le précédent. <b>Skins</b> : ${SKINS.map(k=>`${k[2]} au niveau ${k[0]}`).join(", ")}. Le plus haut débloqué s’affiche automatiquement (l’organisateur peut en choisir un autre parmi ceux débloqués).</p>
+  <p><b>Niveaux</b> sans plafond (jusqu’à ${LMAX}), chaque niveau demande un peu plus d’XP que le précédent. <b>Skins</b> : ${SKINS.map(k=>`${k[2]} au niveau ${k[0]}`).join(", ")}. Le plus haut débloqué s’affiche automatiquement (l’organisateur peut en choisir un autre parmi ceux débloqués).</p>
+  <p><b>Collection</b> : chaque haut fait se cumule sans fin. Paliers Bronze I à III, Argent I à III, Or I à III, Platine, Diamant, Obsidienne, puis Prestige 1, 2, 3… Seuils : rare ${MAST[1].slice(0,6).join(", ")}…, épique ${MAST[2].slice(0,6).join(", ")}…, légendaire ${MAST[3].slice(0,6).join(", ")}… Chaque palier rapporte +10 XP × son rang (Bronze I +10, Or I +70, Obsidienne +120, Prestige +150). À partir d’Argent I, le haut fait devient un emblème permanent affiché devant le pseudo (le plus haut palier, ou celui choisi par l’organisateur). Platine et au-delà : entrée au Panthéon.</p>
+  <p><b>Prix trolls</b> : ${TROLLS.map(t=>`${t[1]} ${t[2]}`).join(", ")}. Deux par soirée maximum, deux joueurs différents, jamais pour un joueur à sa 1re ou 2e session ; +${TIERS[0].xp} XP de consolation.</p>
   <p><b>Titres</b> : ${TITLES.map(t=>`${t[1]} (${t[2].toLowerCase()})`).join(", ")}. Un seul détenteur par titre, un seul titre par joueur, 6 matchs minimum.</p>
   <p><b>Contrats</b> : avant chaque session, chaque joueur reçoit un objectif calé sur sa propre moyenne (kills, morts, assists, points ou K/D), environ 30 % au-dessus de son niveau habituel. Un débutant reçoit des objectifs de départ fixes.</p></div>
   <p class="muted">Un joueur qui n’a pas encore ${MIN_MATCHES} matchs garde la note estimée par l’organisateur (marquée « Estimé »), ou une note « Provisoire » s’il n’en a pas.</p></div>`;
@@ -1154,6 +1231,7 @@ function renderAdmin(){
      <label>Pseudos EVA (séparés par des virgules)<input id="p-al" placeholder="ex. CUCKMAKER"></label></div>
      <datalist id="pnames">${players.map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>
      <label>Skin affiché<select id="p-skin"><option value="">Automatique (le plus haut débloqué)</option><option value="none">Aucun</option>${SKINS.map(k=>`<option value="${k[1]}">${k[2]} (niveau ${k[0]})</option>`).join("")}</select></label>
+     <label>Emblème affiché<select id="p-emb"><option value="">Automatique (le plus haut palier)</option><option value="none">Aucun</option>${BADGES.map(b=>`<option value="${b[0]}">${b[1]} ${esc(b[2])}</option>`).join("")}</select></label>
      <label class="chk"><input type="checkbox" id="p-coh"> Fait partie du Groupe</label>
      <label class="chk"><input type="checkbox" id="p-hid"> Masquer ce joueur partout (classement, sessions, matchs)</label>
      <label class="chk"><input type="checkbox" id="p-rod"> Nouveau joueur : ne pas compter son tout premier match (rodage)</label>
@@ -1171,8 +1249,8 @@ function renderAdmin(){
   document.getElementById("fm").onsubmit=saveMatch;
   bindImport();
   document.getElementById("fp").onsubmit=savePlayer;
-  document.getElementById("p-name").oninput=e=>{const p=players.find(x=>x.name.toLowerCase()===e.target.value.trim().toLowerCase());if(p){document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;document.getElementById("p-skin").value=p.skin||"";}};
-  $app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=state.players[b.dataset.edit];document.getElementById("p-name").value=p.name;document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;document.getElementById("p-skin").value=p.skin||"";document.getElementById("p-name").focus();});
+  document.getElementById("p-name").oninput=e=>{const p=players.find(x=>x.name.toLowerCase()===e.target.value.trim().toLowerCase());if(p){document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;document.getElementById("p-skin").value=p.skin||"";document.getElementById("p-emb").value=p.emblem||"";}};
+  $app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=state.players[b.dataset.edit];document.getElementById("p-name").value=p.name;document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;document.getElementById("p-skin").value=p.skin||"";document.getElementById("p-emb").value=p.emblem||"";document.getElementById("p-name").focus();});
   $app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{state.openM=state.openM||new Set();const id=b.dataset.open;state.openM.has(id)?state.openM.delete(id):state.openM.add(id);render();});
   $app.querySelectorAll("[data-cnt]").forEach(i=>i.onchange=async()=>{i.disabled=true;try{await setExcl(i.dataset.cnt,i.dataset.pn,!i.checked);}catch(e){i.disabled=false;i.checked=!i.checked;const em=$app.querySelector(`[data-cmsg="${CSS.escape(i.dataset.cnt)}"]`);if(em){em.className="msg err";em.textContent="Modification refusée ("+(e&&e.code||"erreur")+").";}}});
   $app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const id=b.dataset.del,box=$app.querySelector(`[data-c="${CSS.escape(id)}"]`);
@@ -1202,7 +1280,7 @@ async function savePlayer(e){
   const existing=Object.entries(state.players).find(([,p])=>p.name.toLowerCase()===name.toLowerCase());
   const id=existing?existing[0]:slug(name);
   const body={name:existing?existing[1].name:name,cohesion:coh};if(est!=="")body.estimate=Math.max(0,Math.min(100,+est));
-  const al=document.getElementById("p-al").value.split(",").map(x=>x.trim()).filter(Boolean);if(al.length)body.aliases=al;if(document.getElementById("p-hid").checked)body.hidden=true;if(document.getElementById("p-rod").checked)body.rodage=true;const sk=document.getElementById("p-skin").value;if(sk)body.skin=sk;
+  const al=document.getElementById("p-al").value.split(",").map(x=>x.trim()).filter(Boolean);if(al.length)body.aliases=al;if(document.getElementById("p-hid").checked)body.hidden=true;if(document.getElementById("p-rod").checked)body.rodage=true;const sk=document.getElementById("p-skin").value;if(sk)body.skin=sk;const em=document.getElementById("p-emb").value;if(em)body.emblem=em;
   try{await state.db.doc("players/"+id).set(body);msg.className="msg ok";msg.textContent=`${body.name} enregistré.`;}
   catch(err){msg.className="msg err";msg.textContent=`Enregistrement refusé (${err&&err.code||"erreur"}).`;}
 }
@@ -1293,7 +1371,7 @@ function normMatch(d){
 async function start(){
   if(window.EVA_DATA){const D=window.EVA_DATA;
     state.rawMatches=Object.entries(D.matches).map(([id,x])=>normMatch({id,data:()=>x})).filter(Boolean);
-    const o={};for(const [id,x] of Object.entries(D.players))o[id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined};
+    const o={};for(const [id,x] of Object.entries(D.players))o[id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined,emblem:typeof x.emblem==="string"?x.emblem:undefined};
     state.players=o;state.loaded.m=state.loaded.p=true;state.canEdit=false;render();return;}
   render();
   const timer=setTimeout(()=>{if(!state.loaded.m){state.error="Les données ne répondent pas encore. Vérifie ta connexion, la page se mettra à jour seule.";render();}},10000);
@@ -1307,7 +1385,7 @@ async function start(){
   if((location.hash||"").slice(1)==="gerer"&&state.canEdit) state.view="gerer";
   db.collection("matches").onSnapshot(s=>{state.rawMatches=s.docs.map(normMatch).filter(Boolean);state.loaded.m=true;if(!s.metadata.fromCache)clearTimeout(timer);state.error=null;render();},
     e=>{clearTimeout(timer);state.error="Impossible de lire les matchs ("+(e&&e.code||"erreur")+").";render();});
-  db.collection("players").onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.name)o[d.id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined};});state.players=o;state.loaded.p=true;render();},
+  db.collection("players").onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.name)o[d.id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined,emblem:typeof x.emblem==="string"?x.emblem:undefined};});state.players=o;state.loaded.p=true;render();},
     e=>{state.loaded.p=true;render();});
 }
 route();start();
