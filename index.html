@@ -211,6 +211,17 @@ textarea{min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font
 .plist{display:flex;flex-direction:column;gap:2px;margin-top:8px}
 .plist label{padding:7px 2px;border-bottom:1px solid var(--line)}
 .dbody .muted.small{margin:6px 0 0}
+.ticker{background:var(--gold-bg);border-bottom:1px solid #5A4A1A;display:flex;align-items:stretch;overflow:hidden;font-size:13px;color:var(--fg)}
+.tlab{flex:none;background:var(--gold);color:#1A1405;font-weight:800;font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:9px 12px 9px max(12px,env(safe-area-inset-left,0px));display:flex;align-items:center;white-space:nowrap}
+.tview{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center}
+.ttrack{display:inline-flex;align-items:center;white-space:nowrap;padding-left:16px;animation:tick 40s linear infinite}
+.ticker:hover .ttrack,.ticker:focus-within .ttrack{animation-play-state:paused}
+.ti{color:var(--fg);text-decoration:none;font-weight:600;padding:9px 0}
+a.ti:hover{color:var(--gold)}
+.tsep{color:var(--gold);margin:0 14px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ttrack{animation:none;white-space:normal;flex-wrap:wrap;padding:6px 12px}.tdup{display:none}}
+@media (max-width:720px){.tlab{font-size:10px;padding:8px 10px}.ticker{font-size:12.5px}.tdate{display:none}}
 @media (prefers-reduced-motion:no-preference){.row,.card,.pick{transition:background .15s,border-color .15s}}
 </style>
 
@@ -229,6 +240,7 @@ textarea{min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font
   </div>
 </header>
 
+<div class="ticker" id="ticker" hidden></div>
 <main class="wrap" id="app">
   <div class="empty" id="loading">Chargement des matchs…</div>
 </main>
@@ -390,6 +402,7 @@ function render(){
   compute();
   document.getElementById("meta").textContent=C.N?`${C.sorted.length} matchs · ${C.N} sessions · mis à jour le ${window.EVA_DATA?window.EVA_DATA.updated:""}`:"Aucun match enregistré";
   const v=state.view;
+  renderTicker(v);
   if(!C.sorted.length&&v!=="gerer"){$app.innerHTML=`<div class="empty"><h2>Aucun match pour l’instant</h2><p>Envoie tes scoreboards à Claude ou ajoute un match dans l’onglet Gérer : le classement se remplit tout seul.</p></div>`;return;}
   if(v==="classement") renderBoard();
   if(v!=="classement"&&drawerEl&&!drawerEl.hidden) closeDrawer();
@@ -418,6 +431,47 @@ function spark(p){
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Évolution de la note : ${vals.map(v=>Math.round(v)).join(", ")}"><polygon points="${x(0)},${h} ${pts} ${x(s.length-1)},${h}" fill="${c}" fill-opacity=".12"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(s.length-1)}" cy="${y(vals[vals.length-1])}" r="2.2" fill="${c}"/></svg>`;
 }
 function tags(p){return (p.estimated?'<span class="tag est">Estimé</span>':"")+(p.provisional?'<span class="tag prov">Provisoire</span>':"");}
+
+
+/* ---------- bandeau des hauts faits de la dernière session ---------- */
+function highlights(){
+  if(!C||!C.N) return [];
+  const d=sessionData(C.N-1);if(!d) return [];
+  const out=[],last=C.sessions[C.N-1];
+  const played=Object.values(C.pl).filter(p=>p.playedLast&&!p.estimated&&p.prevNote!=null);
+  const up=played.slice().sort((a,b)=>(b.note-b.prevNote)-(a.note-a.prevNote))[0];
+  if(up&&up.note-up.prevNote>=2) out.push(["🚀",`${up.name} s’est surpassé : +${fmt(up.note-up.prevNote,1)} points de note`,up.slug]);
+  const mv=d.rows.slice().sort((a,b)=>b.mvp-a.mvp||b.pts-a.pts)[0];
+  if(mv&&mv.mvp>=2) out.push(["👑",`${mv.name} enchaîne ${mv.mvp} MVP sur la soirée`,mv.slug]);
+  else if(mv&&mv.mvp===1) out.push(["👑",`${mv.name} décroche le MVP`,mv.slug]);
+  let bm=null;d.rows.forEach(r=>{if(r.best&&(!bm||r.best.p.score>bm.p.score))bm={...r.best,name:r.name,slug:r.slug};});
+  if(bm) out.push(["🔥",`Match de feu pour ${bm.name} : ${bm.p.score} pts (${bm.p.k}/${bm.p.d}/${bm.p.a}) sur ${bm.m.map}`,bm.slug]);
+  // poids dans l'équipe sur la session
+  const share={};last.matches.forEach(m=>{const avg={};["A","R"].forEach(t=>{const tp=m.players.filter(x=>x.team===t);avg[t]=tp.reduce((a,b)=>a+b.score,0)/Math.max(tp.length,1);});
+    m.players.forEach(p=>{const o=share[p.name]||(share[p.name]={s:0,n:0});o.s+=avg[p.team]?p.score/avg[p.team]:1;o.n++;});});
+  const car=Object.entries(share).filter(e=>e[1].n>=2).map(e=>[e[0],e[1].s/e[1].n]).sort((a,b)=>b[1]-a[1])[0];
+  if(car&&car[1]>=1.3) out.push(["🛡️",`${car[0]} a porté son équipe : ${fmt(car[1]*100-100)} % de points en plus que ses coéquipiers`,slug(car[0])]);
+  const ast=d.rows.slice().sort((a,b)=>b.a-a.a)[0];
+  if(ast&&ast.a>=5) out.push(["🤝",`${ast.name}, roi du collectif : ${ast.a} assists dans la soirée`,ast.slug]);
+  const kd=d.rows.filter(r=>r.n>=2).sort((a,b)=>b.k/Math.max(b.d,1)-a.k/Math.max(a.d,1))[0];
+  if(kd&&kd.k/Math.max(kd.d,1)>=1.5) out.push(["🎯",`${kd.name} en mode sniper : K/D de ${fmt(kd.k/Math.max(kd.d,1),2)}`,kd.slug]);
+  let untouch=null;last.matches.forEach(m=>m.players.forEach(p=>{if(p.d<=1&&p.k>=8&&(!untouch||p.k>untouch.p.k))untouch={p,m};}));
+  if(untouch) out.push(["🧊",`${untouch.p.name} intouchable sur ${untouch.m.map} : ${untouch.p.k} kills pour ${untouch.p.d} mort${untouch.p.d>1?"s":""}`,slug(untouch.p.name)]);
+  const climb=played.map(p=>({p,mv:p.moveAll})).filter(x=>x.mv>=2).sort((a,b)=>b.mv-a.mv)[0];
+  if(climb) out.push(["📈",`${climb.p.name} grimpe de ${climb.mv} places au classement`,climb.p.slug]);
+  out.push(["⚔️",`Série de la soirée : Alliance ${d.wins.A} – ${d.wins.R} Rebels`,null]);
+  return out;
+}
+function renderTicker(v){
+  const el=document.getElementById("ticker");if(!el)return;
+  const items=v==="gerer"?[]:highlights();
+  if(!items.length){el.hidden=true;return;}
+  el.hidden=false;
+  const one=items.map(([e,t,sl])=>sl?`<a class="ti" href="#joueur-${esc(sl)}"><span aria-hidden="true">${e}</span> ${esc(t)}</a>`:`<span class="ti"><span aria-hidden="true">${e}</span> ${esc(t)}</span>`).join('<span class="tsep" aria-hidden="true">•</span>');
+  const sig=one;if(el.dataset.sig===sig)return;el.dataset.sig=sig;
+  el.innerHTML=`<div class="tlab">Hauts faits<span class="tdate"> · ${esc(C.sessions[C.N-1].label)}</span></div><div class="tview"><div class="ttrack">${one}<span class="tsep" aria-hidden="true">•</span><span aria-hidden="true" class="tdup">${one}<span class="tsep">•</span></span></div></div>`;
+  const tr=el.querySelector(".ttrack");tr.style.animationDuration=Math.max(20,items.length*7)+"s";
+}
 
 /* ---------- classement ---------- */
 function renderBoard(){
