@@ -241,6 +241,8 @@ a.ti:hover{color:var(--gold)}
 @media (max-width:520px){.obj .ol{white-space:normal;max-width:90px}.bdg{font-size:12px;padding:0}.bdgs{margin-left:4px;gap:1px}.bdgs .bdg:nth-child(n+3){display:none}}
 .pos{display:flex;flex-direction:column;align-items:center;gap:2px}
 .lvl{display:inline-block;font:700 10px/1 var(--body);letter-spacing:0;padding:2px 3px;border-radius:4px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.lvl small{font-size:7.5px;font-weight:800;letter-spacing:.3px;margin-right:2px}
+.row .lvl{display:flex;flex-direction:column;align-items:center;line-height:1.05;padding:2px 3px}.row .lvl small{margin:0}
 .lvl.inl{font-size:11px;padding:2px 5px;margin-right:4px;vertical-align:1px}
 .lvl.big{font:800 22px/1 var(--display);padding:8px 10px;border-radius:8px}
 .skin .lvl,.lvl.skin,.skin.lvl{border-color:var(--sk);color:var(--sk)}
@@ -279,8 +281,24 @@ a.ti:hover{color:var(--gold)}
 .ccard .cn{font:800 20px var(--display);color:var(--fg)}
 .ccard .obar i{background:var(--rc)}.cgrid{row-gap:14px;padding-top:6px}
 .ccard .cl{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-top:5px}
-.fsh{display:none}
-@media (max-width:520px){.flg{display:none}.fsh{display:inline}}
+.seg{flex-wrap:wrap;max-width:100%}
+.cvis{color:var(--cc);font-weight:700;cursor:pointer;border-radius:4px}
+.cvis:focus-visible{outline:2px solid var(--cc)}
+.cvis.big{display:inline-block;font:700 18px var(--display);letter-spacing:.3px;margin:2px 0 4px}
+.cchoose{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px}
+.cchoose label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.cchoose select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;max-width:100%}
+.cchoose a.btn{text-decoration:none;display:inline-block}
+.vgrid,.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.vcard,.dcard{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--cc);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.vcard{cursor:pointer;opacity:.8}.vcard.got{opacity:1;border-color:var(--cc);background:var(--panel2)}
+.vh{display:flex;align-items:center;gap:10px}.ve{font-size:24px;line-height:1;cursor:pointer}
+.vn{flex:1;min-width:0;display:flex;flex-direction:column}.vn b{font-size:13.5px}.vn span{font-size:11px;font-weight:700;color:var(--cc)}
+.vok{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;background:var(--cc);color:#0B1020;border-radius:4px;padding:2px 6px}
+.vcard .obar i,.dcard .obar i{background:var(--cc)}
+.dhold{font-size:13px}.dhold a,.dn a{color:var(--fg);font-weight:700}
+.dnear{display:flex;flex-direction:column;gap:4px}
+.dn{display:grid;grid-template-columns:minmax(0,90px) 1fr auto;gap:8px;align-items:center;font-size:12.5px}.dn .obar{margin:0}.dn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(5,8,18,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
 .mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;max-width:440px;width:100%;max-height:100%;overflow:auto}
@@ -603,6 +621,47 @@ const TITLES=[
  ["clutch","Le Clutch","Le plus de MVP dans un match perdu",p=>p.prog.mvpLoss,v=>v+" MVP en défaite"],
  ["revenant","Le Revenant","Plus forte progression de note depuis sa 1re session",p=>p.series.length>=3?p.series[p.series.length-1].note-p.series[0].note:null,v=>"+"+fmt(v,1)+" pts de note"],
  ["pilier","Le Pilier","Le plus de sessions jouées",p=>p.sessions+p.n/1000,v=>Math.floor(v)+" sessions"]];
+const TEMO={mur:"🧱",altruiste:"🤲",clutch:"⏱️",revenant:"📈",pilier:"🗓️"};
+const CRAR={3:{n:"Légendaire",c:"#F2C14E"},2:{n:"Épique",c:"#B48CFF"},1:{n:"Rare",c:"#4F8CFF"},0:{n:"Troll",c:"#9AA4C6"},S:{n:"Carte de saison",c:"#4FD1D9"}};
+// [id, emoji, nom, condition, rareté, progression(p,X) -> [valeur, objectif, unité]]
+const CARDS=[
+ ["faucheuse","💀","La Faucheuse","500 kills cumulés",3,p=>[p.K,500,"kills"]],
+ ["carnage","🎯","Carnage","20 kills sur un seul match",3,p=>[Math.max(0,...p.ms.map(x=>x.p.k)),20,"kills sur son meilleur match"]],
+ ["inarretable","⚡","Inarrêtable","8 victoires d’affilée",3,(p,X)=>[X.streak,8,"victoires d’affilée (record)"]],
+ ["chapelier","🎩","Le Chapelier","3 Coups du chapeau",3,p=>[p.prog.mast.hat.c,3,"coups du chapeau"]],
+ ["collection","💎","Collectionneur","Obtenir les 10 hauts faits au moins une fois",3,p=>[BADGES.filter(b=>p.prog.mast[b[0]].c>0).length,10,"hauts faits différents"]],
+ ["pantheon","🏛️","Légende du Panthéon","Monter un haut fait au palier Platine",3,p=>[Math.max(...BADGES.map(b=>p.prog.mast[b[0]].k)),10,"paliers (Platine = 10)"]],
+ ["pyromane","🔥","Pyromane","10 matchs à 1000 points ou plus",2,p=>[p.ms.filter(x=>x.p.score>=1000).length,10,"matchs à 1000+"]],
+ ["ombre","👻","L’Ombre","3 Fantômes (0 mort et 5 kills ou plus sur un match)",2,p=>[p.prog.mast.ghost.c,3,"fantômes"]],
+ ["roi","👑","Roi de la soirée","Finir 5 sessions numéro 1 du classement",2,(p,X)=>[X.first,5,"sessions finies n°1"]],
+ ["phenix","🦅","Le Phénix","Passer de la 2e moitié du classement au top 3",2,(p,X)=>[X.phenix?1:0,1,""]],
+ ["fidele","📅","Fidèle au poste","Jouer 10 sessions d’affilée",2,(p,X)=>[X.run,10,"sessions d’affilée (record)"]],
+ ["teresa","🤝","Mère Teresa","150 assists cumulés",2,p=>[p.A,150,"assists"]],
+ ["globe","🗺️","Globe-trotter","Gagner au moins une fois sur chaque carte",1,(p,X)=>[X.maps,X.mapsAll,"cartes gagnées"]],
+ ["patate","🥔","Patate d’or","Recevoir 5 prix Patate chaude",0,p=>[(p.trolls||[]).filter(t=>t[0]==="patate").length,5,"prix Patate chaude"]]];
+const CMAP=Object.fromEntries(CARDS.map(c=>[c[0],c]));
+function cardInfo(id){if(!id)return null;if(id.startsWith("t-")){const t=TITLES.find(x=>x[0]===id.slice(2));return t?{id,e:TEMO[t[0]],n:t[1],d:t[2]+" (un seul détenteur à la fois)",r:"S"}:null;}const c=CMAP[id];return c?{id,e:c[1],n:c[2],d:c[3],r:c[4]}:null;}
+function computeCards(){
+  const rankAt=C.hist.map(h=>Object.entries(h).filter(([,v])=>!v.estimated&&v.n>0).sort((a,b)=>b[1].note-a[1].note).map(e=>e[0]));
+  const mapsAll=new Set(C.sorted.map(m=>m.map)).size;
+  for(const p of Object.values(C.pl)){
+    let st=0,streak=0;p.ms.forEach(x=>{st=x.won?st+1:0;streak=Math.max(streak,st);});
+    const ss=[...new Set(p.ms.map(x=>x.m._s))].sort((a,b)=>a-b);let run=ss.length?1:0,r=run;for(let j=1;j<ss.length;j++){r=ss[j]===ss[j-1]+1?r+1:1;run=Math.max(run,r);}
+    let low=false,phenix=false,first=0;rankAt.forEach(R=>{const k=R.indexOf(p.name);if(k<0)return;if(k===0)first++;if(k>=R.length/2)low=true;else if(low&&k<3)phenix=true;});
+    const X={streak,run,phenix,first,maps:new Set(p.ms.filter(x=>x.won).map(x=>x.m.map)).size,mapsAll};
+    p.prog.cards=CARDS.map(c=>{const [v,max,u]=c[5](p,X);return {id:c[0],v,max,u,got:v>=max};});
+  }
+  // carte affichée : choix de l'organisateur si possédée, sinon la plus rare
+  const ORD=[3,2,"S",1,0];
+  for(const p of Object.values(C.pl)){
+    const own=p.prog.cards.filter(c=>c.got).map(c=>c.id);if(p.prog.title)own.push("t-"+p.prog.title[0]);
+    p.prog.owned=own;
+    const meta=Object.values(state.players).find(m=>m.name===p.name)||{};
+    const pick=meta.card&&own.includes(meta.card)?meta.card:own.slice().sort((a,b)=>ORD.indexOf(cardInfo(a).r)-ORD.indexOf(cardInfo(b).r))[0];
+    p.prog.card=meta.card==="none"?null:(pick||null);p.prog.cardPref=meta.card||"";
+  }
+}
+function cardChip(p,cls=""){const c=cardInfo(p.prog&&p.prog.card);if(!c)return "";return `<b class="cvis ${cls}" style="--cc:${CRAR[c.r].c}" data-card="${c.id}" tabindex="0" role="button" aria-label="Carte de visite ${esc(c.n)} : ${esc(c.d)}">${c.e} ${esc(c.n)}</b>`;}
 function contractFor(p,si){
   const pr=p.ms.filter(x=>x.m._s<si),n=pr.length,sum=f=>pr.reduce((a,x)=>a+f(x.p),0);
   let tk=4,td=4,ta=2,ts=400,tkd=1;
@@ -640,6 +699,7 @@ function computeProgress(){
   const el=Object.values(C.pl).filter(p=>!p.estimated&&p.n>=6),taken=new Set();C.titles=[];
   for(const t of TITLES){const c=el.filter(p=>!taken.has(p.name)).map(p=>[p,t[3](p)]).filter(e=>e[1]!=null&&e[1]>0).sort((a,b)=>b[1]-a[1])[0];
     if(c){taken.add(c[0].name);c[0].prog.title=t;C.titles.push({t,name:c[0].name,slug:c[0].slug,v:c[1]});}}
+  computeCards();
 }
 function embHTML(p){const id=p.prog&&p.prog.emblem;if(!id)return "";const k=p.prog.mast[id].k,b=BMAP[id];return `<span class="emb fam-${mFam(k)}" tabindex="0" role="button" data-bdg="${id}" data-emb="${k}" aria-label="Emblème ${esc(b[2])} ${esc(mName(k))}">${b[1]}</span>`;}
 function trollChip(p){return p.lastTroll?bdg(p.lastTroll,"trl"):"";}
@@ -649,7 +709,7 @@ function collectionHTML(p){
     return `<div class="ccard r${b[4]}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="crar">${TIERS[b[4]].n}</span><div class="ch"><span class="ce" aria-hidden="true">${b[1]}</span><div class="cnm"><b>${esc(b[2])}</b><span class="ctier ${x.k?"":"none"}">${esc(mName(x.k))}${x.k>=EMB_MIN?" · emblème"+(cur?" affiché":" débloqué"):""}</span></div><span class="cn">×${x.c}</span></div>
      <div class="obar"><i style="width:${pc}%"></i></div><div class="cl"><span>${x.c} / ${x.next} → ${esc(mName(x.k+1))}</span><span>+${mRew(x.k+1)} XP${x.k+1===EMB_MIN?" · emblème":""}</span></div></div>`;}).join("")}</div>`;
 }
-function lvlChip(p,cls=""){const g=p.prog;if(!g)return "";const k=skinOf(p);return `<span class="lvl ${cls}" title="Niveau ${g.level}${k?" · skin "+k[2]:""}">${k&&k[1]==="legende"?"♛ ":""}N${g.level}</span>`;}
+function lvlChip(p,cls=""){const g=p.prog;if(!g)return "";const k=skinOf(p);return `<span class="lvl ${cls}" title="Niveau ${g.level}${k?" · skin "+k[2]:""}"><small>${k&&k[1]==="legende"?"♛ ":""}LVL</small>${g.level}</span>`;}
 function progHTML(p){
   const g=p.prog,k=skinOf(p),L=g.level,lo=xpAt(L),hi=xpAt(Math.min(L+1,LMAX)),pc=L>=LMAX?100:100*(g.xp-lo)/Math.max(hi-lo,1),nx=SKINS.find(s=>s[0]>L);
   return `<div class="panel"><h3>Niveau et skins</h3>
@@ -680,6 +740,29 @@ function rivalHTML(p){
   if(duo)L.push(`<div class="mi"><div class="t">🤝 <b>Meilleur duo : <a href="#joueur-${esc(duo.q.slug)}" style="color:var(--fg)">${esc(duo.q.name)}</a></b></div><span class="muted small">${duo.h.tw} victoires sur ${duo.h.tn} matchs ensemble</span></div>`);
   return L.length?`<div class="mlist">${L.join("")}</div>`:'<p class="muted">Pas encore assez de matchs en commun avec les autres joueurs.</p>';
 }
+function cardsHTML(p){
+  const g=p.prog,own=g.owned,opts=own.map(id=>cardInfo(id));
+  const list=[...(g.title?[{id:"t-"+g.title[0],got:true,v:1,max:1,u:""}]:[]),...g.cards].sort((a,b)=>(b.got-a.got)||(b.v/b.max-a.v/a.max));
+  const chooser=own.length<2?`<p class="muted small" style="margin:0">${own.length?"Débloque une 2e carte pour pouvoir choisir celle qui s’affiche.":"Aucune carte pour l’instant : la plus proche est en tête de liste."}</p>`:
+    `<div class="cchoose"><label>Carte affichée <select id="cardsel"><option value="">Automatique (la plus rare)</option>${opts.map(c=>`<option value="${c.id}" ${g.cardPref===c.id?"selected":""}>${c.e} ${esc(c.n)}</option>`).join("")}</select></label>
+     ${state.canEdit?`<span class="msg" id="cardmsg" role="status"></span>`:`<a class="btn ghost" id="cardask" target="_blank" rel="noopener" href="#">Demander à l’organisateur</a>`}</div>
+     ${state.canEdit?"":`<p class="muted small" style="margin:4px 0 0">Choisis ta carte puis envoie la demande : WhatsApp s’ouvre avec le message prêt.</p>`}`;
+  return `${chooser}<div class="vgrid">${list.map(c=>{const i=cardInfo(c.id),pc=Math.min(100,100*c.v/Math.max(c.max,1));
+    return `<div class="vcard ${c.got?"got":""}" style="--cc:${CRAR[i.r].c}" data-card="${i.id}" tabindex="0" role="button"><div class="vh"><span class="ve" aria-hidden="true">${i.e}</span><div class="vn"><b>${esc(i.n)}</b><span>${CRAR[i.r].n}</span></div>${c.got?'<span class="vok">Obtenue</span>':""}</div>
+     <div class="muted small">${esc(i.d)}</div>${c.got?"":`<div class="obar"><i style="width:${pc}%"></i></div><div class="cl"><span>${fmt(c.v)} / ${fmt(c.max)} ${esc(c.u)}</span></div>`}</div>`;}).join("")}</div>`;
+}
+function bindCards(p){
+  const sel=document.getElementById("cardsel");if(!sel)return;
+  const ask=document.getElementById("cardask");
+  const upd=()=>{if(!ask)return;const c=cardInfo(sel.value);const t=c?`Salut, c’est ${p.name} : je voudrais afficher la carte de visite « ${c.n} » ${c.e} sur EVA Battle Arena Tracker.`:`Salut, c’est ${p.name} : je voudrais repasser ma carte de visite en automatique sur EVA Battle Arena Tracker.`;ask.href="https://wa.me/?text="+encodeURIComponent(t);};
+  upd();
+  sel.onchange=async()=>{if(!state.canEdit){upd();return;}
+    const msg=document.getElementById("cardmsg");msg.className="msg";
+    try{const e=Object.entries(state.players).find(([,x])=>x.name===p.name);
+      if(e)await state.db.doc("players/"+e[0]).update({card:sel.value});else await state.db.doc("players/"+slug(p.name)).set({name:p.name,cohesion:false,card:sel.value});
+      msg.className="msg ok";msg.textContent="Enregistré.";}
+    catch(err){msg.className="msg err";msg.textContent="Refusé ("+(err&&err.code||"erreur")+").";}};
+}
 function contractHTML(p){
   const g=p.prog,lastC=g.contracts[g.contracts.length-1],ok=g.contracts.filter(c=>c.ok).length;
   return `<div class="panel"><h3>Contrat</h3>
@@ -704,7 +787,7 @@ async function seasonCard(p){
   T(`${s0} → ${s1} · ${C.N} sessions`,90,180,`500 30px ${B}`,"#6D7699");
   let fs=150;x.font=`800 ${fs}px ${D}`;while(x.measureText(p.name.toUpperCase()).width>W-180&&fs>60){fs-=6;x.font=`800 ${fs}px ${D}`;}
   T(p.name.toUpperCase(),90,340,`800 ${fs}px ${D}`,k&&SKINS.indexOf(k)>=2?acc:"#EEF1FA");
-  T([p.prog.title?`« ${p.prog.title[1]} »`:null,`Niveau ${p.prog.level}`,k?`skin ${k[2]}`:null].filter(Boolean).join("  ·  "),90,405,`700 42px ${D}`,acc);
+  T([p.prog.card?`« ${cardInfo(p.prog.card).n} »`:null,`Niveau ${p.prog.level}`,k?`skin ${k[2]}`:null].filter(Boolean).join("  ·  "),90,405,`700 42px ${D}`,acc);
   const box=(a,b,w,h,lab,val,sub)=>{x.fillStyle="#141B33";rr(x,a,b,w,h,22);x.fill();T(lab,a+28,b+52,`700 28px ${D}`,"#9AA4C6");T(val,a+28,b+h-(sub?62:34),`800 ${sub?84:72}px ${D}`,"#EEF1FA");if(sub)T(sub,a+28,b+h-24,`500 24px ${B}`,"#9AA4C6");};
   box(90,460,440,210,"NOTE",fmt(p.note)+" / 100",`${p.rank}e sur ${C.ranked.length}`);
   box(550,460,440,210,"EXPÉRIENCE",fmt(p.prog.xp)+" XP",`${p.prog.contracts.filter(c=>c.ok).length} contrat(s) réussi(s)`);
@@ -755,19 +838,24 @@ function objHTML(list){return `<div class="objs">${list.map(([e,n,d,v,max,lab])=
   return `<div class="obj ${done?"done":""}"><span class="oe" aria-hidden="true">${e}</span><div class="ot"><div><b>${esc(n)}</b> <span class="muted small">${esc(d)}</span></div><div class="obar"><i style="width:${pc}%"></i></div></div><span class="ol">${done?"✅ Réussi":esc(lab)}</span></div>`;}).join("")}</div>`;}
 let popEl=null;
 function showPop(el){
-  const b=BMAP[el.dataset.bdg];if(!b)return;
   if(!popEl){popEl=document.createElement("div");popEl.className="bpop";popEl.setAttribute("role","tooltip");document.body.appendChild(popEl);}
+  if(el.dataset.card){const c=cardInfo(el.dataset.card);if(!c)return;const n=C?Object.values(C.pl).filter(p=>p.prog&&p.prog.owned&&p.prog.owned.includes(c.id)).length:0;
+    popEl.innerHTML=`<div class="bpe">${c.e}</div><div><div class="tier" style="color:${CRAR[c.r].c}">Carte de visite · ${CRAR[c.r].n}</div><b>${esc(c.n)}</b><div>${esc(c.d)}</div><div class="muted small">${c.r==="S"?"Détenue par 1 joueur":n+" joueur"+(n>1?"s":"")+" la possède"+(n>1?"nt":"")}</div></div>`;placePop(el);return;}
+  const b=BMAP[el.dataset.bdg];if(!b)return;
   const tr=TIERS[b[4]],pc=C&&C.bpool&&b[4]?Math.round(100*(C.bstat[b[0]]||0)/C.bpool):null,ek=el.dataset.emb;
   popEl.innerHTML=`<div class="bpe">${b[1]}</div><div>${ek?`<div class="tier" style="color:var(--gold)">Emblème permanent · ${esc(mName(+ek))}</div>`:""}<b>${esc(b[2])}</b> <span class="tier" style="color:${tr.c}">${tr.n} · +${tr.xp} XP</span><div>${esc(b[3])}</div>${pc!=null?`<div class="muted small">${pc} % des joueurs l’ont obtenu cette saison</div>`:""}</div>`;
+  placePop(el);
+}
+function placePop(el){
   popEl.hidden=false;const r=el.getBoundingClientRect(),w=Math.min(260,innerWidth-24);popEl.style.width=w+"px";
   let x=r.left+r.width/2-w/2;x=Math.max(12,Math.min(x,innerWidth-w-12));popEl.style.left=x+"px";
   const h=popEl.offsetHeight;popEl.style.top=(r.top>h+16?r.top-h-8:r.bottom+8)+"px";
 }
 function hidePop(){if(popEl)popEl.hidden=true;}
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bdg]");if(t){e.preventDefault();e.stopPropagation();showPop(t);}else hidePop();},true);
-document.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest("[data-bdg]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();showPop(t);}if(e.key==="Escape")hidePop();},true);
-document.addEventListener("mouseover",e=>{const t=e.target.closest&&e.target.closest("[data-bdg]");if(t&&matchMedia("(hover:hover)").matches)showPop(t);});
-document.addEventListener("mouseout",e=>{const t=e.target.closest&&e.target.closest("[data-bdg]");if(t&&matchMedia("(hover:hover)").matches)hidePop();});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bdg],[data-card]");if(t){e.preventDefault();e.stopPropagation();showPop(t);}else hidePop();},true);
+document.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest("[data-bdg],[data-card]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();showPop(t);}if(e.key==="Escape")hidePop();},true);
+document.addEventListener("mouseover",e=>{const t=e.target.closest&&e.target.closest("[data-bdg],[data-card]");if(t&&matchMedia("(hover:hover)").matches)showPop(t);});
+document.addEventListener("mouseout",e=>{const t=e.target.closest&&e.target.closest("[data-bdg],[data-card]");if(t&&matchMedia("(hover:hover)").matches)hidePop();});
 addEventListener("scroll",hidePop,{passive:true});
 
 /* ---------- bandeau des hauts faits de la dernière session ---------- */
@@ -812,7 +900,7 @@ function renderTicker(v){
   el.hidden=false;
   const one=items.map(([e,t,sl])=>sl?`<a class="ti" href="#joueur-${esc(sl)}"><span aria-hidden="true">${e}</span> ${esc(t)}</a>`:`<span class="ti"><span aria-hidden="true">${e}</span> ${esc(t)}</span>`).join('<span class="tsep" aria-hidden="true">•</span>');
   const sig=one;if(el.dataset.sig===sig)return;el.dataset.sig=sig;
-  el.innerHTML=`<div class="tlab">Hauts faits<span class="tdate"> · ${esc(C.sessions[C.N-1].label)}</span></div><div class="tview"><div class="ttrack">${one}<span class="tsep" aria-hidden="true">•</span><span aria-hidden="true" class="tdup">${one}<span class="tsep">•</span></span></div></div>`;
+  el.innerHTML=`<div class="tview"><div class="ttrack">${one}<span class="tsep" aria-hidden="true">•</span><span aria-hidden="true" class="tdup">${one}<span class="tsep">•</span></span></div></div>`;
   const tr=el.querySelector(".ttrack");tr.style.animationDuration=Math.max(20,items.length*7)+"s";
 }
 
@@ -830,7 +918,7 @@ function renderBoard(){
   const rows=list.map((p,i)=>{const sk=skAttr(p);return `<button class="row ${i===0?"top1":""} ${sk.cls}" style="${sk.st}" data-p="${esc(p.slug)}">
     <div class="pos">${i+1}${lvlChip(p)}</div>
     <div class="who"><div class="nm nmf">${embHTML(p)}<span class="nmt">${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(p.lastBadges||[]).length||p.lastTroll?`<span class="bdgs">${(p.lastBadges||[]).slice(0,2).map(b=>bdg(b.id)).join("")}${trollChip(p)}</span>`:""}</div>
-      <div class="sub">${p.prog&&p.prog.title?`<b class="ttl">${esc(p.prog.title[1])}</b> · `:""}${p.estimated&&!p.n?"Pas encore de match":`${p.sessions} session${p.sessions>1?"s":""} · ${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · K/D ${fmt(p.K/Math.max(p.D,1),2)} · ${p.M} MVP`}</div>
+      <div class="sub">${p.prog&&p.prog.card?cardChip(p)+" · ":""}${p.estimated&&!p.n?"Pas encore de match":`${p.sessions} session${p.sessions>1?"s":""} · ${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · K/D ${fmt(p.K/Math.max(p.D,1),2)} · ${p.M} MVP`}</div>
       <div class="meter"><i class="${p.estimated?"est":""}" style="width:${Math.max(2,Math.min(100,p.note))}%"></i></div></div>
     <div class="spark">${spark(p)}</div>
     ${trendHTML(p,moveOf(p,i))}
@@ -840,16 +928,16 @@ function renderBoard(){
   <div class="tools"><h2 style="margin:0">Classement</h2>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <div class="seg" role="group" aria-label="Joueurs affichés">
-      <button data-f="last" aria-pressed="${state.filter==="last"}"><span class="flg">Dernière session</span><span class="fsh">Dernière</span></button>
-      <button data-f="all" aria-pressed="${state.filter==="all"}"><span class="flg">Tous les joueurs</span><span class="fsh">Tous</span></button>
-      <button data-f="custom" aria-pressed="${state.filter==="custom"}" aria-expanded="${state.ddOpen}" aria-controls="dd"><span class="flg">Personnalisé</span><span class="fsh">Perso</span> (${mine.size}) ${state.ddOpen?"▴":"▾"}</button></div>
+      <button data-f="last" aria-pressed="${state.filter==="last"}">Dernière session</button>
+      <button data-f="all" aria-pressed="${state.filter==="all"}">Tous les joueurs</button>
+      <button data-f="custom" aria-pressed="${state.filter==="custom"}" aria-expanded="${state.ddOpen}" aria-controls="dd">Personnalisé (${mine.size}) ${state.ddOpen?"▴":"▾"}</button></div>
     <button class="btn ghost fbtn" id="openF" aria-haspopup="dialog">${FICON} Période${customCount()?` <span class="fdot">•</span>`:""}</button></div></div>
   ${state.ddOpen?customDD(mine):""}
   ${state.filter==="last"?`<p class="muted small" style="margin:0 0 8px">Les ${list.length} joueurs de la session du ${esc(lastLab)}, classés selon leur note générale.</p>`:""}
   ${viewNote()}
   <div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Courbe</span><span><span class="lg">Depuis la dernière session</span><span class="sh">Depuis dernière session</span></span><span>Note</span></div>
   <div class="lb">${rows||'<div class="empty">Aucun joueur dans ce filtre.</div>'}</div>
-  <p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Sous le rang : le niveau du joueur (N7 = niveau 7) ; la couleur du cadre est son skin. Avant le pseudo : son emblème permanent (encadré). Après : ses hauts faits de la soirée, et en gris un éventuel prix troll. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>
+  <p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Sous le rang : le niveau du joueur (LVL) ; la couleur du cadre est son skin. Avant le pseudo : son emblème permanent (encadré). Après : ses hauts faits de la soirée, et en gris un éventuel prix troll. Sous le pseudo : sa carte de visite. Passe la souris ou touche un élément pour voir ce qu’il signifie. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>
   ${chartPlayers.length?`<h2>Évolution des notes</h2><div class="panel">${multiChart(chartPlayers)}<div class="legend">${chartPlayers.map((p,i)=>`<button data-tog="${esc(p.slug)}" aria-pressed="${!state.chartOff[p.slug]}"><i style="background:${PALETTE[i%PALETTE.length]}"></i>${esc(p.name)}</button>`).join("")}</div></div>`:""}`;
   $app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>go("joueur-"+b.dataset.p));
   $app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;
@@ -945,7 +1033,7 @@ function renderPlayer(){
   const crit=p.sc?CRIT.map(([k,l])=>[l+" · "+Math.round(W[k]*100)+" %",k]).map(([l,k])=>`<div class="crit"><span class="l">${l}</span><span class="bar"><i style="width:${p.sc[k]}%"></i></span><span class="n">${fmt(p.sc[k])}</span></div>`).join(""):'<p class="muted">Pas encore assez de matchs : la note vient de l’estimation de l’organisateur.</p>';
   const rows=[...p.ms].reverse().map(x=>`<tr><td>${esc(dShort(x.m.date))} ${esc(x.m.time)}</td><td><a href="#match-${esc(x.m.id)}" style="color:var(--fg)">${esc(x.m.map)}</a></td><td class="${x.won?"w":"l"}">${x.won?"V":"D"}</td><td>${x.p.k} / ${x.p.d} / ${x.p.a}</td><td>${x.p.score}${x.p.mvp?' <span class="mvp">MVP</span>':""}${x.p.out?` <span class="tag prov" title="Non compté dans la note">écarté : ${esc(x.p.out)}</span>`:""}</td></tr>`).join("");
   $app.innerHTML=`<button class="back" id="bk">← Classement</button>
-  <div class="phead"><div><h2 class="${(skinOf(p)&&SKINS.indexOf(skinOf(p))>=2)?"skname":""}" style="${skAttr(p).st}">${esc(p.name)}</h2>${p.prog.title?`<div class="ptitle">« ${esc(p.prog.title[1])} » <span class="muted small">${esc(p.prog.title[2])}</span></div>`:""}<div class="muted">${lvlChip(p,"inl")} ${p.aliases.length?`Pseudo EVA : ${esc(p.aliases.join(", "))} · `:""}${p.rank}<sup>e</sup> sur ${C.ranked.length} ${tags(p)}${p.cohesion?'<span class="tag coh">Groupe</span>':""}</div></div>
+  <div class="phead"><div><h2 class="${(skinOf(p)&&SKINS.indexOf(skinOf(p))>=2)?"skname":""}" style="${skAttr(p).st}">${esc(p.name)}</h2>${p.prog.card?`<div>${cardChip(p,"big")}</div>`:""}<div class="muted">${lvlChip(p,"inl")} ${p.aliases.length?`Pseudo EVA : ${esc(p.aliases.join(", "))} · `:""}${p.rank}<sup>e</sup> sur ${C.ranked.length} ${tags(p)}${p.cohesion?'<span class="tag coh">Groupe</span>':""}</div></div>
     <div class="bignote"><small>Note</small>${fmt(p.note)}</div></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
     ${stat("Sessions",`${p.sessions} / ${C.N}`)}${stat("Matchs",p.n)}${stat("Pts / match",fmt(p.pts/Math.max(p.n,1)))}${stat("K/D",fmt(p.K/Math.max(p.D,1),2))}${stat("MVP",p.M)}${stat("Victoires",p.n?fmt(100*p.wins/p.n)+" %":"–")}${stat("Meilleur match",p.best?p.best.p.score:"–")}
@@ -953,6 +1041,7 @@ function renderPlayer(){
   <div class="goal">${goal}</div>
   <div class="two" style="margin-top:10px">${progHTML(p)}${contractHTML(p)}</div>
   <div class="tools" style="margin:10px 0 0"><span class="muted small">Ta carte de saison, à partager dans le groupe WhatsApp.</span><button class="btn" id="card">🎴 Ma carte de saison</button></div>
+  <h2>Cartes de visite</h2>${cardsHTML(p)}
   <h2>Rivalités</h2>${rivalHTML(p)}
   <h2>Cette soirée</h2>
   ${p.playedLast?((p.lastBadges||[]).length||p.lastTroll?`<div class="tonight">${(p.lastBadges||[]).map(x=>`<span class="tchip" data-bdg="${x.id}" tabindex="0" role="button" style="border-color:${TIERS[BMAP[x.id][4]].c}">${BMAP[x.id][1]} ${esc(BMAP[x.id][2])} <small style="color:${TIERS[BMAP[x.id][4]].c}">${TIERS[BMAP[x.id][4]].n}</small></span>`).join("")}${p.lastTroll?`<span class="tchip trl" data-bdg="${p.lastTroll}" tabindex="0" role="button">${BMAP[p.lastTroll][1]} ${esc(BMAP[p.lastTroll][2])} <small>Prix troll</small></span>`:""}</div>`:'<p class="muted">Aucun haut fait ce soir.</p>'):`<p class="muted">${esc(p.name)} n’a pas joué la dernière session (${esc(C.sessions[C.N-1].label)}).</p>`}
@@ -969,6 +1058,7 @@ function renderPlayer(){
   ${rows?`<h2>Ses matchs</h2><div class="tbl"><table><thead><tr><th>Date</th><th>Carte</th><th>Rés.</th><th>K / D / A</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table></div>`:""}`;
   document.getElementById("bk").onclick=()=>go("classement");
   document.getElementById("card").onclick=()=>openCard(p);
+  bindCards(p);
 }
 const stat=(k,v)=>`<div class="card"><span class="k">${k}</span><span class="v" style="font-size:24px;color:var(--fg)">${esc(v)}</span></div>`;
 function playerChart(p){
@@ -1086,49 +1176,19 @@ function renderMatch(){
 
 /* ---------- défis ---------- */
 function renderChallenges(){
-  const last=C.N-1, sess=C.sessions[last], all=Object.values(C.pl).filter(p=>!p.estimated||p.n);
-  const lastStats=all.map(p=>{const ms=p.ms.filter(x=>x.m._s===last);if(ms.length<2)return null;
-    const K=ms.reduce((a,b)=>a+b.p.k,0),D=ms.reduce((a,b)=>a+b.p.d,0);
-    return {p,n:ms.length,avg:ms.reduce((a,b)=>a+b.p.score,0)/ms.length,kd:K/Math.max(D,1),K,D,mvp:ms.filter(x=>x.p.mvp).length};}).filter(Boolean);
-  const top=(arr,f)=>arr.slice().sort((a,b)=>f(b)-f(a))[0];
-  const cards=[];
-  const roi=top(lastStats,s=>s.avg); if(roi) cards.push(["Roi de la dernière session",roi.p,`${fmt(roi.avg)} pts/match sur ${roi.n} matchs`]);
-  const prog=top(all.filter(p=>p.playedLast&&p.prevNote!=null&&!p.estimated),p=>p.note-p.prevNote); if(prog&&prog.note-prog.prevNote>0) cards.push(["Plus forte progression",prog,`+${fmt(prog.note-prog.prevNote,1)} points de note`]);
-  const sniper=top(lastStats,s=>s.kd); if(sniper) cards.push(["Sniper de la session",sniper.p,`K/D ${fmt(sniper.kd,2)} (${sniper.K} kills, ${sniper.D} morts)`]);
-  const mvp=top(all,p=>p.M+p.note/1000); if(mvp) cards.push(["Chasseur de MVP",mvp,`${mvp.M} MVP sur la saison`]);
-  let best=null;for(const p of all) if(p.best&&(!best||p.best.p.score>best.b.p.score)) best={p,b:p.best};
-  if(best) cards.push(["Match de la saison",best.p,`${best.b.p.score} pts · ${best.b.p.k}/${best.b.p.d}/${best.b.p.a} sur ${best.b.m.map}, ${dShort(best.b.m.date)}`]);
-  const ass=top(all,p=>p.sessions*100+p.n+p.note/1000); if(ass) cards.push(["Le plus assidu",ass,`${ass.sessions} sessions sur ${C.N} · ${ass.n} matchs`]);
-  const pass=top(all,p=>p.A+p.note/1000); if(pass) cards.push(["Meilleur passeur",pass,`${pass.A} assists sur la saison`]);
-  const sessMvp=top(lastStats,s=>s.mvp+s.avg/10000); if(sessMvp&&sessMvp.mvp) cards.push(["MVP de la dernière session",sessMvp.p,`${sessMvp.mvp} MVP sur ${sessMvp.n} matchs`]);
-  // duels: next target for cohesion players
-  const coh=C.ranked.filter(p=>p.cohesion&&!p.estimated);
-  const duels=coh.map(p=>{const i=C.ranked.indexOf(p),a=C.ranked[i-1];return a?`<div class="mi"><div class="t"><b>${esc(p.name)}</b> <span class="muted">vise</span> <b>${esc(a.name)}</b></div><span class="muted">${fmt(a.note-p.note,1)} pt${a.note-p.note>=2?"s":""} d’écart</span></div>`:"";}).join("");
-  $app.innerHTML=`<h2>Défis</h2><p class="muted" style="margin-top:-4px">Calculés sur la dernière session (${esc(sess.label)}) et sur toute la saison. Ils changent à chaque nouvel envoi de matchs.</p>
-  <div class="grid">${cards.map(([k,p,d])=>`<div class="card" tabindex="0" role="link" data-p="${esc(p.slug)}"><span class="k">${k}</span><span class="v">${esc(p.name)}</span><span class="d">${esc(d)}</span></div>`).join("")}</div>
-  ${C.titles&&C.titles.length?`<h2>Titres de la saison</h2><p class="muted" style="margin-top:-4px">Un seul détenteur par titre, et un seul titre par joueur. Ils changent de main dès que quelqu’un fait mieux (6 matchs minimum).</p>
-  <div class="mlist">${C.titles.map(e=>`<div class="mi"><div class="t"><b class="ttl">${esc(e.t[1])}</b> · <a href="#joueur-${esc(e.slug)}" style="color:var(--fg);font-weight:700">${esc(e.name)}</a></div><span class="muted small">${esc(e.t[2])} · ${esc(e.t[4](e.v))}</span></div>`).join("")}</div>`:""}
-  <h2>Contrats de la prochaine session</h2><p class="muted" style="margin-top:-4px">Un objectif par joueur, calé sur sa propre moyenne. Réussi = +${XP.contract} XP.</p>
-  <div class="mlist">${Object.values(C.pl).filter(p=>p.ms.some(x=>x.m._s>=C.N-3)).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<div class="mi"><div class="t"><a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a></div><span class="muted small">${esc(p.prog.next)}</span></div>`).join("")}</div>
-  <div class="tools" style="margin:8px 0 0"><span></span><button class="btn ghost" id="cpc">Copier les contrats pour WhatsApp</button></div><textarea id="cpctxt" hidden readonly style="width:100%;min-height:140px;margin-top:6px"></textarea>
-  ${(()=>{const tr=Object.values(C.pl).filter(p=>p.lastTroll);return tr.length?`<h2>Prix trolls de la soirée</h2><div class="mlist">${tr.map(p=>`<div class="mi"><div class="t">${bdg(p.lastTroll,"trl")} <a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a> · ${esc(BMAP[p.lastTroll][2])}</div><span class="muted small">${esc(BMAP[p.lastTroll][3])} · +${TIERS[0].xp} XP de consolation</span></div>`).join("")}</div>`:"";})()}
-  ${(()=>{const ups=Object.values(C.pl).flatMap(p=>(p.prog.mups||[]).filter(u=>u.s===C.N-1&&u.k>=2).map(u=>({p,u})));return ups.length?`<h2>Paliers franchis à la dernière session</h2><div class="mlist">${ups.sort((a,b)=>b.u.k-a.u.k).map(({p,u})=>`<div class="mi"><div class="t">${BMAP[u.id][1]} <a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a> · ${esc(BMAP[u.id][2])} <b class="fam-t fam-${mFam(u.k)}">${esc(mName(u.k))}</b></div><span class="muted small">+${mRew(u.k)} XP${u.k===EMB_MIN?" · emblème débloqué":""}</span></div>`).join("")}</div>`:"";})()}
-  <h2>Panthéon</h2>${(()=>{const L=Object.values(C.pl).flatMap(p=>BADGES.filter(b=>p.prog.mast[b[0]].k>=10).map(b=>({p,b,k:p.prog.mast[b[0]].k})));return L.length?`<div class="mlist">${L.sort((a,b)=>b.k-a.k).map(({p,b,k})=>`<div class="mi"><div class="t">${b[1]} <b>${esc(p.name)}</b> · ${esc(b[2])}</div><b class="fam-t fam-${mFam(k)}">${esc(mName(k))}</b></div>`).join("")}</div>`:`<p class="muted">Personne n’y est encore. Le Panthéon accueille les joueurs qui montent un haut fait au palier Platine (par exemple 10 Coups du chapeau, ou 35 matchs « En feu »).</p>`;})()}
-  <h2>Hauts faits de la dernière session</h2>
-  ${(()=>{const got=Object.values(C.pl).flatMap(p=>(p.lastBadges||[]).map(b=>({p,b})));return got.length?`<div class="mlist">${got.map(({p,b})=>`<div class="mi"><div class="t">${bdg(b.id)} <a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a> · ${esc(BMAP[b.id][2])}</div><span class="muted small">${esc(BMAP[b.id][3])}</span></div>`).join("")}</div>`:'<p class="muted">Aucun haut fait débloqué lors de la dernière session.</p>';})()}
-  <h2>Tous les hauts faits</h2><p class="muted" style="margin-top:-4px">10 hauts faits en trois raretés : <b style="color:${TIERS[1].c}">Rare</b>, <b style="color:${TIERS[2].c}">Épique</b> et <b style="color:${TIERS[3].c}">Légendaire</b>. Ils sont attribués sur la dernière session et remis en jeu à chaque soirée ; à côté des noms, seuls les deux plus rares s’affichent. Touche un badge pour voir ce qu’il récompense.</p>
-  <div class="bgrid">${BADGES.map(b=>{const n=Object.values(C.pl).filter(p=>(p.lastBadges||[]).some(x=>x.id===b[0])).length;return `<div class="bcard t${b[4]} ${n?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="btier">${TIERS[b[4]].n}</span><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${n?n+" joueur"+(n>1?"s":"")+" cette session":"Personne cette session"}</span></div>`;}).join("")}</div>
-  ${duels?`<h2>Duels du groupe</h2><p class="muted" style="margin-top:-4px">Le joueur juste au-dessus dans le classement, et l’écart à combler.</p><div class="mlist">${duels}</div>`:""}
-  ${(()=>{const P=Object.values(pairStats()),nm=n=>C.pl[n]?`<a href="#joueur-${esc(C.pl[n].slug)}" style="color:var(--fg);font-weight:700">${esc(n)}</a>`:esc(n);
-    const duo=P.filter(o=>o.tn>=4&&C.pl[o.a]&&C.pl[o.b]).sort((a,b)=>b.tw/b.tn-a.tw/a.tn||b.tn-a.tn)[0];
-    const riv=P.filter(o=>o.vn>=4&&C.pl[o.a]&&C.pl[o.b]).sort((a,b)=>Math.abs(a.va-a.vb)-Math.abs(b.va-b.vb)||b.vn-a.vn)[0];
-    const L=[];if(duo)L.push(`<div class="mi"><div class="t">🤝 <b>Meilleur duo</b> · ${nm(duo.a)} &amp; ${nm(duo.b)}</div><span class="muted small">${duo.tw} victoires sur ${duo.tn} matchs ensemble</span></div>`);
-    if(riv)L.push(`<div class="mi"><div class="t">⚔️ <b>Rivalité la plus serrée</b> · ${nm(riv.a)} vs ${nm(riv.b)}</div><span class="muted small">${riv.va} – ${riv.vb} en ${riv.vn} affrontements</span></div>`);
-    return L.length?`<h2>Duos et rivalités</h2><div class="mlist">${L.join("")}</div>`:"";})()}`;
-  const cpc=document.getElementById("cpc"),cta=document.getElementById("cpctxt");
-  if(cpc)cpc.onclick=()=>{const t=contractsText();cta.value=t;const fb=()=>{cta.hidden=false;cta.focus();cta.select();cpc.textContent="Texte sélectionné : copie-le";};
-    try{navigator.clipboard.writeText(t).then(()=>{cpc.textContent="Contrats copiés ✓";setTimeout(()=>cpc.textContent="Copier les contrats pour WhatsApp",2500);},fb);}catch(e){fb();}};
-  $app.querySelectorAll("[data-p]").forEach(c=>{c.onclick=()=>go("joueur-"+c.dataset.p);c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go("joueur-"+c.dataset.p);}};});
+  const all=Object.values(C.pl).filter(p=>p.n>0),nm=p=>`<a href="#joueur-${esc(p.slug)}">${esc(p.name)}</a>`;
+  const seasonCards=TITLES.map(t=>{const h=C.titles.find(x=>x.t[0]===t[0]);const i=cardInfo("t-"+t[0]);
+    return `<div class="dcard" style="--cc:${CRAR.S.c}"><div class="vh"><span class="ve" data-card="${i.id}" tabindex="0" role="button">${i.e}</span><div class="vn"><b>${esc(i.n)}</b><span>${esc(t[2])}</span></div></div>
+     <div class="dhold">${h?`<span class="dwho">${nm(C.pl[h.name])}</span> <span class="muted small">${esc(t[4](h.v))}</span>`:'<span class="muted small">Personne pour l’instant (6 matchs minimum)</span>'}</div></div>`;}).join("");
+  const perm=CARDS.slice().sort((a,b)=>b[4]-a[4]).map(c=>{
+    const st=all.map(p=>({p,x:p.prog.cards.find(k=>k.id===c[0])}));
+    const got=st.filter(e=>e.x.got),near=st.filter(e=>!e.x.got&&e.x.v>0).sort((a,b)=>b.x.v/b.x.max-a.x.v/a.x.max).slice(0,3);
+    return `<div class="dcard" style="--cc:${CRAR[c[4]].c}"><div class="vh"><span class="ve" data-card="${c[0]}" tabindex="0" role="button">${c[1]}</span><div class="vn"><b>${esc(c[2])}</b><span>${CRAR[c[4]].n} · ${esc(c[3])}</span></div></div>
+     ${got.length?`<div class="dhold">✅ ${got.map(e=>nm(e.p)).join(", ")}</div>`:""}
+     ${near.length?`<div class="dnear">${near.map(e=>`<div class="dn"><span>${nm(e.p)}</span><span class="obar"><i style="width:${Math.min(100,100*e.x.v/e.x.max)}%"></i></span><span class="muted small">${fmt(e.x.v)} / ${fmt(e.x.max)}</span></div>`).join("")}</div>`:(got.length?"":'<div class="muted small">Personne n’a encore commencé.</div>')}</div>`;}).join("");
+  $app.innerHTML=`<h2>Défis</h2><p class="muted" style="margin-top:-4px">Les cartes de visite s’affichent sous le pseudo dans le classement. Chaque joueur en collectionne ; la plus rare s’affiche par défaut, et on peut demander à l’organisateur d’en afficher une autre depuis sa fiche.</p>
+  <h2>Cartes de saison</h2><p class="muted" style="margin-top:-4px">Un seul détenteur à la fois : elles changent de main dès que quelqu’un fait mieux.</p><div class="dgrid">${seasonCards}</div>
+  <h2>Cartes permanentes</h2><p class="muted" style="margin-top:-4px">Une fois obtenues, elles sont acquises pour toujours. Sous chaque carte : qui l’a, et les 3 joueurs les plus proches.</p><div class="dgrid">${perm}</div>`;
 }
 
 /* ---------- équipes ---------- */
@@ -1205,7 +1265,8 @@ function renderMethod(){
   <p><b>Niveaux</b> sans plafond (jusqu’à ${LMAX}), chaque niveau demande un peu plus d’XP que le précédent. <b>Skins</b> : ${SKINS.map(k=>`${k[2]} au niveau ${k[0]}`).join(", ")}. Le plus haut débloqué s’affiche automatiquement (l’organisateur peut en choisir un autre parmi ceux débloqués).</p>
   <p><b>Collection</b> : chaque haut fait se cumule sans fin. Paliers Bronze I à III, Argent I à III, Or I à III, Platine, Diamant, Obsidienne, puis Prestige 1, 2, 3… Seuils : rare ${MAST[1].slice(0,6).join(", ")}…, épique ${MAST[2].slice(0,6).join(", ")}…, légendaire ${MAST[3].slice(0,6).join(", ")}… Chaque palier rapporte +10 XP × son rang (Bronze I +10, Or I +70, Obsidienne +120, Prestige +150). À partir d’Argent I, le haut fait devient un emblème permanent affiché devant le pseudo (le plus haut palier, ou celui choisi par l’organisateur). Platine et au-delà : entrée au Panthéon.</p>
   <p><b>Prix trolls</b> : ${TROLLS.map(t=>`${t[1]} ${t[2]}`).join(", ")}. Deux par soirée maximum, deux joueurs différents, jamais pour un joueur à sa 1re ou 2e session ; +${TIERS[0].xp} XP de consolation.</p>
-  <p><b>Titres</b> : ${TITLES.map(t=>`${t[1]} (${t[2].toLowerCase()})`).join(", ")}. Un seul détenteur par titre, un seul titre par joueur, 6 matchs minimum.</p>
+  <p><b>Cartes de visite</b> : ${CARDS.map(c=>`${c[1]} ${c[2]} (${c[3].toLowerCase()})`).join(", ")}. Les cartes de saison ci-dessous en font aussi partie. La plus rare s’affiche sous le pseudo ; un joueur peut demander à l’organisateur d’en afficher une autre.</p>
+  <p><b>Cartes de saison</b> : ${TITLES.map(t=>`${t[1]} (${t[2].toLowerCase()})`).join(", ")}. Un seul détenteur par titre, un seul titre par joueur, 6 matchs minimum.</p>
   <p><b>Contrats</b> : avant chaque session, chaque joueur reçoit un objectif calé sur sa propre moyenne (kills, morts, assists, points ou K/D), environ 30 % au-dessus de son niveau habituel. Un débutant reçoit des objectifs de départ fixes.</p></div>
   <p class="muted">Un joueur qui n’a pas encore ${MIN_MATCHES} matchs garde la note estimée par l’organisateur (marquée « Estimé »), ou une note « Provisoire » s’il n’en a pas.</p></div>`;
 }
@@ -1380,7 +1441,7 @@ function normMatch(d){
 async function start(){
   if(window.EVA_DATA){const D=window.EVA_DATA;
     state.rawMatches=Object.entries(D.matches).map(([id,x])=>normMatch({id,data:()=>x})).filter(Boolean);
-    const o={};for(const [id,x] of Object.entries(D.players))o[id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined,emblem:typeof x.emblem==="string"?x.emblem:undefined};
+    const o={};for(const [id,x] of Object.entries(D.players))o[id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined,emblem:typeof x.emblem==="string"?x.emblem:undefined,card:typeof x.card==="string"?x.card:undefined};
     state.players=o;state.loaded.m=state.loaded.p=true;state.canEdit=false;render();return;}
   render();
   const timer=setTimeout(()=>{if(!state.loaded.m){state.error="Les données ne répondent pas encore. Vérifie ta connexion, la page se mettra à jour seule.";render();}},10000);
@@ -1394,7 +1455,7 @@ async function start(){
   if((location.hash||"").slice(1)==="gerer"&&state.canEdit) state.view="gerer";
   db.collection("matches").onSnapshot(s=>{state.rawMatches=s.docs.map(normMatch).filter(Boolean);state.loaded.m=true;if(!s.metadata.fromCache)clearTimeout(timer);state.error=null;render();},
     e=>{clearTimeout(timer);state.error="Impossible de lire les matchs ("+(e&&e.code||"erreur")+").";render();});
-  db.collection("players").onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.name)o[d.id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined,emblem:typeof x.emblem==="string"?x.emblem:undefined};});state.players=o;state.loaded.p=true;render();},
+  db.collection("players").onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.name)o[d.id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined,emblem:typeof x.emblem==="string"?x.emblem:undefined,card:typeof x.card==="string"?x.card:undefined};});state.players=o;state.loaded.p=true;render();},
     e=>{state.loaded.p=true;render();});
 }
 route();start();
