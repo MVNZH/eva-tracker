@@ -584,7 +584,7 @@ function renderBoard(){
   const moveOf=(p,i)=>{const k=before.indexOf(p.name);return k<0?null:k-i;};
   const rows=list.map((p,i)=>`<button class="row ${i===0?"top1":""}" data-p="${esc(p.slug)}">
     <div class="pos">${i+1}</div>
-    <div class="who"><div class="nm nmf"><span class="nmt">${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(p.badges||[]).length?`<span class="bdgs">${p.badges.slice(0,3).map(b=>bdg(b.id)).join("")}</span>`:""}</div>
+    <div class="who"><div class="nm nmf"><span class="nmt">${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(p.lastBadges||[]).length?`<span class="bdgs">${p.lastBadges.slice(0,3).map(b=>bdg(b.id)).join("")}</span>`:""}</div>
       <div class="sub">${p.estimated&&!p.n?"Pas encore de match":`${p.sessions} session${p.sessions>1?"s":""} · ${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · K/D ${fmt(p.K/Math.max(p.D,1),2)} · ${p.M} MVP`}</div>
       <div class="meter"><i class="${p.estimated?"est":""}" style="width:${Math.max(2,Math.min(100,p.note))}%"></i></div></div>
     <div class="spark">${spark(p)}</div>
@@ -704,8 +704,9 @@ function renderPlayer(){
     ${stat("Sessions",`${p.sessions} / ${C.N}`)}${stat("Matchs",p.n)}${stat("Pts / match",fmt(p.pts/Math.max(p.n,1)))}${stat("K/D",fmt(p.K/Math.max(p.D,1),2))}${stat("MVP",p.M)}${stat("Victoires",p.n?fmt(100*p.wins/p.n)+" %":"–")}${stat("Meilleur match",p.best?p.best.p.score:"–")}
   </div>
   <div class="goal">${goal}</div>
-  <h2>Hauts faits <span class="muted small" style="font-family:var(--body);text-transform:none;letter-spacing:0">${(p.badges||[]).length} / ${BADGES.length} débloqués</span></h2>
-  <div class="bgrid">${BADGES.map(b=>{const got=(p.badges||[]).find(x=>x.id===b[0]);return `<div class="bcard ${got?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}" ${got?`data-n="${got.count}"`:""}><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${got?(got.count>1?"×"+got.count:"Obtenu")+(got.extra?" · "+esc(got.extra):""):"À débloquer"}</span></div>`;}).join("")}</div>
+  <h2>Hauts faits de la dernière session <span class="muted small" style="font-family:var(--body);text-transform:none;letter-spacing:0">${(p.lastBadges||[]).length} / ${BADGES.length}</span></h2>
+  <p class="muted" style="margin-top:-4px">${p.playedLast?`Session du ${esc(C.sessions[C.N-1].label)}. Ils sont remis en jeu à chaque nouvelle session.`:`${esc(p.name)} n’a pas joué la dernière session (${esc(C.sessions[C.N-1].label)}).`}</p>
+  <div class="bgrid">${BADGES.map(b=>{const got=(p.lastBadges||[]).find(x=>x.id===b[0]),ever=(p.badges||[]).find(x=>x.id===b[0]);return `<div class="bcard ${got?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${got?"Obtenu"+(got.extra?" · "+esc(got.extra):""):ever?"Déjà obtenu cette saison":"À débloquer"}</span></div>`;}).join("")}</div>
   <h2>Objectifs</h2>${objHTML(objectives(p))}
   <div class="two" style="margin-top:10px">
     <div class="panel"><h3>Détail de la note</h3>${crit}</div>
@@ -854,8 +855,8 @@ function renderChallenges(){
   <h2>Hauts faits de la dernière session</h2>
   ${(()=>{const got=Object.values(C.pl).flatMap(p=>(p.lastBadges||[]).map(b=>({p,b})));return got.length?`<div class="mlist">${got.map(({p,b})=>`<div class="mi"><div class="t">${bdg(b.id)} <a href="#joueur-${esc(p.slug)}" style="color:var(--fg);font-weight:700">${esc(p.name)}</a> · ${esc(BMAP[b.id][2])}</div><span class="muted small">${esc(BMAP[b.id][3])}</span></div>`).join("")}</div>`:'<p class="muted">Aucun haut fait débloqué lors de la dernière session.</p>';})()}
   <h2>Objectif de groupe</h2>${(()=>{const K=C.sorted.reduce((a,m)=>a+m.players.reduce((x,p)=>x+p.k,0),0);return objHTML([["👥","Défi de groupe","Le groupe cumule 1000 kills sur la saison",K,1000,K+" / 1000 kills"]]);})()}
-  <h2>Tous les hauts faits</h2><p class="muted" style="margin-top:-4px">Touche un badge pour voir ce qu’il récompense.</p>
-  <div class="bgrid">${BADGES.map(b=>{const n=Object.values(C.pl).filter(p=>(p.badges||[]).some(x=>x.id===b[0])).length;return `<div class="bcard ${n?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${n?n+" joueur"+(n>1?"s":""):"Personne encore"}</span></div>`;}).join("")}</div>
+  <h2>Tous les hauts faits</h2><p class="muted" style="margin-top:-4px">Ils sont attribués sur la dernière session et remis en jeu à chaque soirée. Touche un badge pour voir ce qu’il récompense.</p>
+  <div class="bgrid">${BADGES.map(b=>{const n=Object.values(C.pl).filter(p=>(p.lastBadges||[]).some(x=>x.id===b[0])).length;return `<div class="bcard ${n?"":"locked"}" tabindex="0" role="button" data-bdg="${b[0]}"><span class="be" aria-hidden="true">${b[1]}</span><span class="bn">${esc(b[2])}</span><span class="bc">${n?n+" joueur"+(n>1?"s":"")+" cette session":"Personne cette session"}</span></div>`;}).join("")}</div>
   ${duels?`<h2>Duels du groupe</h2><p class="muted" style="margin-top:-4px">Le joueur juste au-dessus dans le classement, et l’écart à combler.</p><div class="mlist">${duels}</div>`:""}`;
   $app.querySelectorAll("[data-p]").forEach(c=>{c.onclick=()=>go("joueur-"+c.dataset.p);c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go("joueur-"+c.dataset.p);}};});
 }
