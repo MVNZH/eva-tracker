@@ -306,6 +306,7 @@ function notesAt(sorted,lim,players){
 }
 
 /* Écarte les matchs qui faussent la note : rodage (1er match) et matchs atypiques (règle des boîtes à moustaches) */
+const TRACKER_START="2026-11-28"; // un joueur vu pour la 1re fois après cette date est considéré comme nouveau
 function markOutliers(ms,firstKey){
   const by={};
   [...ms].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(m=>m.players.forEach(p=>{p.out=null;(by[p.name]||(by[p.name]=[])).push({m,p,kd:p.k/Math.max(p.d,1),sc:p.score});}));
@@ -314,7 +315,8 @@ function markOutliers(ms,firstKey){
   for(const list of Object.values(by)){
     let rest=list;
     const fk0=firstKey[list[0].p.name];
-    if(fk0&&fk0.count>=4){const f=list.findIndex(x=>x.m===fk0.m);if(f>=0){list[f].p.out="rodage";nOut++;rest=list.filter((_,i)=>i!==f);}}
+    const newbie=fk0&&(fk0.m.date>TRACKER_START||(state.players&&Object.values(state.players).some(x=>x.name===list[0].p.name&&x.rodage)));
+    if(fk0&&newbie&&fk0.count>=4){const f=list.findIndex(x=>x.m===fk0.m);if(f>=0){list[f].p.out="rodage";nOut++;rest=list.filter((_,i)=>i!==f);}}
     if(rest.length<5) continue;
     const fence=k=>{const v=rest.map(x=>x[k]),q1=q(v,.25),q3=q(v,.75),iqr=Math.max(q3-q1,k==="kd"?.3:100);return {lo:q1-3*iqr,hi:q3+3*iqr,iqr};};
     const fk=fence("kd"),fs=fence("sc"),medS=q(rest.map(r=>r.sc),.5);
@@ -501,7 +503,7 @@ function customCount(){return C&&(C.from>0||C.to<C.N0-1)?1:0;}
 function viewNote(){
   const bits=[];
   if(C.from>0||C.to<C.N0-1) bits.push(`période : ${esc(C.allLabels[C.from])} → ${esc(C.allLabels[C.to])}`);
-  const ex=C.outInfo.n?`<span>${C.outInfo.n} match${C.outInfo.n>1?"s":""} écarté${C.outInfo.n>1?"s":""} du calcul (1er match de chaque joueur et matchs atypiques, voir <a href="#methode">Méthode</a>).</span>`:"";
+  const ex=C.outInfo.n?`<span>${C.outInfo.n} match${C.outInfo.n>1?"s":""} écarté${C.outInfo.n>1?"s":""} du calcul (1er match des nouveaux joueurs et matchs atypiques, voir <a href="#methode">Méthode</a>).</span>`:"";
   if(!bits.length) return ex?`<p class="muted small" style="margin:-4px 0 8px">${ex}</p>`:"";
   return `<div class="notice" style="margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span><b>Période choisie</b> · ${bits.join(" · ")}. ${ex}</span><button class="btn ghost" id="resetV">Toute la saison</button></div>`;
 }
@@ -765,7 +767,7 @@ function renderMethod(){
   <div class="panel"><p>Chaque joueur reçoit une <b>note sur 100</b>, recalculée après chaque session.</p>
   <div class="tbl" style="margin-top:8px"><table><thead><tr><th>Critère</th><th>Ce qui est mesuré</th><th>Poids</th><th>100 / 100 =</th></tr></thead><tbody>
   ${CRIT.map(([k,a,b,ref])=>`<tr><td><b>${a}</b></td><td style="white-space:normal">${b}</td><td><b style="color:var(--gold)">${Math.round(W[k]*100)} %</b></td><td>${ref}</td></tr>`).join("")}</tbody></table></div>
-  <p class="muted" style="margin-top:10px"><b>Barème fixe :</b> chaque critère est noté par rapport à un seuil d’excellence fixe (colonne de droite), comme une note d’examen. Ta note ne dépend donc que de ton jeu, pas de celui des autres, et tout le monde garde une marge de progression. <b>Poids dans l’équipe :</b> à chaque match, ton score est comparé à la moyenne de ton équipe (1 = dans la moyenne, 2 = deux fois plus) ; ça corrige l’avantage de jouer avec des coéquipiers forts. <b>Matchs non comptés :</b> le tout premier match de chaque joueur (rodage : découverte des armes, des spots, des grenades), dès qu’il a au moins 4 matchs, ainsi que les matchs atypiques, dont le K/D et le score sont très loin de ses habitudes (vers le haut comme vers le bas ; au moins 5 matchs, au plus 1 match sur 5). Ils restent visibles sur sa fiche, marqués « écarté ». <b>Évolution :</b> forte hausse (+25 %) = 100, hausse = 85, stable = 50, baisse = 30, forte baisse = 15. Les sessions récentes comptent plus : ×1 pour la première, ×2 pour la deuxième, et ainsi de suite. Une session regroupe les matchs d’un même soir espacés de moins de 45 minutes. Les victoires ne comptent pas : elles dépendent de l’équipe.</p>
+  <p class="muted" style="margin-top:10px"><b>Barème fixe :</b> chaque critère est noté par rapport à un seuil d’excellence fixe (colonne de droite), comme une note d’examen. Ta note ne dépend donc que de ton jeu, pas de celui des autres, et tout le monde garde une marge de progression. <b>Poids dans l’équipe :</b> à chaque match, ton score est comparé à la moyenne de ton équipe (1 = dans la moyenne, 2 = deux fois plus) ; ça corrige l’avantage de jouer avec des coéquipiers forts. <b>Matchs non comptés :</b> le tout premier match d’un <b>nouveau</b> joueur (rodage : découverte des armes, des spots, des grenades), dès qu’il a au moins 4 matchs — les joueurs déjà présents ne sont pas concernés — ainsi que les matchs atypiques, dont le K/D et le score sont très loin de ses habitudes (vers le haut comme vers le bas ; au moins 5 matchs, au plus 1 match sur 5). Ils restent visibles sur sa fiche, marqués « écarté ». <b>Évolution :</b> forte hausse (+25 %) = 100, hausse = 85, stable = 50, baisse = 30, forte baisse = 15. Les sessions récentes comptent plus : ×1 pour la première, ×2 pour la deuxième, et ainsi de suite. Une session regroupe les matchs d’un même soir espacés de moins de 45 minutes. Les victoires ne comptent pas : elles dépendent de l’équipe.</p>
   <p class="muted">Un joueur qui n’a pas encore ${MIN_MATCHES} matchs garde la note estimée par l’organisateur (marquée « Estimé »), ou une note « Provisoire » s’il n’en a pas.</p></div>`;
 }
 
@@ -800,6 +802,7 @@ function renderAdmin(){
      <datalist id="pnames">${players.map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>
      <label class="chk"><input type="checkbox" id="p-coh"> Fait partie du Groupe</label>
      <label class="chk"><input type="checkbox" id="p-hid"> Masquer ce joueur partout (classement, sessions, matchs)</label>
+     <label class="chk"><input type="checkbox" id="p-rod"> Nouveau joueur : ne pas compter son tout premier match (rodage)</label>
      <div class="tools" style="margin:0"><span class="msg" id="fp-msg" role="status"></span><button class="btn" type="submit">Enregistrer le joueur</button></div>
    </form>
    <div class="mlist">${players.map(p=>`<div class="mi"><div class="t"><b>${esc(p.name)}</b> ${p.cohesion?'<span class="tag coh">Groupe</span>':""} ${typeof p.estimate==="number"?`<span class="tag est">Estimé ${p.estimate}</span>`:""}${p.aliases&&p.aliases.length?` <span class="muted small">pseudo : ${esc(p.aliases.join(", "))}</span>`:""}${p.hidden?' <span class="tag prov">Masqué</span>':""}</div><button class="btn ghost" data-edit="${esc(p.id)}">Modifier</button></div>`).join("")}</div></div>
@@ -809,8 +812,8 @@ function renderAdmin(){
   document.getElementById("fm").onsubmit=saveMatch;
   bindImport();
   document.getElementById("fp").onsubmit=savePlayer;
-  document.getElementById("p-name").oninput=e=>{const p=players.find(x=>x.name.toLowerCase()===e.target.value.trim().toLowerCase());if(p){document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;}};
-  $app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=state.players[b.dataset.edit];document.getElementById("p-name").value=p.name;document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-name").focus();});
+  document.getElementById("p-name").oninput=e=>{const p=players.find(x=>x.name.toLowerCase()===e.target.value.trim().toLowerCase());if(p){document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;}};
+  $app.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=state.players[b.dataset.edit];document.getElementById("p-name").value=p.name;document.getElementById("p-est").value=typeof p.estimate==="number"?p.estimate:"";document.getElementById("p-coh").checked=!!p.cohesion;document.getElementById("p-al").value=(p.aliases||[]).join(", ");document.getElementById("p-hid").checked=!!p.hidden;document.getElementById("p-rod").checked=!!p.rodage;document.getElementById("p-name").focus();});
   $app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const id=b.dataset.del,box=$app.querySelector(`[data-c="${CSS.escape(id)}"]`);
     box.innerHTML=`<span class="muted small">Supprimer ce match ?</span><button class="btn danger" data-yes>Supprimer</button><button class="btn ghost" data-no>Annuler</button>`;
     box.querySelector("[data-no]").onclick=()=>render();
@@ -838,7 +841,7 @@ async function savePlayer(e){
   const existing=Object.entries(state.players).find(([,p])=>p.name.toLowerCase()===name.toLowerCase());
   const id=existing?existing[0]:slug(name);
   const body={name:existing?existing[1].name:name,cohesion:coh};if(est!=="")body.estimate=Math.max(0,Math.min(100,+est));
-  const al=document.getElementById("p-al").value.split(",").map(x=>x.trim()).filter(Boolean);if(al.length)body.aliases=al;if(document.getElementById("p-hid").checked)body.hidden=true;
+  const al=document.getElementById("p-al").value.split(",").map(x=>x.trim()).filter(Boolean);if(al.length)body.aliases=al;if(document.getElementById("p-hid").checked)body.hidden=true;if(document.getElementById("p-rod").checked)body.rodage=true;
   try{await state.db.doc("players/"+id).set(body);msg.className="msg ok";msg.textContent=`${body.name} enregistré.`;}
   catch(err){msg.className="msg err";msg.textContent=`Enregistrement refusé (${err&&err.code||"erreur"}).`;}
 }
@@ -924,7 +927,7 @@ function normMatch(d){
 async function start(){
   if(window.EVA_DATA){const D=window.EVA_DATA;
     state.rawMatches=Object.entries(D.matches).map(([id,x])=>normMatch({id,data:()=>x})).filter(Boolean);
-    const o={};for(const [id,x] of Object.entries(D.players))o[id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden};
+    const o={};for(const [id,x] of Object.entries(D.players))o[id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage};
     state.players=o;state.loaded.m=state.loaded.p=true;state.canEdit=false;render();return;}
   render();
   const timer=setTimeout(()=>{if(!state.loaded.m){state.error="Les données ne répondent pas encore. Vérifie ta connexion, la page se mettra à jour seule.";render();}},10000);
@@ -937,7 +940,7 @@ async function start(){
   document.getElementById("navGerer").hidden=!state.canEdit;
   db.collection("matches").onSnapshot(s=>{state.rawMatches=s.docs.map(normMatch).filter(Boolean);state.loaded.m=true;if(!s.metadata.fromCache)clearTimeout(timer);state.error=null;render();},
     e=>{clearTimeout(timer);state.error="Impossible de lire les matchs ("+(e&&e.code||"erreur")+").";render();});
-  db.collection("players").onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.name)o[d.id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden};});state.players=o;state.loaded.p=true;render();},
+  db.collection("players").onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.name)o[d.id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage};});state.players=o;state.loaded.p=true;render();},
     e=>{state.loaded.p=true;render();});
 }
 route();start();
