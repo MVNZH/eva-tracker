@@ -339,6 +339,65 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
 .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .pickme{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--fg);font:600 14px var(--body);text-align:left;cursor:pointer;min-height:48px}
 .pickme:hover,.pickme.on{border-color:var(--gold)}
+.ttlrow{display:flex;align-items:center;gap:8px;flex:1 1 380px;min-width:0}
+.stage{position:relative;flex:1 1 auto;min-width:0;height:64px;overflow:hidden}
+.shot{position:absolute;inset:0}
+.shot .sk{position:absolute;left:0;bottom:0;width:64px;height:64px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));animation:skIn 3.9s ease-in-out both}
+.shot .bvr{position:absolute;right:2px;bottom:0;width:48px;height:58px;animation:dkIn 3.9s ease-in-out both}
+.shot .flash{position:absolute;left:58px;bottom:30px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#fff 0,#FFE27A 35%,#FF9F1C 60%,transparent 70%);opacity:0;animation:flash 3.9s both}
+.shot .bolt{position:absolute;left:66px;bottom:36px;height:3px;width:20px;border-radius:2px;background:#FFE27A;box-shadow:0 0 6px #FFC21A;opacity:0}
+.shot .b1{animation:bolt 3.9s 0s both}.shot .b2{animation:bolt 3.9s .12s both}.shot .b3{animation:bolt 3.9s .24s both}
+.shot .poof{position:absolute;right:26px;bottom:24px;width:8px;height:8px}
+.shot .poof b{position:absolute;width:8px;height:8px;background:#C08A55;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);opacity:0;animation:poof 3.9s both}
+.shot .poof b:nth-child(odd){background:#FFD23F}
+.shot .poof b:nth-child(1){--dx:-30px;--dy:-22px}.shot .poof b:nth-child(2){--dx:22px;--dy:-24px}.shot .poof b:nth-child(3){--dx:-34px;--dy:4px}.shot .poof b:nth-child(4){--dx:20px;--dy:2px}
+.shot .poof b:nth-child(5){--dx:-14px;--dy:-30px}.shot .poof b:nth-child(6){--dx:10px;--dy:-32px}.shot .poof b:nth-child(7){--dx:-22px;--dy:14px}.shot .poof b:nth-child(8){--dx:14px;--dy:14px}
+/* variantes */
+.sc-sniper .sk{animation:skSnip 3.9s ease-in-out both}
+.sc-sniper .dot{position:absolute;right:26px;bottom:26px;width:6px;height:6px;border-radius:50%;background:#FF3B3B;box-shadow:0 0 6px #FF3B3B;opacity:0;animation:dot 3.9s both}
+.sc-sniper .glint{position:absolute;left:44px;bottom:40px;width:10px;height:10px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:glint 3.9s both}
+.sc-sniper .ray{position:absolute;left:66px;bottom:37px;height:2px;width:var(--d);background:linear-gradient(90deg,transparent,#fff 30%,#FFE27A);transform-origin:0 50%;transform:scaleX(0);opacity:0;animation:ray 3.9s both}
+.sc-pompe .sk{animation:skPompe 3.9s ease-in-out both}
+.sc-pompe .flash.big{left:calc(var(--d)*.45 + 58px);width:24px;height:24px;bottom:26px}
+.sc-pompe .pel{position:absolute;left:calc(var(--d)*.45 + 68px);bottom:37px;width:6px;height:6px;border-radius:50%;background:#FFE27A;box-shadow:0 0 5px #FFC21A;opacity:0;animation:pel 3.9s both}
+.sc-pompe .bvr{animation:tgBack 3.9s ease-in-out both}.sc-pompe .poof b{background:#FAFAF5}
+.sc-couteau .knife{position:absolute;left:58px;bottom:32px;width:24px;height:8px;opacity:0;animation:knife 3.9s both}
+.sc-couteau .bvr{animation:tgFall 3.9s ease-in-out both}.sc-couteau .poof{display:none}
+.sc-couteau .dizzy{position:absolute;right:16px;bottom:44px;font-size:16px;font-style:normal;opacity:0;animation:dizzy 3.9s both}
+.sc-grenade .gx{position:absolute;left:52px;bottom:40px;width:12px;height:12px;opacity:0;animation:gx 3.9s both}
+.sc-grenade .gy{position:absolute;inset:0;border-radius:50%;background:#4E6B3A;box-shadow:inset -2px -2px 0 #2F4223;animation:gy 3.9s both}
+.sc-grenade .boom{position:absolute;right:6px;bottom:4px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#FFF3B0 0,#FFC21A 35%,#FF6B1C 60%,rgba(120,120,120,.6) 72%,transparent 75%);opacity:0;transform:scale(.2);animation:boom 3.9s both}
+.sc-grenade .bvr{animation:tgLaunch 3.9s ease-in-out both}
+.sc-morsure .sk{animation:skLunge 3.9s ease-in-out both}.sc-morsure .bvr{animation:tgBite 3.9s ease-in-out both}
+.sc-morsure .chomp{position:absolute;right:30px;top:2px;font:900 13px var(--display);color:#FF6B6B;letter-spacing:1px;font-style:normal;opacity:0;animation:chomp 3.9s both}
+@keyframes skSnip{0%{transform:translateX(-80px)}14%,82%{transform:none}43%{transform:translateX(-4px)}46%{transform:none}100%{transform:translateX(-80px)}}
+@keyframes dot{0%,16%{opacity:0}18%,40%{opacity:1}22%,30%,38%{opacity:.4}42%,100%{opacity:0}}
+@keyframes glint{0%,24%{opacity:0;transform:scale(.3)}28%{opacity:1;transform:scale(1.4) rotate(45deg)}33%,100%{opacity:0}}
+@keyframes ray{0%,40%{opacity:0;transform:scaleX(0)}42%{opacity:1;transform:scaleX(1)}46%,100%{opacity:0;transform:scaleX(1)}}
+@keyframes skPompe{0%{transform:translateX(-80px)}16%,30%{transform:translateX(calc(var(--d)*.45))}35%{transform:translateX(calc(var(--d)*.45 - 14px)) rotate(-8deg)}40%,80%{transform:translateX(calc(var(--d)*.45))}100%{transform:translateX(-80px)}}
+@keyframes pel{0%,34%{opacity:0;transform:none}35%{opacity:1}42%{opacity:1;transform:rotate(var(--a)) translateX(calc(var(--d)*.55 - 20px))}44%,100%{opacity:0}}
+@keyframes tgBack{0%{transform:translateX(80px)}14%,41%{transform:none}50%{transform:translateX(40px) rotate(35deg) translateY(-10px);opacity:1}58%,100%{transform:translateX(70px) rotate(80deg);opacity:0}}
+@keyframes knife{0%,33%{opacity:0;transform:none}35%{opacity:1}45%{opacity:1;transform:translateX(calc(var(--d) - 14px)) rotate(1080deg)}62%{opacity:1;transform:translateX(calc(var(--d) - 14px)) rotate(1080deg)}70%,100%{opacity:0}}
+@keyframes tgFall{0%{transform:translateX(80px)}14%,45%{transform:none}52%,74%{transform:rotate(-80deg) translateX(-6px);opacity:1}86%,100%{transform:rotate(-80deg);opacity:0}}
+@keyframes dizzy{0%,47%{opacity:0;transform:rotate(0)}52%,74%{opacity:1;transform:rotate(360deg)}82%,100%{opacity:0}}
+@keyframes gx{0%,32%{opacity:0;transform:none}34%{opacity:1}48%{opacity:1;transform:translateX(calc(var(--d) - 20px))}49%,100%{opacity:0;transform:translateX(calc(var(--d) - 20px))}}
+@keyframes gy{0%,34%{transform:translateY(0)}41%{transform:translateY(-34px) rotate(300deg)}48%,100%{transform:translateY(22px) rotate(600deg)}}
+@keyframes boom{0%,47%{opacity:0;transform:scale(.2)}50%{opacity:1;transform:scale(1.2)}60%{opacity:.7;transform:scale(1.5)}70%,100%{opacity:0;transform:scale(1.7)}}
+@keyframes tgLaunch{0%{transform:translateX(80px)}14%,48%{transform:none;opacity:1}62%{transform:translate(30px,-70px) rotate(220deg);opacity:1}70%,100%{transform:translate(40px,-110px) rotate(320deg);opacity:0}}
+@keyframes skLunge{0%{transform:translateX(-80px)}14%,30%{transform:none}38%{transform:translateX(calc(var(--d) - 36px)) scale(1.08)}46%{transform:translateX(calc(var(--d) - 36px)) scale(1.08) rotate(6deg)}60%,82%{transform:none}100%{transform:translateX(-80px)}}
+@keyframes tgBite{0%{transform:translateX(80px)}14%,37%{transform:none}40%{transform:scaleY(.6) translateY(6px)}46%{transform:none;opacity:1}58%{transform:translate(50px,-40px) rotate(160deg);opacity:0}100%{opacity:0}}
+@keyframes chomp{0%,38%{opacity:0;transform:scale(.5)}41%,56%{opacity:1;transform:scale(1.1) rotate(-6deg)}62%,100%{opacity:0}}
+@media (prefers-reduced-motion:no-preference){.shot .tremble{animation:tremble .12s linear infinite;transform-origin:50% 100%}}
+@keyframes tremble{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.2px) rotate(-1deg)}75%{transform:translateX(1.2px) rotate(1deg)}}
+.sc-pompe .poof b{background:#FFFFFF}
+.shot .say{position:absolute;left:52px;top:0;background:var(--gold);color:#1A1405;font:800 11px var(--body);padding:3px 7px;border-radius:9px 9px 9px 2px;opacity:0;animation:say 3.9s both;white-space:nowrap}
+@media (max-width:520px){.tools .ttlrow{flex-basis:100%}.tools .tbtns{flex-basis:100%}}
+@keyframes skIn{0%{transform:translateX(-80px) rotate(-8deg)}14%{transform:translateX(0) rotate(0)}32%{transform:none}35%{transform:translateX(-6px) rotate(-3deg)}38%{transform:none}41%{transform:translateX(-6px) rotate(-3deg)}44%,82%{transform:none}100%{transform:translateX(-80px)}}
+@keyframes dkIn{0%{transform:translateX(80px)}14%{transform:translateX(0)}20%{transform:translateY(-4px)}26%{transform:none}32%{transform:translateY(-4px)}45%{transform:none;opacity:1}50%{transform:rotate(200deg) scale(.2);opacity:0}100%{opacity:0}}
+@keyframes flash{0%,33%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1.2)}38%{opacity:0}41%{opacity:1;transform:scale(1)}44%,100%{opacity:0}}
+@keyframes bolt{0%,34%{opacity:0;transform:translateX(0)}35%{opacity:1}45%{opacity:1;transform:translateX(var(--d))}46%,100%{opacity:0}}
+@keyframes poof{0%,46%{opacity:0;transform:translate(0,0) scale(.4)}50%{opacity:1}70%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}100%{opacity:0}}
+@keyframes say{0%,50%{opacity:0;transform:translateY(6px)}55%,80%{opacity:1;transform:none}88%,100%{opacity:0}}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(5,8,18,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
 .mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;max-width:440px;width:100%;max-height:100%;overflow:auto}
@@ -946,6 +1005,52 @@ function coachFor(p){
   if(!T.length)T.push(`Rien d’alarmant dans tes stats. Choisis un seul axe pour la prochaine session : plus d’assists, ou moins de morts.`);
   return {e,pr,tips:T.slice(0,3)};
 }
+/* ---------- animation du classement : Coach Snake tire sur un canard en plastique ---------- */
+const ANIM_EVERY=5000,BEAVER_SVG=`<svg viewBox="0 0 110 90" width="100%" height="100%" aria-hidden="true"><ellipse cx="18" cy="70" rx="17" ry="9" fill="#5A3A22" transform="rotate(-20 18 70)"/><path d="M6 66l22-6M8 72l22-6M12 78l18-5" stroke="#3E2715" stroke-width="1.5"/><ellipse cx="55" cy="62" rx="27" ry="22" fill="#8B5A2B"/><ellipse cx="58" cy="68" rx="15" ry="13" fill="#C08A55"/><circle cx="74" cy="34" r="19" fill="#8B5A2B"/><circle cx="62" cy="19" r="5" fill="#6B4423"/><circle cx="86" cy="19" r="5" fill="#6B4423"/><ellipse cx="82" cy="42" rx="11" ry="8" fill="#C08A55"/><circle cx="68" cy="31" r="3" fill="#1B1B1B"/><circle cx="80" cy="31" r="3" fill="#1B1B1B"/><circle cx="68.8" cy="30" r="1" fill="#fff"/><circle cx="80.8" cy="30" r="1" fill="#fff"/><ellipse cx="82" cy="38" rx="4" ry="3" fill="#2A1A0E"/><rect x="78" y="44" width="4" height="6" rx="1" fill="#FFF8E7"/><rect x="82.5" y="44" width="4" height="6" rx="1" fill="#FFF8E7"/><ellipse cx="46" cy="83" rx="7" ry="4" fill="#6B4423"/><ellipse cx="66" cy="84" rx="7" ry="4" fill="#6B4423"/></svg>`;
+let animTimer=null,animOn=(()=>{try{return localStorage.getItem("eva-anim")!=="off";}catch(e){return true;}})();
+// personnages originaux, tête de chibi terrifiée (bras levés, yeux exorbités, bouche ouverte, goutte de sueur)
+function guy(o){
+  const sk=o.skin||"#F2C9A0",top=o.top||"#4F8CFF",pant=o.pant||"#2E3550";
+  return `<svg viewBox="0 0 100 120" width="100%" height="100%"><g class="tremble">
+  <path d="M30 70 L14 40" stroke="${sk}" stroke-width="9" stroke-linecap="round"/><path d="M70 70 L86 40" stroke="${sk}" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="13" cy="37" r="6" fill="${sk}"/><circle cx="87" cy="37" r="6" fill="${sk}"/>
+  <rect x="38" y="96" width="9" height="18" rx="4" fill="${pant}"/><rect x="53" y="96" width="9" height="18" rx="4" fill="${pant}"/>
+  <ellipse cx="42" cy="115" rx="8" ry="4" fill="#222"/><ellipse cx="58" cy="115" rx="8" ry="4" fill="#222"/>
+  <rect x="30" y="64" width="40" height="38" rx="12" fill="${top}"/>${o.body||""}
+  <circle cx="50" cy="38" r="26" fill="${sk}"/>${o.hair||""}
+  <path d="M32 24 q5-2 11-8" stroke="#3a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M68 24 q-5-2-11-8" stroke="#3a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="41" cy="36" rx="8" ry="9" fill="#fff" stroke="#222" stroke-width="1.5"/><ellipse cx="59" cy="36" rx="8" ry="9" fill="#fff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="41" cy="38" r="1.8" fill="#111"/><circle cx="59" cy="38" r="1.8" fill="#111"/>
+  <ellipse cx="50" cy="54" rx="7" ry="8" fill="#5A1A1A"/><path d="M45 49 h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M78 24 q5 9 0 12 q-5-3 0-12z" fill="#6EC6FF"/>${o.extra||""}${o.hat||""}</g></svg>`;}
+const CRIT_SVG={
+ soldat:guy({top:"#5B6B3A",pant:"#3E4A28",hat:`<path d="M22 30 q28-34 56 0 z" fill="#4E5E30"/><rect x="20" y="27" width="60" height="6" rx="3" fill="#3E4A28"/>`,body:`<rect x="34" y="70" width="32" height="22" rx="5" fill="#3E4A28"/><rect x="38" y="74" width="9" height="7" rx="2" fill="#5B6B3A"/><rect x="53" y="74" width="9" height="7" rx="2" fill="#5B6B3A"/>`}),
+ touriste:guy({top:"#FF6B6B",pant:"#E8D5A8",hat:`<ellipse cx="50" cy="16" rx="34" ry="7" fill="#E9C46A"/><path d="M32 16 q18-20 36 0z" fill="#F4D58D"/><rect x="33" y="12" width="34" height="4" fill="#E76F51"/>`,body:`<circle cx="40" cy="74" r="3" fill="#FFD166"/><circle cx="58" cy="84" r="3" fill="#06D6A0"/><circle cx="46" cy="92" r="3" fill="#FFD166"/><rect x="41" y="76" width="18" height="12" rx="3" fill="#222"/><circle cx="50" cy="82" r="4" fill="#555"/>`}),
+ chef:guy({top:"#FAFAF5",pant:"#2E3550",hat:`<rect x="34" y="6" width="32" height="12" fill="#fff" stroke="#ddd"/><circle cx="38" cy="6" r="9" fill="#fff"/><circle cx="50" cy="2" r="10" fill="#fff"/><circle cx="62" cy="6" r="9" fill="#fff"/>`,body:`<path d="M42 66 l8 10 l8-10" fill="#E63946"/><circle cx="44" cy="84" r="2" fill="#ccc"/><circle cx="56" cy="84" r="2" fill="#ccc"/>`,extra:`<path d="M40 47 q-6 2-8-2 M60 47 q6 2 8-2" stroke="#3a2a1a" stroke-width="3" fill="none"/>`}),
+ geek:guy({top:"#7B5CD6",pant:"#2E3550",skin:"#E8B98E",hair:`<path d="M26 30 q6-24 30-22 q20 2 20 22 q-12-12-26-10 q-14 0-24 10z" fill="#3A2A1A"/>`,extra:`<rect x="31" y="29" width="18" height="14" rx="4" fill="none" stroke="#111" stroke-width="2.5"/><rect x="51" y="29" width="18" height="14" rx="4" fill="none" stroke="#111" stroke-width="2.5"/><path d="M49 35h2" stroke="#111" stroke-width="2.5"/><path d="M24 36 q0-30 26-32 q26 2 26 32" stroke="#333" stroke-width="4" fill="none"/><rect x="19" y="32" width="8" height="12" rx="3" fill="#333"/><rect x="73" y="32" width="8" height="12" rx="3" fill="#333"/>`}),
+ joueurvr:guy({top:"#14284F",pant:"#2E3550",skin:"#C68C5A",hat:`<rect x="30" y="10" width="40" height="13" rx="5" fill="#F7F7F2"/><rect x="34" y="13" width="32" height="7" rx="3" fill="#1B2443"/><path d="M26 18 h48" stroke="#333" stroke-width="3"/>`,body:`<text x="50" y="88" text-anchor="middle" font-size="12" font-weight="900" fill="#F2C14E" font-family="Arial">EVA</text>`}),
+ cowboy:guy({top:"#B5651D",pant:"#3B5B92",hat:`<ellipse cx="50" cy="16" rx="36" ry="6" fill="#7B4A21"/><path d="M34 16 q2-18 16-14 q14-4 16 14z" fill="#8B5A2B"/><rect x="35" y="11" width="30" height="4" fill="#3A2412"/>`,body:`<path d="M40 64 l10 8 l10-8" fill="#E63946"/><circle cx="50" cy="86" r="4" fill="#F2C14E"/>`,extra:`<path d="M38 47 q12-6 24 0 q-12 3-24 0z" fill="#5A3A1A"/>`})};
+const KNIFE_SVG=`<svg viewBox="0 0 40 12" width="100%" height="100%"><rect x="0" y="4" width="12" height="4" rx="1.5" fill="#3A2A1A"/><path d="M12 3h22l6 3-6 3H12z" fill="#D8DEE9"/><path d="M12 6h26" stroke="#9AA4B5" stroke-width=".8"/></svg>`;
+const SCENES=[
+ {k:"rifle",t:()=>CRIT_SVG.soldat,say:"Sss… touché !",fx:`<i class="flash"></i><i class="bolt b1"></i><i class="bolt b2"></i><i class="bolt b3"></i>`},
+ {k:"sniper",t:()=>CRIT_SVG.touriste,say:"Headshot… sss !",fx:`<i class="dot"></i><i class="glint"></i><i class="ray"></i>`},
+ {k:"pompe",t:()=>CRIT_SVG.chef,say:"Boum… sss !",fx:`<i class="flash big"></i>${[-14,-7,0,7,14].map(a=>`<i class="pel" style="--a:${a}deg"></i>`).join("")}`},
+ {k:"couteau",t:()=>CRIT_SVG.geek,say:"Sss… dans le mille !",fx:`<i class="knife">${KNIFE_SVG}</i><i class="dizzy">💫</i>`},
+ {k:"grenade",t:()=>CRIT_SVG.joueurvr,say:"Sss… ça décoiffe !",fx:`<i class="gx"><i class="gy"></i></i><i class="boom"></i>`},
+ {k:"morsure",t:()=>CRIT_SVG.cowboy,say:"Sss… miam !",fx:`<i class="chomp">CHOMP!</i>`}];
+let lastScene=-1;
+function runSnakeShot(){
+  if(!animOn||state.view!=="classement"||document.hidden||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const st=document.getElementById("stage");if(!st||st.querySelector(".shot"))return;
+  const w=st.clientWidth;if(w<120)return;
+  let n;do{n=Math.floor(Math.random()*SCENES.length);}while(n===lastScene&&SCENES.length>1);lastScene=n;
+  const S=window.__forceScene!=null?SCENES[window.__forceScene]:SCENES[n];
+  const L=document.createElement("div");L.className="shot sc-"+S.k;L.style.setProperty("--d",Math.max(30,w-128)+"px");
+  L.innerHTML=`<img class="sk" src="${SNAKE_AV}" alt=""><div class="bvr">${S.t()}</div>${S.fx}<div class="poof">${"<b></b>".repeat(8)}</div><div class="say">${S.say}</div>`;
+  st.appendChild(L);setTimeout(()=>L.remove(),4100);
+}
+window.__snakeDemo=i=>{window.__forceScene=i;const st=document.getElementById("stage");if(st)st.querySelectorAll(".shot").forEach(e=>e.remove());const a=animOn;animOn=true;runSnakeShot();animOn=a;window.__forceScene=null;};
+function startSnakeAnim(){clearInterval(animTimer);if(!animOn)return;animTimer=setInterval(runSnakeShot,ANIM_EVERY);setTimeout(runSnakeShot,1200);}
 function coachHTML(p){
   const c=coachFor(p),meta=Object.values(state.players).find(m=>m.name===p.name)||{},w=meta.coach;
   return `<div class="coach"><button class="cav" type="button" aria-label="Coach Snake (touche-le)"><img src="${SNAKE_AV}" alt="" width="68" height="68"><i class="lid l"></i><i class="lid r"></i></button><div class="ct">
@@ -1136,13 +1241,14 @@ function renderBoard(){
     <div class="note">${fmt(p.note)}</div></button>`;}).join("");
   const chartPlayers=list.filter(p=>p.series.length>1).slice(0,10);
   $app.innerHTML=`
-  <div class="tools"><h2 style="margin:0">Classement</h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <div class="tools"><div class="ttlrow"><h2 style="margin:0">Classement</h2><div class="stage" id="stage" aria-hidden="true"></div></div>
+    <div class="tbtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <div class="seg" role="group" aria-label="Joueurs affichés">
       <button data-f="last" aria-pressed="${state.filter==="last"}">Dernière session</button>
       <button data-f="all" aria-pressed="${state.filter==="all"}">Tous les joueurs</button>
       <button data-f="custom" aria-pressed="${state.filter==="custom"}" aria-expanded="${state.ddOpen}" aria-controls="dd">Personnalisé (${mine.size}) ${state.ddOpen?"▴":"▾"}</button></div>
     ${V.me&&list.some(p=>p.slug===V.me)?'<button class="btn ghost" id="findme">Me trouver</button>':""}
+    <button class="btn ghost" id="animTog" aria-pressed="${animOn}" title="Animation du serpent">🐍 ${animOn?"Animation : oui":"Animation : non"}</button>
     <button class="btn ghost fbtn" id="openF" aria-haspopup="dialog">${FICON} Période${customCount()?` <span class="fdot">•</span>`:""}</button></div></div>
   ${state.ddOpen?customDD(mine):""}
   ${state.filter==="last"?`<p class="muted small" style="margin:0 0 8px">Les ${list.length} joueurs de la session du ${esc(lastLab)}, classés selon leur note générale.</p>`:""}
@@ -1157,6 +1263,7 @@ function renderBoard(){
     state.filter=f;V.mode=f;saveV();render();});
   bindDD();
   document.getElementById("openF").onclick=openDrawer;
+  document.getElementById("animTog").onclick=()=>{animOn=!animOn;try{localStorage.setItem("eva-anim",animOn?"on":"off");}catch(e){}const s=document.querySelector(".shot");if(s)s.remove();startSnakeAnim();render();};
   const fm=document.getElementById("findme");if(fm)fm.onclick=()=>{const r=document.getElementById("merow");if(r){r.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});r.focus({preventScroll:true});}};
   const rv=document.getElementById("resetV");if(rv)rv.onclick=()=>{V.from=null;V.to=null;saveV();render();};
   $app.querySelectorAll("[data-tog]").forEach(b=>b.onclick=()=>{state.chartOff[b.dataset.tog]=!state.chartOff[b.dataset.tog];render();});
@@ -1692,7 +1799,7 @@ async function start(){
   db.collection("players").onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.name)o[d.id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined,emblem:typeof x.emblem==="string"?x.emblem:undefined,card:typeof x.card==="string"?x.card:undefined,coach:x.coach&&typeof x.coach.t==="string"?{s:String(x.coach.s||""),t:String(x.coach.t),p:String(x.coach.p||"")}:undefined};});state.players=o;state.loaded.p=true;render();},
     e=>{state.loaded.p=true;render();});
 }
-route();start();
+route();start();startSnakeAnim();
 })();
 </script>
 
