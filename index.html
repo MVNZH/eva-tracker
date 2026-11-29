@@ -1275,7 +1275,7 @@ const EVENT={on:true,id:"snake-2026-11-30",title:"Opération Snake",sub:"Journé
   sessions:[{n:1,start:"15:50",end:"16:50"},{n:2,start:"17:10",end:"18:10"}],split:"17:00",
   roster:["Rom","Mvn","JohnBob","CUCKMAKER","LeBarista","Max","HRV","JB","BlackSaussage","Cyrielle"],
   duels:[["Rom","Mvn","Le choc des titans"],["JohnBob","CUCKMAKER","Le duel des outsiders"],["LeBarista","Max","Le Barista contre Babar"],["HRV","JB","Le duel de l’ombre"],["BlackSaussage","Cyrielle","Le duel des bébés 👶"]],
-  teams:["Cobras","Mambas"]};
+  teams:["Cobras","Mambas"],fixedTeams:null}; // fixedTeams : [[...Cobras],[...Mambas]] quand les équipes officielles sont connues
 function parisNow(){const d=window.__now?new Date(window.__now):new Date();const f=new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d);const g=t=>f.find(x=>x.type===t).value;return {date:`${g("year")}-${g("month")}-${g("day")}`,time:`${g("hour")==="24"?"00":g("hour")}:${g("minute")}`};}
 const tmin=t=>{const [h,m]=t.split(":").map(Number);return h*60+m;};
 function eventData(){
@@ -1299,10 +1299,10 @@ function sessionSummary(D,si){
   const close=ms.slice().sort((x,y)=>Math.abs(x.alliance-x.rebels)-Math.abs(y.alliance-y.rebels))[0],big=ms.slice().sort((x,y)=>Math.abs(y.alliance-y.rebels)-Math.abs(x.alliance-x.rebels))[0];
   const pairs={};ms.forEach(m=>{const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R"),ps=m.players.filter(p=>R.has(p.name));for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++)if(ps[i].team===ps[j].team){const key=[ps[i].name,ps[j].name].sort().join(" & ");const o=pairs[key]||(pairs[key]={n:0,w:0,a:0});o.n++;if(w===ps[i].team)o.w++;}});
   const duo=Object.entries(pairs).sort((x,y)=>y[1].w-x[1].w||y[1].n-x[1].n)[0];
-  const T=eventTeams(),tp=T.map(t=>t.reduce((x,n)=>x+(D.st[n]?D.st[n]["s"+(si+1)].P:0),0));
+  const T=eventTeams(),tp=T?T.map(t=>t.reduce((x,n)=>x+(D.st[n]?D.st[n]["s"+(si+1)].P:0),0)):null;
   const mvps=new Set();ms.forEach(m=>m.players.forEach(p=>{if(p.mvp&&R.has(p.name))mvps.add(p.name);}));
   F.push(["⚔️","Collectif",`${ms.length} matchs joués, ${fmt(sumK)} kills et ${fmt(sumA)} assists pour le groupe.`]);
-  F.push(["🐍","Coupe des équipes",`${tp[0]>=tp[1]?EVENT.teams[0]:EVENT.teams[1]} gagnent la session : ${fmt(Math.max(...tp))} points contre ${fmt(Math.min(...tp))}.`]);
+  if(tp)F.push(["🐍","Coupe des équipes",`${tp[0]>=tp[1]?EVENT.teams[0]:EVENT.teams[1]} gagnent la session : ${fmt(Math.max(...tp))} points contre ${fmt(Math.min(...tp))}.`]);
   if(bk)F.push(["💀","Le plus de kills sur un match",`${bk.p.name} : ${bk.p.k} kills sur ${bk.m.map}.`]);
   F.push(["🔫","Le plus de kills sur la session",`${k.name} : ${k.K} kills.`]);
   F.push(["🤝","Le plus d’assists",`${a.name} : ${a.A} assists, le plus collectif de la session.`]);
@@ -1359,7 +1359,7 @@ function evGenHTML(){
     <div><b>${EVENT.teams[1]} 🐍</b> <span class="muted small">${fmt(g.sb)} pts</span><div class="small">${g.B.map(p=>esc(p.name)).join(", ")}</div></div></div>
     <div class="muted small">Écart : ${fmt(Math.abs(g.sa-g.sb),1)} pt${Math.abs(g.sa-g.sb)>=2?"s":""} de note</div></div>`).join("")}</div>`;
 }
-function eventTeams(){const pl=EVENT.roster.map(n=>C.pl[n]).filter(Boolean).map(p=>({name:p.name,note:p.note}));const b=splitTeams(pl,true)[0];return b?[b.A.map(p=>p.name),b.B.map(p=>p.name)]:[[],[]];}
+function eventTeams(){return EVENT.fixedTeams||null;}
 function eventPhase(){const n=parisNow(),t=tmin(n.time);if(n.date<EVENT.date)return {k:"avant"};if(n.date>EVENT.date)return {k:"fini"};
   const S=EVENT.sessions;if(t<tmin(S[0].start))return {k:"bientot",s:S[0],min:tmin(S[0].start)-t};if(t<tmin(S[0].end))return {k:"enjeu",s:S[0]};
   if(t<tmin(S[1].start))return {k:"entre",s:S[1],min:tmin(S[1].start)-t};if(t<tmin(S[1].end))return {k:"enjeu",s:S[1]};return {k:"fini"};}
@@ -1388,11 +1388,14 @@ function eventHTML(){
       return `<div class="evduel"><div class="evdt">${esc(lab)} · ${D.done[1]?"session 1 + revanche":"session 1"}</div>${body}<div class="evtroll">🐍 ${esc(line)}</div></div>`;}).join("")}</div>
       ${s1.length%2?`<p class="muted small" style="margin:6px 0 0">${esc(s1[s1.length-1].name)} n’a pas d’adversaire : joueur nombre impair, il défie le serpent en personne.</p>`:""}`;}
   // coupe des équipes
-  const T=eventTeams(),tp=T.map(L=>L.reduce((a,n)=>a+(D.st[n]?D.st[n].all.P:0),0)),tot=Math.max(tp[0]+tp[1],1);
-  const cup=`<div class="evcup"><div class="evct"><span>🐍 ${EVENT.teams[0]} <b>${fmt(tp[0])}</b></span><span><b>${fmt(tp[1])}</b> ${EVENT.teams[1]} 🐍</span></div>
+  const T=eventTeams();let cup;
+  if(T){const tp=T.map(L=>L.reduce((a,n)=>a+(D.st[n]?D.st[n].all.P:0),0)),tot=Math.max(tp[0]+tp[1],1);
+    cup=`<div class="evcup"><div class="evct"><span>🐍 ${EVENT.teams[0]} <b>${fmt(tp[0])}</b></span><span><b>${fmt(tp[1])}</b> ${EVENT.teams[1]} 🐍</span></div>
     <div class="evbar"><i style="width:${any?100*tp[0]/tot:50}%"></i></div>
-    <div class="evcm"><span>${T[0].map(esc).join(", ")}</span><span>${T[1].map(esc).join(", ")}</span></div></div>
-    <button class="btn ghost evgenbtn" id="evgen">🎲 ${state.evGen?"Générer d’autres équipes":"Générer les équipes (match 1 et match 2)"}</button>${evGenHTML()}`;
+    <div class="evcm"><span>${T[0].map(esc).join(", ")}</span><span>${T[1].map(esc).join(", ")}</span></div></div>`;}
+  else cup=`<p class="muted small" style="margin:0">🐍 ${EVENT.teams[0]} contre ${EVENT.teams[1]} 🐍 : les équipes ne sont pas encore faites. Génère-les ci-dessous.</p>`;
+  cup+=`
+<button class="btn ghost evgenbtn" id="evgen">🎲 ${state.evGen?"Générer d’autres équipes":"Générer les équipes (match 1 et match 2)"}</button>${evGenHTML()}`;
   // trophées
   const el=players.filter(o=>o.all.n>=2);let troph="";
   if(el.length){const top=(f,dir=1)=>el.slice().sort((a,b)=>dir*(f(b)-f(a)))[0];
@@ -1419,7 +1422,7 @@ function eventHTML(){
      return `<div class="evbox"><h3>Résumé de la session ${cur+1}</h3>${S[1]&&S[0]?`<div class="seg" style="margin-bottom:8px">${[0,1].map(i=>`<button data-evs="${i}" aria-pressed="${cur===i}">Session ${i+1}</button>`).join("")}</div>`:""}${S[cur]||S[0]}</div>`;})()}
    <div class="evgrid">
     <div class="evbox"><h3>Podium du jour</h3>${podium}</div>
-    <div class="evbox"><h3>Coupe des équipes</h3>${cup}<p class="muted small" style="margin:6px 0 0">Points cumulés sur la journée, équipes équilibrées par le site.</p></div>
+    <div class="evbox"><h3>Coupe des équipes</h3>${cup}${T?'<p class="muted small" style="margin:6px 0 0">Points cumulés sur la journée.</p>':""}</div>
    </div>
    <div class="evbox"><h3>Duels du jour</h3>${duels}</div>
    ${troph?`<div class="evbox"><h3>Trophées du jour</h3>${troph}</div>`:""}
