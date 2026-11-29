@@ -339,6 +339,7 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
 .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .pickme{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--fg);font:600 14px var(--body);text-align:left;cursor:pointer;min-height:48px}
 .pickme:hover,.pickme.on{border-color:var(--gold)}
+.mbox.who{max-width:520px}.mbox.who>img{width:64px;height:64px}.pickme.vis{width:100%;margin-top:4px;text-align:center;border-style:dashed}
 .ttlrow{display:flex;align-items:center;gap:8px;flex:1 1 380px;min-width:0}
 .stage{position:relative;flex:1 1 auto;min-width:0;height:64px;overflow:hidden}
 .shot{position:absolute;inset:0}
@@ -664,6 +665,7 @@ function render(){
   else if(v==="methode") renderMethod();
   else if(v==="gerer") renderAdmin();
   updReqBadge();
+  askWho();
 }
 function trendHTML(p,mvIn){
   if(p.estimated||p.prevNote==null||!p.playedLast) return `<div class="trend flat">–</div>`;
@@ -1584,11 +1586,26 @@ function renderDrawer(){
 
 /* ---------- joueur ---------- */
 function meP(){return V.me?Object.values(C.pl).find(x=>x.slug===V.me):null;}
+/* première visite : « Qui es-tu ? » */
+function askWho(){
+  if(V.me||state.whoShown||!C||!C.ranked.length)return;state.whoShown=true;
+  const ev=EVENT.on?new Set(EVENT.roster):new Set(),all=Object.values(C.pl).filter(p=>p.n>0||p.estimated);
+  const L=[...all.filter(p=>ev.has(p.name)).sort((a,b)=>a.name.localeCompare(b.name)),...all.filter(p=>!ev.has(p.name)).sort((a,b)=>a.name.localeCompare(b.name))];
+  const m=document.createElement("div");m.className="modal";m.id="whom";
+  m.innerHTML=`<div class="mbox who" role="dialog" aria-modal="true" aria-labelledby="whot"><img src="${SNAKE_AV}" alt="" width="64" height="64" style="display:block;margin:0 auto 4px">
+    <h2 id="whot" style="text-align:center;margin:0 0 4px">Qui es-tu ?</h2><p class="muted small" style="text-align:center;margin:0 0 10px">Choisis ton pseudo : ta ligne sera mise en avant et l’onglet « Ma fiche » ouvrira directement ta fiche.</p>
+    <button class="pickme vis" data-who="__visiteur">👀 Je suis visiteur <span class="muted small">(je n’ai pas encore joué)</span></button>
+    <div class="pickgrid" style="margin-top:10px">${L.map(p=>`<button class="pickme" data-who="${esc(p.slug)}">${esc(p.name)}${p.aliases.length?` <span class="muted small">(${esc(p.aliases.join(", "))})</span>`:""}</button>`).join("")}</div></div>`;
+  document.body.appendChild(m);document.body.style.overflow="hidden";
+  m.querySelectorAll("[data-who]").forEach(b=>b.onclick=()=>{V.me=b.dataset.who;saveV();m.remove();document.body.style.overflow="";render();});
+  const f=m.querySelector(".pickgrid [data-who]");if(f)f.focus({preventScroll:true});
+}
 function renderMine(){
   const me=meP();
   if(me&&!state.pick){state.player=me.slug;renderPlayer(true);return;}
+  const isVis=V.me==="__visiteur";
   const list=Object.values(C.pl).filter(p=>p.n>0||p.estimated).sort((a,b)=>a.name.localeCompare(b.name));
-  $app.innerHTML=`<h2>Qui es-tu ?</h2><p class="muted" style="margin-top:-4px">Choisis ton pseudo une seule fois : l’onglet « Ma fiche » ouvrira ensuite directement ta fiche, et ta ligne sera mise en avant dans le classement. Ce choix reste sur ce téléphone ou cet ordinateur.</p>
+  $app.innerHTML=`<h2>Qui es-tu ?</h2>${isVis?'<p class="msg ok" style="margin:-4px 0 8px">Tu es en mode visiteur. Quand tu auras joué ta première partie, reviens ici choisir ton pseudo.</p>':""}<p class="muted" style="margin-top:-4px">Choisis ton pseudo une seule fois : l’onglet « Ma fiche » ouvrira ensuite directement ta fiche, et ta ligne sera mise en avant dans le classement. Ce choix reste sur ce téléphone ou cet ordinateur.</p>
   <div class="pickgrid">${list.map(p=>`<button class="pickme ${me&&me.slug===p.slug?"on":""}" data-me="${esc(p.slug)}">${esc(p.name)}${p.aliases.length?` <span class="muted small">(${esc(p.aliases.join(", "))})</span>`:""}</button>`).join("")}</div>`;
   $app.querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>{V.me=b.dataset.me;saveV();state.pick=false;render();});
 }
