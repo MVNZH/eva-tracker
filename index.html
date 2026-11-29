@@ -406,6 +406,11 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
 .evsum{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
 .evsum li{display:flex;gap:8px;align-items:flex-start;background:var(--panel2);border-radius:8px;padding:7px 9px;font-size:12.5px;line-height:1.35}
 .evsum .e{font-size:18px;line-height:1.1}
+.evaw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.evawi{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid #5A4A1A;border-radius:8px;padding:6px 8px;min-width:0}.evawi.t{border-color:#5A3A1A;background:#2A1F14}
+.evawi .bdg{font-size:20px}.evawi div{display:flex;flex-direction:column;min-width:0}.evawi small{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--gold)}.evawi.t small{color:#FF9F43}.evawi b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bdg.tE{background:#3A3116;box-shadow:0 0 0 1px #F2C14E inset;border-radius:6px}.bdg.tET{background:#2A1F14;box-shadow:0 0 0 1px #FF9F43 inset;border-radius:6px}
+@media (max-width:520px){.evaw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .evtroll2 h4{margin:10px 0 6px;font:800 13px var(--display);letter-spacing:.6px;text-transform:uppercase;color:#FF9F43}
 .evsum.troll li{background:#2A1F14;border:1px solid #5A3A1A}.evsum.troll small{color:#FF9F43}.evsum small{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--gold)}
 .evbox{background:rgba(11,16,32,.55);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}.evgrid .evbox{margin-top:0}
@@ -611,6 +616,7 @@ function computeCore(){
   C={sorted,sessions,N,pl,ranked,N0,allLabels,from,to,outInfo,hist};
   computeBadges();
   computeProgress();
+  applyEventBadges();
 }
 
 /* ---------- render helpers ---------- */
@@ -693,7 +699,15 @@ const TROLLS=[
  ["rollercoaster","🎢","Montagnes russes","La plus grosse chute de note de la session (−5 points ou plus)",0],
  ["loup","🐺","Loup solitaire","Aucun assist sur toute la soirée (3 matchs minimum)",0]];
 TIERS[0]={k:"troll",n:"Prix troll",c:"#9AA4C6",xp:2};
-const BMAP=Object.fromEntries([...BADGES,...TROLLS].map(b=>[b[0],b]));
+TIERS.E={k:"ev",n:"Opération Snake",c:"#F2C14E",xp:0};TIERS.ET={k:"evt",n:"Pique du serpent",c:"#FF9F43",xp:0};
+const EVB=[
+ ["ev_kills","🔫","Gâchette d’or","Le plus de kills sur la session (Opération Snake)","E"],
+ ["ev_ast","🤝","Esprit d’équipe","Le plus d’assists sur la session (Opération Snake)","E"],
+ ["ev_kd","🎯","Œil de lynx","Le meilleur K/D de la session, 2 matchs minimum (Opération Snake)","E"],
+ ["ev_pts","👑","Roi de la session","Le plus de points sur la session (Opération Snake)","E"],
+ ["ev_patate","🥔","Patate de la session","Le plus de morts par match sur la session (Opération Snake)","ET"],
+ ["ev_touriste","📸","Touriste de la session","Le moins de kills par match sur la session (Opération Snake)","ET"]];
+const BMAP=Object.fromEntries([...BADGES,...TROLLS,...EVB].map(b=>[b[0],b]));
 /* maîtrise : paliers sans fin, à la Call of Duty */
 const MAST={1:[1,2,4,6,9,12,16,20,25,35,50,75],2:[1,2,3,5,7,9,12,15,20,25,35,50],3:[1,2,3,4,5,6,8,10,12,15,20,25]},MSTEP={1:25,2:15,3:5};
 const MNAMES=["Bronze I","Bronze II","Bronze III","Argent I","Argent II","Argent III","Or I","Or II","Or III","Platine","Diamant","Obsidienne"];
@@ -1187,7 +1201,7 @@ function showPop(el){
   if(el.dataset.card){const c=cardInfo(el.dataset.card);if(!c)return;const n=C?Object.values(C.pl).filter(p=>p.prog&&p.prog.owned&&p.prog.owned.includes(c.id)).length:0;
     popEl.innerHTML=`<div class="bpe">${c.e}</div><div><div class="tier" style="color:${CRAR[c.r].c}">${c.r==="S"?"Carte de saison":c.r==="B"?"Nouveau joueur":"Carte permanente · "+CRAR[c.r].n}</div><b>${c.r==="B"?"Bébé du groupe":esc(c.n)}</b><div>${esc(c.d)}</div><div class="muted small">${c.r==="B"?"Bienvenue !":c.r==="S"?"Détenue par 1 joueur":n+" joueur"+(n>1?"s":"")+" la possède"+(n>1?"nt":"")}</div></div>`;placePop(el);return;}
   const b=BMAP[el.dataset.bdg];if(!b)return;
-  const tr=TIERS[b[4]],pc=C&&C.bpool&&b[4]?Math.round(100*(C.bstat[b[0]]||0)/C.bpool):null,ek=el.dataset.emb;
+  const tr=TIERS[b[4]],pc=C&&C.bpool&&typeof b[4]==="number"&&b[4]>0?Math.round(100*(C.bstat[b[0]]||0)/C.bpool):null,ek=el.dataset.emb;
   popEl.innerHTML=`<div class="bpe">${b[1]}</div><div>${ek?`<div class="tier" style="color:var(--gold)">Emblème permanent · ${esc(mName(+ek))}</div>`:""}<b>${esc(b[2])}</b> <span class="tier" style="color:${tr.c}">${tr.n} · +${tr.xp} XP</span><div>${esc(b[3])}</div>${pc!=null?`<div class="muted small">${pc} % des joueurs l’ont obtenu cette saison</div>`:""}</div>`;
   placePop(el);
 }
@@ -1205,6 +1219,9 @@ addEventListener("scroll",hidePop,{passive:true});
 
 /* ---------- bandeau des hauts faits de la dernière session ---------- */
 function highlights(){
+  if(EVENT.on){const A=C.evAwards||{si:-1,list:[]};
+    if(A.si<0)return [["🐍",`Opération Snake · ${EVENT.dateLabel}`,null],["⏰","Session 1 à 15h50, session 2 à 17h10",null],["⚔️","Les duels seront tirés après la session 1",null],["🏆","6 hauts faits à gagner après chaque session : 4 sérieux, 2 trolls",null]];
+    return A.list.map(({id,name})=>[BMAP[id][1],`${BMAP[id][2]} (session ${A.si+1}) : ${name}`,C.pl[name]?C.pl[name].slug:null]);}
   if(!C||!C.N) return [];
   const d=sessionData(C.N-1);if(!d) return [];
   const out=[],last=C.sessions[C.N-1];
@@ -1305,6 +1322,25 @@ function sessionSummary(D,si){
   const li=x=>`<li><span class="e">${x[0]}</span><div><small>${x[1]}</small>${esc(x[2])}</div></li>`;
   return `<ul class="evsum">${F.map(li).join("")}</ul><div class="evtroll2"><h4>🐍 Les piques du serpent</h4><ul class="evsum troll">${Tr.map(li).join("")}</ul></div>`;
 }
+function eventAwards(){
+  if(!EVENT.on||!state.matches)return {si:-1,list:[]};
+  const D=eventData(),si=D.done[1]?1:D.done[0]?0:-1;if(si<0)return {si,list:[]};
+  const L=Object.values(D.st).map(o=>({name:o.name,...o["s"+(si+1)]})).filter(o=>o.n>0);if(!L.length)return {si,list:[]};
+  // un joueur différent par haut fait sérieux (le suivant au classement si le premier est déjà servi), idem pour les 2 trolls
+  const by=(arr,f)=>arr.slice().sort((a,b)=>f(b)-f(a)),el=L.filter(o=>o.n>=2),usedS=new Set(),usedT=new Set();
+  const take=(arr,u)=>{const o=arr.find(x=>!u.has(x.name))||arr[0];if(o)u.add(o.name);return o;};
+  // le vrai premier de chaque catégorie (un joueur peut cumuler) ; seuls les 2 trolls vont à 2 joueurs différents
+  const list=[["ev_pts",by(L,o=>o.P)[0]],["ev_kills",by(L,o=>o.K)[0]],["ev_ast",by(L,o=>o.A)[0]],["ev_kd",el.length?by(el,o=>o.kd)[0]:null],
+    ["ev_patate",take(by(L,o=>o.D/o.n),usedT)],["ev_touriste",take(by(L,o=>-o.K/o.n),usedT)]].filter(x=>x[1]).map(([id,o])=>({id,name:o.name}));
+  return {si,list};
+}
+function applyEventBadges(){
+  if(!EVENT.on)return;
+  // les hauts faits de la session précédente (6 nov.) ne s'affichent plus pendant l'événement
+  Object.values(C.pl).forEach(p=>{p.lastBadges=[];p.lastTroll=null;});
+  const A=eventAwards();C.evAwards=A;
+  A.list.forEach(({id,name})=>{const p=C.pl[name];if(!p)return;if(BMAP[id][4]==="ET"){if(!p.lastTroll)p.lastTroll=id;}else p.lastBadges.push({id,count:1,last:0});});
+}
 function eventTeams(){const pl=EVENT.roster.map(n=>C.pl[n]).filter(Boolean).map(p=>({name:p.name,note:p.note}));const b=splitTeams(pl,true)[0];return b?[b.A.map(p=>p.name),b.B.map(p=>p.name)]:[[],[]];}
 function eventPhase(){const n=parisNow(),t=tmin(n.time);if(n.date<EVENT.date)return {k:"avant"};if(n.date>EVENT.date)return {k:"fini"};
   const S=EVENT.sessions;if(t<tmin(S[0].start))return {k:"bientot",s:S[0],min:tmin(S[0].start)-t};if(t<tmin(S[0].end))return {k:"enjeu",s:S[0]};
@@ -1358,6 +1394,8 @@ function eventHTML(){
   return `<section class="ev" aria-label="${esc(EVENT.title)}">
    <div class="evh"><img src="${SNAKE_AV}" alt="" width="54" height="54"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)} · ${esc(EVENT.sub)}</div><div class="evs">${status}</div></div><button class="btn ghost evmin" id="evtog" aria-label="Réduire">Réduire</button></div>
    <div class="evq">${esc(pique)}</div>
+   ${(()=>{const A=C.evAwards||{si:-1,list:[]};if(A.si<0)return `<div class="evbox"><h3>Hauts faits de la session</h3><p class="muted small" style="margin:0">6 hauts faits attribués après chaque session : 4 sérieux (🔫 kills, 🤝 assists, 🎯 K/D, 👑 points) et 2 trolls (🥔, 📸). Ils s’affichent à côté des noms dans le classement.</p></div>`;
+     return `<div class="evbox"><h3>Hauts faits de la session ${A.si+1}</h3><div class="evaw">${A.list.map(({id,name})=>`<div class="evawi ${BMAP[id][4]==="ET"?"t":""}">${bdg(id)}<div><small>${esc(BMAP[id][2])}</small><b>${esc(name)}</b></div></div>`).join("")}</div></div>`;})()}
    ${(()=>{const S=[sessionSummary(D,0),sessionSummary(D,1)];if(!S[0]&&!S[1])return "";const cur=state.evSum!=null?state.evSum:(S[1]?1:0);
      return `<div class="evbox"><h3>Résumé de la session ${cur+1}</h3>${S[1]&&S[0]?`<div class="seg" style="margin-bottom:8px">${[0,1].map(i=>`<button data-evs="${i}" aria-pressed="${cur===i}">Session ${i+1}</button>`).join("")}</div>`:""}${S[cur]||S[0]}</div>`;})()}
    <div class="evgrid">
