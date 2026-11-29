@@ -300,6 +300,12 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;color:var(--gold
 .coach small{display:block;color:var(--gold);font-weight:800;font-size:11px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:4px}
 .coach .cw{margin:0 0 4px;font-size:14px;line-height:1.45}.coach .cstat{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:8px}
 .ctips{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.45}.ctips li{margin:3px 0}
+.vcard.pickable{cursor:pointer}.vcard.pickable:hover{outline:1px solid var(--cc)}
+.vcard.sel{outline:3px solid var(--gold);outline-offset:1px;box-shadow:0 0 0 6px rgba(242,193,78,.18)}.vcard.cur{outline:1px dashed var(--cc);outline-offset:1px}
+.cpickbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--gold-bg);border:1px solid #5A4A1A;border-radius:10px;padding:8px 10px;margin:6px 0 8px}
+.cpickbar span{flex:1 1 160px}
+nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--down);color:#fff;font:800 11px/18px var(--body);text-align:center;padding:0 5px}
+.nbadge.inl{position:static;display:inline-block;vertical-align:2px;margin-left:6px}
 .cchoose{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px}
 .cchoose label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 .cchoose select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;max-width:100%}
@@ -542,6 +548,7 @@ function render(){
   else if(v==="equipes") renderTeams();
   else if(v==="methode") renderMethod();
   else if(v==="gerer") renderAdmin();
+  updReqBadge();
 }
 function trendHTML(p,mvIn){
   if(p.estimated||p.prevNote==null||!p.playedLast) return `<div class="trend flat">–</div>`;
@@ -795,27 +802,82 @@ function rivalHTML(p){
 function cardsHTML(p){
   const g=p.prog,own=g.ownPerm,opts=own.map(id=>cardInfo(id));
   const list=[...(g.title?[{id:"t-"+g.title[0],got:true,v:1,max:1,u:""}]:[]),...g.cards].sort((a,b)=>(b.got-a.got)||(b.v/b.max-a.v/a.max));
-  const chooser=own.length<2?`<p class="muted small" style="margin:0">${own.length?"Débloque une 2e carte permanente pour pouvoir choisir celle qui s’affiche.":"Aucune carte permanente pour l’instant : la plus proche est en tête de liste."}${g.title?" Ta carte de saison s’affiche en plus, en italique turquoise.":""}</p>`:
-    `<div class="cchoose"><label>Carte affichée <select id="cardsel"><option value="">Automatique (la plus rare)</option><option value="none" ${g.cardPref==="none"?"selected":""}>Aucune</option>${opts.map(c=>`<option value="${c.id}" ${g.cardPref===c.id?"selected":""}>${c.e} ${esc(c.n)}</option>`).join("")}</select></label>
-     ${state.canEdit?`<span class="msg" id="cardmsg" role="status"></span>`:`<a class="btn ghost" id="cardask" target="_blank" rel="noopener" href="#">Demander à l’organisateur</a>`}</div>
-     ${state.canEdit?"":`<p class="muted small" style="margin:4px 0 0">Choisis ta carte puis envoie la demande : WhatsApp s’ouvre avec le message prêt.</p>`}`;
+  const pick=state.cardPick&&state.cardPick.slug===p.slug?state.cardPick.id:null,pc0=pick?cardInfo(pick):null,pend=reqPending(p);
+  const chooser=own.length?`<p class="muted small" style="margin:0 0 6px">${own.length>1?"Touche une de tes cartes obtenues pour la choisir, ou utilise le menu.":"Ta seule carte permanente s’affiche automatiquement."}${g.title?" Ta carte de saison s’affiche en plus, en italique turquoise.":""}</p>
+    ${own.length>1?`<div class="cchoose"><label>Carte affichée <select id="cardsel"><option value="">Automatique (la plus rare)</option><option value="none" ${g.cardPref==="none"?"selected":""}>Aucune</option>${opts.map(c=>`<option value="${c.id}" ${(pick||g.cardPref)===c.id?"selected":""}>${c.e} ${esc(c.n)}</option>`).join("")}</select></label></div>`:""}
+    ${pc0?`<div class="cpickbar"><span>« <b>${esc(pc0.n)}</b> » sélectionnée</span>${state.canEdit?`<button class="btn" id="cardapply">Afficher cette carte</button>`:`<button class="btn" id="cardsend">Demander à l’organisateur</button>`}<button class="btn ghost" id="cardcancel">Annuler</button></div>`:""}
+    ${pend&&!state.canEdit?`<p class="msg ok" style="margin:6px 0 0">Demande envoyée pour « ${esc(cardInfo(pend.id)?cardInfo(pend.id).n:"")} » : en attente de validation par l’organisateur.</p>`:""}
+    <p class="msg" id="cardmsg" role="status" style="margin:4px 0 0"></p>`
+    :`<p class="muted small" style="margin:0">Aucune carte permanente pour l’instant : la plus proche est en tête de liste.${g.title?" Ta carte de saison s’affiche en plus, en italique turquoise.":""}</p>`;
   const vc=c=>{const i=cardInfo(c.id),pc=Math.min(100,100*c.v/Math.max(c.max,1));
-    return `<div class="vcard ${c.got?"got":""} ${i.r==="S"?"sea":""}" style="--cc:${CRAR[i.r].c}" data-card="${i.id}" tabindex="0" role="button"><div class="vh"><div class="vn"><b>${esc(i.n)}</b><span>${i.r==="S"?"Carte de saison":CRAR[i.r].n}</span></div>${c.got?'<span class="vok">Obtenue</span>':""}</div>
+    const can=c.got&&i.r!=="S"&&own.length>1;
+    return `<div class="vcard ${c.got?"got":""} ${i.r==="S"?"sea":""} ${can?"pickable":""} ${can&&pick===i.id?"sel":""} ${can&&!pick&&g.card===i.id?"cur":""}" style="--cc:${CRAR[i.r].c}" ${can?`data-pick="${i.id}" aria-pressed="${pick===i.id}"`:`data-card="${i.id}"`} tabindex="0" role="button"><div class="vh"><div class="vn"><b>${esc(i.n)}</b><span>${i.r==="S"?"Carte de saison":CRAR[i.r].n}</span></div>${c.got?`<span class="vok">${can&&pick===i.id?"Choisie":can&&!pick&&g.card===i.id?"Affichée":"Obtenue"}</span>`:""}</div>
      <div class="muted small">${esc(i.d)}</div>${c.got?"":`<div class="obar"><i style="width:${pc}%"></i></div><div class="cl"><span>${fmt(c.v)} / ${fmt(c.max)} ${esc(c.u)}</span></div>`}</div>`;};
   const got=list.filter(c=>c.got),todo=list.filter(c=>!c.got),near=todo.slice(0,2),rest=todo.slice(2);
   return `${chooser}<div class="vgrid">${got.map(vc).join("")}${near.map(vc).join("")}</div>${rest.length?`<details class="more"><summary>Voir les ${rest.length} autres cartes</summary><div class="vgrid" style="margin-top:8px">${rest.map(vc).join("")}</div></details>`:""}`;
 }
+/* demandes de carte de visite : ntfy.sh (notification sur le téléphone de l'organisateur) */
+const NTFY="https://ntfy.sh",NTFY_TOPIC="eva-86863a180ca1101005f09ec14852c0f0",REQ_KEY="eva-req";
+function reqStore(){try{return JSON.parse(localStorage.getItem(REQ_KEY)||"{}")||{};}catch(e){return {};}}
+function reqPending(p){const r=reqStore()[p.slug];if(!r)return null;if(Date.now()-r.t>3*864e5)return null;if(p.prog&&p.prog.cardPref===r.id)return null;return r;}
+async function sendCardRequest(p,id){
+  const c=CMAP[id];if(!c||!p.prog.ownPerm.includes(id))throw new Error("carte");
+  const st=reqStore(),last=st[p.slug];if(last&&Date.now()-last.t<10*60e3)throw new Error("delai");
+  const body={topic:NTFY_TOPIC,title:"EVA – demande de carte de visite",message:`${p.name} demande la carte de visite « ${c[2]} ».\nRéf : ${p.slug}/${id}`,tags:["snake"],priority:3};
+  const r=await fetch(NTFY,{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",body:JSON.stringify(body)});
+  if(!r.ok)throw new Error("http "+r.status);
+  st[p.slug]={id,t:Date.now()};try{localStorage.setItem(REQ_KEY,JSON.stringify(st));}catch(e){}
+}
+async function applyCard(name,val){
+  const e=Object.entries(state.players).find(([,x])=>x.name===name);
+  if(e)await state.db.doc("players/"+e[0]).update({card:val});else await state.db.doc("players/"+slug(name)).set({name,cohesion:false,card:val});
+}
 function bindCards(p){
-  const sel=document.getElementById("cardsel");if(!sel)return;
-  const ask=document.getElementById("cardask");
-  const upd=()=>{if(!ask)return;const c=cardInfo(sel.value);const t=c?`Salut, c’est ${p.name} : je voudrais afficher la carte de visite « ${c.n} » ${c.e} sur EVA Battle Arena Tracker.`:`Salut, c’est ${p.name} : je voudrais repasser ma carte de visite en automatique sur EVA Battle Arena Tracker.`;ask.href="https://wa.me/?text="+encodeURIComponent(t);};
-  upd();
-  sel.onchange=async()=>{if(!state.canEdit){upd();return;}
-    const msg=document.getElementById("cardmsg");msg.className="msg";
-    try{const e=Object.entries(state.players).find(([,x])=>x.name===p.name);
-      if(e)await state.db.doc("players/"+e[0]).update({card:sel.value});else await state.db.doc("players/"+slug(p.name)).set({name:p.name,cohesion:false,card:sel.value});
-      msg.className="msg ok";msg.textContent="Enregistré.";}
-    catch(err){msg.className="msg err";msg.textContent="Refusé ("+(err&&err.code||"erreur")+").";}};
+  const msg=()=>document.getElementById("cardmsg");
+  const setPick=id=>{const cur=state.cardPick&&state.cardPick.slug===p.slug?state.cardPick.id:null;state.cardPick=(id&&id!==cur)?{slug:p.slug,id}:null;const y=scrollY;render();scrollTo(0,y);};
+  $app.querySelectorAll("[data-pick]").forEach(el=>{el.onclick=()=>setPick(el.dataset.pick);el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setPick(el.dataset.pick);}};});
+  const sel=document.getElementById("cardsel");
+  if(sel)sel.onchange=async()=>{const v=sel.value;
+    if(state.canEdit){const m=msg();try{await applyCard(p.name,v);m.className="msg ok";m.textContent="Enregistré.";}catch(err){m.className="msg err";m.textContent="Refusé ("+(err&&err.code||"erreur")+").";}return;}
+    if(CMAP[v])setPick(v);};
+  const cc=document.getElementById("cardcancel");if(cc)cc.onclick=()=>setPick(null);
+  const ap=document.getElementById("cardapply");if(ap)ap.onclick=async()=>{const m=msg();try{await applyCard(p.name,state.cardPick.id);state.cardPick=null;render();}catch(err){m.className="msg err";m.textContent="Refusé ("+(err&&err.code||"erreur")+").";}};
+  const sd=document.getElementById("cardsend");if(sd)sd.onclick=async()=>{const m=msg();sd.disabled=true;
+    try{await sendCardRequest(p,state.cardPick.id);state.cardPick=null;render();}
+    catch(err){sd.disabled=false;m.className="msg err";m.textContent=err&&err.message==="delai"?"Une demande a déjà été envoyée il y a moins de 10 minutes.":"Envoi impossible pour le moment. Réessaie plus tard.";}};
+}
+/* côté organisateur : lecture des demandes (données non fiables : tout est revalidé) */
+async function pollReqs(){
+  if(!state.canEdit)return;
+  try{
+    const r=await fetch(`${NTFY}/${NTFY_TOPIC}/json?poll=1&since=12h`,{credentials:"omit",referrerPolicy:"no-referrer"});
+    if(!r.ok)throw new Error("http");
+    const txt=(await r.text()).slice(0,200000),out={};
+    for(const line of txt.split("\n")){let m;try{m=JSON.parse(line);}catch(e){continue;}
+      if(!m||m.event!=="message"||typeof m.message!=="string"||!/^[A-Za-z0-9]{6,32}$/.test(String(m.id)))continue;
+      const ref=m.message.match(/Réf : ([a-z0-9-]{1,40})\/([a-z0-9-]{1,40})\s*$/);if(!ref)continue;
+      out[ref[1]]={id:String(m.id),slug:ref[1],card:ref[2],t:Number(m.time)||0};}
+    state.reqs=Object.values(out);state.reqErr=false;
+  }catch(e){state.reqErr=true;}
+  updReqBadge();if(state.view==="gerer")render();
+}
+function pendingReqs(){
+  if(!C||!state.reqs)return [];
+  return state.reqs.filter(q=>{const p=Object.values(C.pl).find(x=>x.slug===q.slug);return p&&CMAP[q.card]&&p.prog.ownPerm.includes(q.card)&&!(state.reqDone&&state.reqDone[q.id])&&p.prog.cardPref!==q.card;})
+    .map(q=>({...q,p:Object.values(C.pl).find(x=>x.slug===q.slug)}));
+}
+function updReqBadge(){const a=document.getElementById("navGerer");if(!a)return;let b=a.querySelector(".nbadge");const n=pendingReqs().length;
+  if(!n){if(b)b.remove();return;}if(!b){b=document.createElement("span");b.className="nbadge";a.appendChild(b);}b.textContent=String(n);b.setAttribute("aria-label",n+" demande(s) en attente");}
+function reqsHTML(){
+  const L=pendingReqs();
+  return `<div class="panel" style="margin-bottom:10px"><h3>Demandes de carte de visite ${L.length?`<span class="nbadge inl">${L.length}</span>`:""}</h3>
+   ${state.reqErr?'<p class="muted" style="margin:0">Cette page n’arrive pas à lire les demandes : tu les reçois quand même sur ton téléphone (application ntfy). Pour en appliquer une, choisis la carte dans la fiche du joueur, ou demande-le à Claude.</p>':
+   L.length?`<div class="mlist">${L.map(q=>`<div class="mi"><div class="t"><b>${esc(q.p.name)}</b> demande <b>${esc(CMAP[q.card][2])}</b> <span class="muted small">${q.t?new Date(q.t*1000).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</span></div><span><button class="btn" data-rok="${esc(q.id)}">Valider</button> <button class="btn ghost" data-rno="${esc(q.id)}">Refuser</button></span></div>`).join("")}</div>`:'<p class="muted" style="margin:0">Aucune demande en attente (les 12 dernières heures).</p>'}</div>`;
+}
+function bindReqs(){
+  const L=pendingReqs(),f=id=>L.find(q=>q.id===id);
+  $app.querySelectorAll("[data-rok]").forEach(b=>b.onclick=async()=>{const q=f(b.dataset.rok);if(!q)return;b.disabled=true;try{await applyCard(q.p.name,q.card);await state.db.doc("reqdone/"+q.id).set({ok:true,at:Date.now()});}catch(e){b.disabled=false;}});
+  $app.querySelectorAll("[data-rno]").forEach(b=>b.onclick=async()=>{const q=f(b.dataset.rno);if(!q)return;b.disabled=true;try{await state.db.doc("reqdone/"+q.id).set({ok:false,at:Date.now()});}catch(e){b.disabled=false;}});
 }
 /* ---------- Coach Snake : profil de jeu + conseils ---------- */
 const SNAKE_AV="data:image/webp;base64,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";
@@ -1413,6 +1475,7 @@ function renderAdmin(){
   const players=Object.entries(state.players).map(([id,p])=>({id,...p})).sort((a,b)=>a.name.localeCompare(b.name));
   const ms=[...C.sorted].reverse();
   $app.innerHTML=`<h2>Gérer</h2><p class="muted" style="margin-top:-4px">Visible seulement par toi. Tu peux aussi envoyer les scoreboards à Claude dans la conversation, qui les ajoute ici.</p>
+  ${reqsHTML()}
   <div class="panel" id="imp"><h3>Importer des captures de scoreboard</h3>
    ${state.imgOK?`<p class="muted" style="margin-top:0">Sélectionne les captures de la session (une par match). Claude lit chaque scoreboard, tu vérifies, puis tu enregistres.</p>
    <label class="btn" style="display:inline-flex;flex-direction:row;width:auto;align-self:flex-start;color:#1A1405" for="imgs">Choisir les captures</label>
@@ -1452,6 +1515,7 @@ function renderAdmin(){
    <span class="confirm" data-c="${esc(m.id)}"><button class="btn ghost" data-open="${esc(m.id)}" aria-expanded="${!!open}">Joueurs ${open?"▴":"▾"}</button><button class="btn ghost" data-del="${esc(m.id)}">Supprimer le match</button></span></div>
    ${open?`<div class="ddgrid" style="margin-top:6px">${[...m.players].sort((a,b)=>b.score-a.score).map(p=>`<label class="chk"><input type="checkbox" data-cnt="${esc(m.id)}" data-pn="${esc(p.orig||p.name)}" ${p.excl?"":"checked"}> ${esc(p.name)} <span class="muted small">${p.k}/${p.d}/${p.a} · ${p.score}</span></label>`).join("")}</div><p class="muted small" style="margin:6px 0 0">Coché = compté dans la note du joueur. <span class="msg" data-cmsg="${esc(m.id)}" role="status"></span></p>`:""}
   </div>`;}).join("")}</div>`;
+  bindReqs();
   const now=new Date();document.getElementById("m-date").value=now.toISOString().slice(0,10);
   document.getElementById("fm").onsubmit=saveMatch;
   bindImport();
@@ -1589,6 +1653,8 @@ async function start(){
   try{const s=await window.claude.use("sample");if(s){state.sample=s;const lim=await s.limits().catch(()=>null);state.imgOK=lim&&lim.images?lim.images:false;}}catch(e){}
   try{state.canEdit=!!(user&&await user.isOwner());}catch(e){}
   document.getElementById("navGerer").hidden=!state.canEdit;
+  if(state.canEdit){state.reqDone={};db.collection("reqdone").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=1);state.reqDone=o;updReqBadge();if(state.view==="gerer")render();},()=>{});
+    pollReqs();setInterval(pollReqs,60000);}
   if((location.hash||"").slice(1)==="gerer"&&state.canEdit) state.view="gerer";
   db.collection("matches").onSnapshot(s=>{state.rawMatches=s.docs.map(normMatch).filter(Boolean);state.loaded.m=true;if(!s.metadata.fromCache)clearTimeout(timer);state.error=null;render();},
     e=>{clearTimeout(timer);state.error="Impossible de lire les matchs ("+(e&&e.code||"erreur")+").";render();});
