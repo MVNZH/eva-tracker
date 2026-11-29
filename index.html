@@ -732,12 +732,12 @@ const TROLLS=[
 TIERS[0]={k:"troll",n:"Prix troll",c:"#9AA4C6",xp:2};
 TIERS.E={k:"ev",n:"Opération Snake",c:"#F2C14E",xp:0};TIERS.ET={k:"evt",n:"Pique du serpent",c:"#FF9F43",xp:0};
 const EVB=[
- ["ev_kills","🔫","Gâchette d’or","Le plus de kills sur la session (Opération Snake)","E"],
- ["ev_ast","🤝","Esprit d’équipe","Le plus d’assists sur la session (Opération Snake)","E"],
- ["ev_kd","🎯","Œil de lynx","Le meilleur K/D de la session, 2 matchs minimum (Opération Snake)","E"],
+ ["ev_kills","🔫","Gâchette d’or","Un des plus gros tueurs de la session (Opération Snake, un haut fait par joueur)","E"],
+ ["ev_ast","🤝","Esprit d’équipe","Un des plus gros passeurs de la session (Opération Snake, un haut fait par joueur)","E"],
+ ["ev_kd","🎯","Œil de lynx","Un des meilleurs K/D de la session, 2 matchs minimum (Opération Snake, un haut fait par joueur)","E"],
  ["ev_pts","👑","Roi de la session","Le plus de points sur la session (Opération Snake)","E"],
- ["ev_patate","🥔","Patate de la session","Le plus de morts par match sur la session (Opération Snake)","ET"],
- ["ev_touriste","📸","Touriste de la session","Le moins de kills par match sur la session (Opération Snake)","ET"]];
+ ["ev_patate","🥔","Patate de la session","Beaucoup de morts par match sur la session (Opération Snake, un haut fait par joueur)","ET"],
+ ["ev_touriste","📸","Touriste de la session","Peu de kills par match sur la session (Opération Snake, un haut fait par joueur)","ET"]];
 const BMAP=Object.fromEntries([...BADGES,...TROLLS,...EVB].map(b=>[b[0],b]));
 /* maîtrise : paliers sans fin, à la Call of Duty */
 const MAST={1:[1,2,4,6,9,12,16,20,25,35,50,75],2:[1,2,3,5,7,9,12,15,20,25,35,50],3:[1,2,3,4,5,6,8,10,12,15,20,25]},MSTEP={1:25,2:15,3:5};
@@ -1385,8 +1385,10 @@ function eventAwards(){
   const by=(arr,f)=>arr.slice().sort((a,b)=>f(b)-f(a)),el=L.filter(o=>o.n>=2),usedS=new Set(),usedT=new Set();
   const take=(arr,u)=>{const o=arr.find(x=>!u.has(x.name))||arr[0];if(o)u.add(o.name);return o;};
   // le vrai premier de chaque catégorie (un joueur peut cumuler) ; seuls les 2 trolls vont à 2 joueurs différents
-  const list=[["ev_pts",by(L,o=>o.P)[0]],["ev_kills",by(L,o=>o.K)[0]],["ev_ast",by(L,o=>o.A)[0]],["ev_kd",el.length?by(el,o=>o.kd)[0]:null],
-    ["ev_patate",take(by(L,o=>o.D/o.n),usedT)],["ev_touriste",take(by(L,o=>-o.K/o.n),usedT)]].filter(x=>x[1]).map(([id,o])=>({id,name:o.name}));
+  // un seul haut fait par joueur et par session : si le meilleur est déjà servi, le suivant au classement le reçoit
+  const U=new Set(),tk=arr=>{const o=arr.find(x=>!U.has(x.name));if(o)U.add(o.name);return o||null;};
+  const list=[["ev_pts",tk(by(L,o=>o.P))],["ev_kills",tk(by(L,o=>o.K))],["ev_ast",tk(by(L,o=>o.A))],["ev_kd",el.length?tk(by(el,o=>o.kd)):null],
+    ["ev_patate",tk(by(L,o=>o.D/o.n))],["ev_touriste",tk(by(L,o=>-o.K/o.n))]].filter(x=>x[1]).map(([id,o])=>({id,name:o.name}));
   return {si,list};
 }
 function applyEventBadges(){
@@ -1466,22 +1468,28 @@ function tipAttr(o){return ` tabindex="0" role="button" data-tip="${esc(JSON.str
 function evCardChip(id,si){const c=EVCMAP[id];if(!c)return "";const r=c[4];return `<span class="cvis cperm cr${r}" style="--cc:${CRAR[r].c}"${tipAttr({e:c[1],k:"Carte de visite · session "+(si+1)+" · "+CRAR[r].n,c:CRAR[r].c,n:c[2],d:c[3],x:"Carte propre à l’Opération Snake"})}>${c[1]} ${esc(c[2])}</span>`;}
 /* trophées du jour (calculés sur les 2 sessions) */
 function eventTrophies(D){
+  // trophées du jour : seulement à la fin de la journée (après la session 2)
+  if(!D.done[1])return [];
   const players=Object.values(D.st).filter(o=>o.all.n>0),el=players.filter(o=>o.all.n>=2);if(!el.length)return [];
-  const top=(f)=>el.slice().sort((a,b)=>f(b)-f(a))[0];
-  const both=el.filter(o=>o.s1.n&&o.s2.n),rem=both.length?both.slice().sort((a,b)=>(b.s2.avg-b.s1.avg)-(a.s2.avg-a.s1.avg))[0]:null;
+  const A=C.evAwards||{list:[]},hfOf={};A.list.forEach(x=>hfOf[x.name]=x.id);const U=new Set();
+  // priorité aux joueurs sans haut fait ; sinon un joueur qui a un haut fait d'une autre catégorie (2 distinctions maximum)
+  const pick=(arr,cat)=>{const o=arr.find(x=>!U.has(x.name)&&!hfOf[x.name])||arr.find(x=>!U.has(x.name)&&hfOf[x.name]!==cat);if(o)U.add(o.name);return o||null;};
+  const rk=f=>el.slice().sort((a,b)=>f(b)-f(a));
+  const both=el.filter(o=>o.s1.n&&o.s2.n&&o.s2.avg>o.s1.avg).sort((a,b)=>(b.s2.avg-b.s1.avg)-(a.s2.avg-a.s1.avg));
+  const T=[["🏆","MVP du jour","Un des plus gros scoreurs de la journée",rk(o=>o.all.P),o=>fmt(o.all.P)+" pts",0,"ev_pts"],["🔭","Le Sniper","Un des meilleurs K/D de la journée",rk(o=>o.all.kd),o=>"K/D "+fmt(o.all.kd,2),0,"ev_kd"],["💝","L’Altruiste","Un des plus gros passeurs de la journée",rk(o=>o.all.A),o=>o.all.A+" assists",0,"ev_ast"],
+    ["📈","La Remontada","Une des plus fortes progressions entre la session 1 et la session 2",both,o=>"+"+fmt(o.s2.avg-o.s1.avg)+" pts/match",0,""],["🍟","La Frite molle du jour","Beaucoup de morts par match sur la journée",rk(o=>o.all.D/o.all.n),o=>fmt(o.all.D/o.all.n,1)+" morts/match",1,"ev_patate"],["🧳","Le Vacancier du jour","Peu de kills par match sur la journée",rk(o=>-o.all.K/o.all.n),o=>fmt(o.all.K/o.all.n,1)+" kills/match",1,"ev_touriste"]];
+  const out=[];T.forEach(([e,n,d,arr,f,tr,cat])=>{if(!arr.length)return;const o=pick(arr,cat);if(o)out.push({e,n,d,names:[o.name],v:f(o),tr});});
   const pairs={};D.ms.forEach(m=>{const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R");const ps=m.players.filter(p=>EVENT.roster.includes(p.name));
     for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++)if(ps[i].team===ps[j].team){const k=[ps[i].name,ps[j].name].sort().join(" & ");const o=pairs[k]||(pairs[k]={n:0,w:0});o.n++;if(w===ps[i].team)o.w++;}});
-  const duo=Object.entries(pairs).filter(e=>e[1].n>=2).sort((a,b)=>b[1].w-a[1].w||b[1].w/b[1].n-a[1].w/a[1].n)[0];
-  const T=[["👑","MVP du jour","Le plus de points sur la journée",top(o=>o.all.P),o=>fmt(o.all.P)+" pts",0],["🎯","Le Sniper","Le meilleur K/D de la journée",top(o=>o.all.kd),o=>"K/D "+fmt(o.all.kd,2),0],["🤝","L’Altruiste","Le plus d’assists de la journée",top(o=>o.all.A),o=>o.all.A+" assists",0],
-    ["📈","La Remontada","La plus forte progression entre la session 1 et la session 2",rem&&rem.s2.avg>rem.s1.avg?rem:null,o=>"+"+fmt(o.s2.avg-o.s1.avg)+" pts/match",0],["🥔","La Patate du jour","Le plus de morts par match",top(o=>o.all.D/o.all.n),o=>fmt(o.all.D/o.all.n,1)+" morts/match",1],["📸","Le Touriste du jour","Le moins de kills par match",top(o=>-o.all.K/o.all.n),o=>fmt(o.all.K/o.all.n,1)+" kills/match",1]];
-  const out=T.filter(t=>t[3]).map(([e,n,d,o,f,tr])=>({e,n,d,names:[o.name],v:f(o),tr}));
-  if(duo)out.push({e:"🤜🤛",n:"Le Binôme d’enfer",d:"Le duo qui a gagné le plus de matchs ensemble",names:duo[0].split(" & "),v:duo[1].w+" victoires sur "+duo[1].n,tr:0});
+  const duos=Object.entries(pairs).filter(e=>e[1].n>=2&&e[1].w>0).sort((a,b)=>b[1].w-a[1].w||b[1].w/b[1].n-a[1].w/a[1].n);
+  const duo=duos.find(([k])=>k.split(" & ").every(n=>!U.has(n)&&!hfOf[n]))||duos.find(([k])=>k.split(" & ").every(n=>!U.has(n)));
+  if(duo)out.push({e:"🤜🤛",n:"Le Binôme d’enfer",d:"Un des duos qui a gagné le plus de matchs ensemble",names:duo[0].split(" & "),v:duo[1].w+" victoires sur "+duo[1].n,tr:0});
   return out;}
 function trophyChip(t,final){return `<span class="bdg ${t.tr?"tET":"tE"}"${tipAttr({e:t.e,k:"Trophée du jour"+(final?"":" · provisoire"),c:t.tr?"#FF9F43":"#F2C14E",n:t.n,d:t.d,x:t.v})}>${t.e}</span>`;}
 function snakeTable(D){
   const R=EVENT.roster.map(name=>{const o=D.st[name];const all=snakeNote([...o.s[0],...o.s[1]]),s1=snakeNote(o.s[0]);return {name,all,s1,p:C.pl[name]};});
   R.sort((a,b)=>(b.all?b.all.note:-1)-(a.all?a.all.note:-1)||a.name.localeCompare(b.name));return R;}
-function eventHTML(){
+function eventHTML(part){
   if(!EVENT.on)return "";
   const D=eventData(),ph=eventPhase(),any=D.ms.length>0,nm=n=>{const p=C.pl[n];return p?`<a href="#joueur-${esc(p.slug)}">${esc(n)}</a>`:esc(n);};
   const dur=m=>m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`:`${m} min`;
@@ -1535,19 +1543,20 @@ function eventHTML(){
   if(players.length){const L=players[players.length-1],F=players[0],pat=el.length?el.slice().sort((a,b)=>b.all.D/b.all.n-a.all.D/a.all.n)[0]:null;
     const P=[`Sss… ${F.name} survole la journée. Les autres, on se réveille ?`,`Sss… ${L.name}, dernier pour l’instant. Je dis ça, je dis rien.`,pat?`Sss… ${pat.name} collectionne les respawns. Jolie patate.`:null].filter(Boolean);pique=P[hashS(String(D.ms.length))%P.length];}
   const open=(()=>{try{return localStorage.getItem("eva-ev-min")!=="1";}catch(e){return true;}})();
+  if(!open&&part==="bottom")return "";
   if(!open)return `<section class="ev mini"><div class="evh"><img src="${SNAKE_AV}" alt="" width="40" height="40"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)}</div><div class="evs">${status}</div></div><button class="btn ghost" id="evtog">Afficher</button></div></section>`;
-  return `<section class="ev" aria-label="${esc(EVENT.title)}">
+  const top=`<section class="ev" aria-label="${esc(EVENT.title)}">
    <div class="evh"><img src="${SNAKE_AV}" alt="" width="54" height="54"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)} · ${esc(EVENT.sub)}</div><div class="evs">${status}</div></div><button class="btn ghost evmin" id="evtog" aria-label="Réduire">Réduire</button></div>
    ${state.canEdit?`<div style="margin:0 0 10px"><button class="btn" id="evimp">📸 Ajouter les captures de la session</button> <span class="muted small">Visible par toi seul. Ouvre l’import des scoreboards : Claude lit chaque capture, tu vérifies, puis tu enregistres.</span></div>`:""}
    <div class="evq">${esc(pique)}</div>
+   <div class="evbox"><h3>Podium du jour</h3>${podium}</div>
+  </section>`;
+  if(part==="bottom")return `<section class="ev" aria-label="${esc(EVENT.title)} : résumé et duels">
    ${(()=>{const S=[sessionSummary(D,0),sessionSummary(D,1)];if(!S[0]&&!S[1])return "";const cur=state.evSum!=null?state.evSum:(S[1]?1:0);
      return `<div class="evbox"><h3>Résumé de la session ${cur+1}</h3>${S[1]&&S[0]?`<div class="seg" style="margin-bottom:8px">${[0,1].map(i=>`<button data-evs="${i}" aria-pressed="${cur===i}">Session ${i+1}</button>`).join("")}</div>`:""}${S[cur]||S[0]}</div>`;})()}
-   <div class="evgrid">
-    <div class="evbox"><h3>Podium du jour</h3>${podium}</div>
-    <div class="evbox"><h3>Coupe des équipes</h3>${cup}</div>
-   </div>
    <div class="evbox"><h3>Duels du jour</h3>${duels}</div>
   </section>`;
+  return top;
 }
 function eventConfetti(){
   if(!EVENT.on||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
@@ -1613,6 +1622,7 @@ function renderBoard(){
   ${snake?"":viewNote()}
   ${snake?`<div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Session 1</span><span><span class="lg">Écart avec la session 1</span><span class="sh">Écart S1</span></span><span>Note Snake</span></div>`:`<div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Courbe</span><span><span class="lg">Depuis la dernière session</span><span class="sh">Depuis dernière session</span></span><span>Note</span></div>`}
   <div class="lb">${rows||'<div class="empty">Aucun joueur dans ce filtre.</div>'}</div>
+  ${snake?eventHTML("bottom"):""}
   ${snake?"":`<p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Sous le rang : le niveau du joueur (LVL) ; la couleur du cadre est son skin. Avant le pseudo : son emblème permanent (encadré). Après : ses hauts faits de la soirée, et en gris un éventuel prix troll. Sous le pseudo : sa carte de visite. Passe la souris ou touche un élément pour voir ce qu’il signifie. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>`}
   ${!snake&&chartPlayers.length?`<h2>Évolution des notes</h2><div class="panel">${multiChart(chartPlayers)}<div class="legend">${chartPlayers.map((p,i)=>`<button data-tog="${esc(p.slug)}" aria-pressed="${!state.chartOff[p.slug]}"><i style="background:${PALETTE[i%PALETTE.length]}"></i>${esc(p.name)}</button>`).join("")}</div></div>`:""}`;
   $app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>go("joueur-"+b.dataset.p));
