@@ -518,7 +518,9 @@ function setNav(){document.querySelectorAll("nav a").forEach(a=>a.setAttribute("
 function go(h){if(location.hash!=="#"+h)location.hash=h;else route();}
 function route(){
   const h=(location.hash||"").slice(1);
-  if(h.startsWith("joueur-")){state.view="joueur";state.player=h.slice(7);}
+  const rq=h.match(/^req=([a-z0-9-]{1,40})\/([a-z0-9]{1,30})$/);
+  if(rq){state.hashReq={slug:rq[1],card:rq[2]};state.view="gerer";}
+  else if(h.startsWith("joueur-")){state.view="joueur";state.player=h.slice(7);}
   else if(h.startsWith("session-")){state.view="session";state.arg=+h.slice(8);}
   else if(h.startsWith("match-")){state.view="match";state.arg=h.slice(6);}
   else if(["classement","sessions","defis","equipes","methode","gerer","mafiche"].includes(h)) state.view=h;
@@ -817,13 +819,13 @@ function cardsHTML(p){
   return `${chooser}<div class="vgrid">${got.map(vc).join("")}${near.map(vc).join("")}</div>${rest.length?`<details class="more"><summary>Voir les ${rest.length} autres cartes</summary><div class="vgrid" style="margin-top:8px">${rest.map(vc).join("")}</div></details>`:""}`;
 }
 /* demandes de carte de visite : ntfy.sh (notification sur le téléphone de l'organisateur) */
-const NTFY="https://ntfy.sh",NTFY_TOPIC="eva-86863a180ca1101005f09ec14852c0f0",REQ_KEY="eva-req";
+const ADMIN_URL="https://claude.ai/artifact/JEaSd53EJvC6Nn2nDq9S6R",NTFY="https://ntfy.sh",NTFY_TOPIC="eva-86863a180ca1101005f09ec14852c0f0",REQ_KEY="eva-req";
 function reqStore(){try{return JSON.parse(localStorage.getItem(REQ_KEY)||"{}")||{};}catch(e){return {};}}
 function reqPending(p){const r=reqStore()[p.slug];if(!r)return null;if(Date.now()-r.t>3*864e5)return null;if(p.prog&&p.prog.cardPref===r.id)return null;return r;}
 async function sendCardRequest(p,id){
   const c=CMAP[id];if(!c||!p.prog.ownPerm.includes(id))throw new Error("carte");
   const st=reqStore(),last=st[p.slug];if(last&&Date.now()-last.t<10*60e3)throw new Error("delai");
-  const body={topic:NTFY_TOPIC,title:"EVA – demande de carte de visite",message:`${p.name} demande la carte de visite « ${c[2]} ».\nRéf : ${p.slug}/${id}`,tags:["snake"],priority:3};
+  const body={topic:NTFY_TOPIC,title:"EVA – demande de carte de visite",message:`${p.name} demande la carte de visite « ${c[2]} ».\nRéf : ${p.slug}/${id}`,tags:["snake"],priority:3,click:`${ADMIN_URL}#req=${p.slug}/${id}`,actions:[{action:"view",label:"Valider dans l’admin",url:`${ADMIN_URL}#req=${p.slug}/${id}`,clear:true}]};
   const r=await fetch(NTFY,{method:"POST",credentials:"omit",referrerPolicy:"no-referrer",body:JSON.stringify(body)});
   if(!r.ok)throw new Error("http "+r.status);
   st[p.slug]={id,t:Date.now()};try{localStorage.setItem(REQ_KEY,JSON.stringify(st));}catch(e){}
@@ -868,13 +870,26 @@ function pendingReqs(){
 }
 function updReqBadge(){const a=document.getElementById("navGerer");if(!a)return;let b=a.querySelector(".nbadge");const n=pendingReqs().length;
   if(!n){if(b)b.remove();return;}if(!b){b=document.createElement("span");b.className="nbadge";a.appendChild(b);}b.textContent=String(n);b.setAttribute("aria-label",n+" demande(s) en attente");}
+function hashReqHTML(){
+  const q=state.hashReq;if(!q||!C)return "";
+  const p=Object.values(C.pl).find(x=>x.slug===q.slug),c=CMAP[q.card];
+  if(!p||!c)return `<div class="panel" style="margin-bottom:10px"><h3>Demande reçue</h3><p class="muted" style="margin:0">Lien de demande invalide : ignoré.</p></div>`;
+  const ok=p.prog.ownPerm.includes(q.card),done=p.prog.cardPref===q.card;
+  return `<div class="panel hreq" style="margin-bottom:10px"><h3>Demande reçue</h3>
+   <p style="margin:0 0 8px"><b>${esc(p.name)}</b> demande d’afficher la carte <b>${esc(c[2])}</b>.</p>
+   ${done?'<p class="msg ok" style="margin:0">Déjà appliquée.</p>':ok?`<span><button class="btn" id="hrok">Valider</button> <button class="btn ghost" id="hrno">Refuser</button></span>`:'<p class="msg err" style="margin:0">Ce joueur ne possède pas cette carte : demande ignorée.</p>'}
+   <p class="msg" id="hrmsg" role="status"></p></div>`;
+}
 function reqsHTML(){
   const L=pendingReqs();
   return `<div class="panel" style="margin-bottom:10px"><h3>Demandes de carte de visite ${L.length?`<span class="nbadge inl">${L.length}</span>`:""}</h3>
-   ${state.reqErr?'<p class="muted" style="margin:0">Cette page n’arrive pas à lire les demandes : tu les reçois quand même sur ton téléphone (application ntfy). Pour en appliquer une, choisis la carte dans la fiche du joueur, ou demande-le à Claude.</p>':
+   ${state.reqErr?'<p class="muted" style="margin:0">La liste automatique n’est pas disponible dans cette vue. Pour valider une demande, touche la notification ntfy (ou son bouton « Valider dans l’admin ») : elle ouvre cette page avec la demande prête à valider.</p>':
    L.length?`<div class="mlist">${L.map(q=>`<div class="mi"><div class="t"><b>${esc(q.p.name)}</b> demande <b>${esc(CMAP[q.card][2])}</b> <span class="muted small">${q.t?new Date(q.t*1000).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</span></div><span><button class="btn" data-rok="${esc(q.id)}">Valider</button> <button class="btn ghost" data-rno="${esc(q.id)}">Refuser</button></span></div>`).join("")}</div>`:'<p class="muted" style="margin:0">Aucune demande en attente (les 12 dernières heures).</p>'}</div>`;
 }
 function bindReqs(){
+  const clr=()=>{state.hashReq=null;if(location.hash.startsWith("#req="))history.replaceState(null,"","#gerer");render();};
+  const hok=document.getElementById("hrok");if(hok)hok.onclick=async()=>{const q=state.hashReq,p=Object.values(C.pl).find(x=>x.slug===q.slug);hok.disabled=true;try{await applyCard(p.name,q.card);clr();}catch(e){hok.disabled=false;const m=document.getElementById("hrmsg");m.className="msg err";m.textContent="Refusé ("+(e&&e.code||"erreur")+").";}};
+  const hno=document.getElementById("hrno");if(hno)hno.onclick=clr;
   const L=pendingReqs(),f=id=>L.find(q=>q.id===id);
   $app.querySelectorAll("[data-rok]").forEach(b=>b.onclick=async()=>{const q=f(b.dataset.rok);if(!q)return;b.disabled=true;try{await applyCard(q.p.name,q.card);await state.db.doc("reqdone/"+q.id).set({ok:true,at:Date.now()});}catch(e){b.disabled=false;}});
   $app.querySelectorAll("[data-rno]").forEach(b=>b.onclick=async()=>{const q=f(b.dataset.rno);if(!q)return;b.disabled=true;try{await state.db.doc("reqdone/"+q.id).set({ok:false,at:Date.now()});}catch(e){b.disabled=false;}});
@@ -1475,7 +1490,7 @@ function renderAdmin(){
   const players=Object.entries(state.players).map(([id,p])=>({id,...p})).sort((a,b)=>a.name.localeCompare(b.name));
   const ms=[...C.sorted].reverse();
   $app.innerHTML=`<h2>Gérer</h2><p class="muted" style="margin-top:-4px">Visible seulement par toi. Tu peux aussi envoyer les scoreboards à Claude dans la conversation, qui les ajoute ici.</p>
-  ${reqsHTML()}
+  ${hashReqHTML()}${reqsHTML()}
   <div class="panel" id="imp"><h3>Importer des captures de scoreboard</h3>
    ${state.imgOK?`<p class="muted" style="margin-top:0">Sélectionne les captures de la session (une par match). Claude lit chaque scoreboard, tu vérifies, puis tu enregistres.</p>
    <label class="btn" style="display:inline-flex;flex-direction:row;width:auto;align-self:flex-start;color:#1A1405" for="imgs">Choisir les captures</label>
@@ -1655,7 +1670,7 @@ async function start(){
   document.getElementById("navGerer").hidden=!state.canEdit;
   if(state.canEdit){state.reqDone={};db.collection("reqdone").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=1);state.reqDone=o;updReqBadge();if(state.view==="gerer")render();},()=>{});
     pollReqs();setInterval(pollReqs,60000);}
-  if((location.hash||"").slice(1)==="gerer"&&state.canEdit) state.view="gerer";
+  if(((location.hash||"").slice(1)==="gerer"||state.hashReq)&&state.canEdit) state.view="gerer";
   db.collection("matches").onSnapshot(s=>{state.rawMatches=s.docs.map(normMatch).filter(Boolean);state.loaded.m=true;if(!s.metadata.fromCache)clearTimeout(timer);state.error=null;render();},
     e=>{clearTimeout(timer);state.error="Impossible de lire les matchs ("+(e&&e.code||"erreur")+").";render();});
   db.collection("players").onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(x&&x.name)o[d.id]={name:String(x.name),cohesion:!!x.cohesion,estimate:typeof x.estimate==="number"?x.estimate:undefined,aliases:Array.isArray(x.aliases)?x.aliases.map(String):[],hidden:!!x.hidden,rodage:!!x.rodage,skin:typeof x.skin==="string"?x.skin:undefined,emblem:typeof x.emblem==="string"?x.emblem:undefined,card:typeof x.card==="string"?x.card:undefined,coach:x.coach&&typeof x.coach.t==="string"?{s:String(x.coach.s||""),t:String(x.coach.t),p:String(x.coach.p||"")}:undefined};});state.players=o;state.loaded.p=true;render();},
