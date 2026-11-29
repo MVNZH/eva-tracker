@@ -398,6 +398,35 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
 @keyframes bolt{0%,34%{opacity:0;transform:translateX(0)}35%{opacity:1}45%{opacity:1;transform:translateX(var(--d))}46%,100%{opacity:0}}
 @keyframes poof{0%,46%{opacity:0;transform:translate(0,0) scale(.4)}50%{opacity:1}70%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg)}100%{opacity:0}}
 @keyframes say{0%,50%{opacity:0;transform:translateY(6px)}55%,80%{opacity:1;transform:none}88%,100%{opacity:0}}
+.ev{background:linear-gradient(180deg,#16233F,#121A33);border:1px solid #3B4F2A;border-radius:14px;padding:12px;margin:4px 0 14px;box-shadow:0 0 0 1px rgba(242,193,78,.15) inset}
+.evh{display:flex;gap:10px;align-items:center}.evmin{align-self:flex-start;padding:6px 10px;font-size:12px}.ev.mini .evk{font-size:15px}.evh img{filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.evk{font:800 18px var(--display);letter-spacing:.5px;text-transform:uppercase;color:var(--gold)}.evs{font-size:13px;color:var(--fg);margin-top:2px}
+.evq{margin:10px 0;background:var(--gold-bg);border:1px solid #5A4A1A;border-radius:4px 12px 12px 12px;padding:8px 10px;font-size:13px;font-weight:600}
+.evgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.evsum{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.evsum li{display:flex;gap:8px;align-items:flex-start;background:var(--panel2);border-radius:8px;padding:7px 9px;font-size:12.5px;line-height:1.35}
+.evsum .e{font-size:18px;line-height:1.1}
+.evtroll2 h4{margin:10px 0 6px;font:800 13px var(--display);letter-spacing:.6px;text-transform:uppercase;color:#FF9F43}
+.evsum.troll li{background:#2A1F14;border:1px solid #5A3A1A}.evsum.troll small{color:#FF9F43}.evsum small{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--gold)}
+.evbox{background:rgba(11,16,32,.55);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}.evgrid .evbox{margin-top:0}
+.evbox h3{margin:0 0 8px;font-size:13px;letter-spacing:.6px}
+.evbox a{color:var(--fg);font-weight:700}
+.evpod{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end}
+.evp{background:var(--panel2);border-radius:8px;padding:6px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}.evp b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.evp small{font-size:10px;color:var(--muted)}
+.evp .m{font-size:20px}.evp.p0{order:2;padding-top:14px;border:1px solid var(--gold)}.evp.p1{order:1}.evp.p2{order:3}
+.evrest{margin:8px 0 0;padding-left:22px;font-size:12px;color:var(--muted)}.evrest li span{float:right}
+.evct{display:flex;justify-content:space-between;font-weight:700;font-size:13px}.evct b{color:var(--gold)}
+.evbar{height:10px;border-radius:5px;background:#8B5A2B;margin:6px 0;overflow:hidden}.evbar i{display:block;height:100%;background:#3DD68C;transition:width .6s}
+.evcm{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;color:var(--muted)}.evcm span:last-child{text-align:right}
+.evduels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.evduel{background:var(--panel2);border-radius:8px;padding:8px}.evdt{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--gold)}
+.evdn{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-weight:700;font-size:13.5px;margin:2px 0}.evdn span:last-child{text-align:right}.evdn .win{color:var(--up)}.evdn .win a{color:var(--up)}.vs{font:800 11px var(--display);color:var(--down);margin:0 4px}.evdr{font-size:12px}.evtroll{font-size:12px;color:var(--muted);margin-top:2px}.evrev{font-size:12px;margin-top:2px}
+.evtro{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.evt b,.evt span{overflow:hidden;text-overflow:ellipsis}
+.evt{display:flex;gap:8px;align-items:center;background:var(--panel2);border-radius:8px;padding:8px}.evt .e{font-size:22px}.evt div{display:flex;flex-direction:column;min-width:0}.evt small{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--gold);letter-spacing:.4px}
+@media (max-width:520px){.evgrid{grid-template-columns:1fr}.evduels{grid-template-columns:1fr}.evtro{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.evt{padding:6px}.evt .e{font-size:18px}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:conf 2.8s ease-in forwards}
+@keyframes conf{to{transform:translateY(105vh) rotate(var(--r));opacity:.9}}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(5,8,18,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
 .mbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;max-width:440px;width:100%;max-height:100%;overflow:auto}
@@ -454,7 +483,7 @@ const PALETTE=["#F2C14E","#4F8CFF","#3DD68C","#FF6B6B","#B48CFF","#4FD1D9","#FF9
 const VDEF={from:null,to:null,mode:"last",custom:null,seen:null};
 let V=(()=>{try{return Object.assign({},VDEF,JSON.parse(localStorage.getItem("eva-view")||"{}"));}catch(e){return Object.assign({},VDEF);}})();
 function saveV(){try{localStorage.setItem("eva-view",JSON.stringify(V));}catch(e){}}
-const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:null,canEdit:false,db:null,view:"classement",player:null,filter:(["custom","all"].includes(V.mode)?V.mode:"last"),ddOpen:false,chartOff:{},teamSel:null,teamOpts:null,teamBeg:true,teamMode:"auto",manual:{},sample:null,imgOK:false,imports:[],importBusy:false,arg:null};
+const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:null,canEdit:false,db:null,view:"classement",player:null,filter:(["custom","all","snake"].includes(V.mode)?V.mode:"last"),ddOpen:false,chartOff:{},teamSel:null,teamOpts:null,teamBeg:true,teamMode:"auto",manual:{},sample:null,imgOK:false,imports:[],importBusy:false,arg:null};
 let C=null; // computed model
 
 /* ---------- model ---------- */
@@ -1220,6 +1249,133 @@ function renderTicker(v){
 }
 
 /* ---------- classement ---------- */
+/* ---------- Mode événement : Opération Snake ---------- */
+const EVENT={on:true,id:"snake-2026-11-30",title:"Opération Snake",sub:"Journée cohésion",date:"2026-11-30",dateLabel:"lundi 30 novembre",
+  sessions:[{n:1,start:"15:50",end:"16:50"},{n:2,start:"17:10",end:"18:10"}],split:"17:00",
+  roster:["Rom","Mvn","JohnBob","CUCKMAKER","LeBarista","Max","HRV","JB","BlackSaussage","Cyrielle"],
+  duels:[["Rom","Mvn","Le choc des titans"],["JohnBob","CUCKMAKER","Le duel des outsiders"],["LeBarista","Max","Le Barista contre Babar"],["HRV","JB","Le duel de l’ombre"],["BlackSaussage","Cyrielle","Le duel des bébés 👶"]],
+  teams:["Cobras","Mangoustes"]};
+function parisNow(){const d=window.__now?new Date(window.__now):new Date();const f=new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d);const g=t=>f.find(x=>x.type===t).value;return {date:`${g("year")}-${g("month")}-${g("day")}`,time:`${g("hour")==="24"?"00":g("hour")}:${g("minute")}`};}
+const tmin=t=>{const [h,m]=t.split(":").map(Number);return h*60+m;};
+function eventData(){
+  const R=new Set(EVENT.roster),ms=state.matches.filter(m=>m.date===EVENT.date).sort((a,b)=>a.time.localeCompare(b.time));
+  const st={};EVENT.roster.forEach(n=>st[n]={name:n,s:[[],[]]});
+  ms.forEach(m=>{const si=tmin(m.time)<tmin(EVENT.split)?0:1;const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R");
+    m.players.forEach(p=>{if(R.has(p.name))st[p.name].s[si].push({...p,won:w===p.team,m});});});
+  const agg=(L)=>{const n=L.length,K=L.reduce((a,x)=>a+x.k,0),D=L.reduce((a,x)=>a+x.d,0),A=L.reduce((a,x)=>a+x.a,0),P=L.reduce((a,x)=>a+x.score,0);return {n,K,D,A,P,avg:n?P/n:0,kd:K/Math.max(D,1),mvp:L.filter(x=>x.mvp).length,wins:L.filter(x=>x.won).length};};
+  Object.values(st).forEach(o=>{o.all=agg([...o.s[0],...o.s[1]]);o.s1=agg(o.s[0]);o.s2=agg(o.s[1]);});
+  const done=[ms.some(m=>tmin(m.time)<tmin(EVENT.split)),ms.some(m=>tmin(m.time)>=tmin(EVENT.split))];
+  return {ms,st,done};
+}
+function sessionSummary(D,si){
+  const R=new Set(EVENT.roster),ms=D.ms.filter(m=>(tmin(m.time)<tmin(EVENT.split))===(si===0));if(!ms.length)return "";
+  const L=Object.values(D.st).filter(o=>o["s"+(si+1)].n>0).map(o=>({name:o.name,...o["s"+(si+1)]}));if(!L.length)return "";
+  const top=f=>L.slice().sort((a,b)=>f(b)-f(a))[0],F=[];
+  let bm=null;ms.forEach(m=>m.players.forEach(p=>{if(R.has(p.name)&&(!bm||p.score>bm.p.score))bm={p,m};}));
+  let bk=null;ms.forEach(m=>m.players.forEach(p=>{if(R.has(p.name)&&(!bk||p.k>bk.p.k))bk={p,m};}));
+  const k=top(o=>o.K),a=top(o=>o.A),kd=top(o=>o.n>=2?o.kd:0),mv=top(o=>o.mvp*1000+o.P),dd=top(o=>o.D/o.n),safe=top(o=>-(o.D/o.n));
+  const sumK=L.reduce((x,o)=>x+o.K,0),sumA=L.reduce((x,o)=>x+o.A,0);
+  const close=ms.slice().sort((x,y)=>Math.abs(x.alliance-x.rebels)-Math.abs(y.alliance-y.rebels))[0],big=ms.slice().sort((x,y)=>Math.abs(y.alliance-y.rebels)-Math.abs(x.alliance-x.rebels))[0];
+  const pairs={};ms.forEach(m=>{const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R"),ps=m.players.filter(p=>R.has(p.name));for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++)if(ps[i].team===ps[j].team){const key=[ps[i].name,ps[j].name].sort().join(" & ");const o=pairs[key]||(pairs[key]={n:0,w:0,a:0});o.n++;if(w===ps[i].team)o.w++;}});
+  const duo=Object.entries(pairs).sort((x,y)=>y[1].w-x[1].w||y[1].n-x[1].n)[0];
+  const T=eventTeams(),tp=T.map(t=>t.reduce((x,n)=>x+(D.st[n]?D.st[n]["s"+(si+1)].P:0),0));
+  const mvps=new Set();ms.forEach(m=>m.players.forEach(p=>{if(p.mvp&&R.has(p.name))mvps.add(p.name);}));
+  F.push(["⚔️","Collectif",`${ms.length} matchs joués, ${fmt(sumK)} kills et ${fmt(sumA)} assists pour le groupe.`]);
+  F.push(["🐍","Coupe des équipes",`${tp[0]>=tp[1]?EVENT.teams[0]:EVENT.teams[1]} gagnent la session : ${fmt(Math.max(...tp))} points contre ${fmt(Math.min(...tp))}.`]);
+  if(bk)F.push(["💀","Le plus de kills sur un match",`${bk.p.name} : ${bk.p.k} kills sur ${bk.m.map}.`]);
+  F.push(["🔫","Le plus de kills sur la session",`${k.name} : ${k.K} kills.`]);
+  F.push(["🤝","Le plus d’assists",`${a.name} : ${a.A} assists, le plus collectif de la session.`]);
+  if(kd.n>=2)F.push(["🎯","Meilleur K/D",`${kd.name} : ${fmt(kd.kd,2)}.`]);
+  if(bm)F.push(["🔥","Meilleur match",`${bm.p.name} : ${fmt(bm.p.score)} points sur ${bm.m.map} (${bm.p.k}/${bm.p.d}/${bm.p.a}).`]);
+  if(mv.mvp)F.push(["👑","MVP",`${mv.name} : ${mv.mvp} MVP sur ${mv.n} matchs. ${mvps.size} MVP différents dans le groupe.`]);
+  if(duo&&duo[1].w)F.push(["🤜🤛","Le duo de la session",`${duo[0]} : ${duo[1].w} victoire${duo[1].w>1?"s":""} sur ${duo[1].n} ensemble.`]);
+  if(close)F.push(["😬","Le match le plus serré",`${close.map} : ${close.alliance} % contre ${close.rebels} %.`]);
+  if(big&&big!==close)F.push(["🧹","La plus grosse raclée",`${big.map} : ${Math.max(big.alliance,big.rebels)} % contre ${Math.min(big.alliance,big.rebels)} %.`]);
+  F.push(["🛡️","Le plus prudent",`${safe.name} : ${fmt(safe.D/safe.n,1)} mort${safe.D/safe.n>=2?"s":""} par match.`]);
+  // piques trolls : 4 joueurs différents si possible
+  const used=new Set(),pick=(arr)=>{const o=arr.find(x=>!used.has(x.name));if(o)used.add(o.name);return o;},Tr=[];
+  const pat=pick(L.slice().sort((x,y)=>y.D/y.n-x.D/x.n));if(pat)Tr.push(["🥔","La patate de la session",`${pat.name} : ${fmt(pat.D/pat.n,1)} morts par match. Le respawn te connaît par ton prénom.`]);
+  const mags=[];ms.forEach(m=>m.players.forEach(p=>{if(R.has(p.name))mags.push({name:p.name,d:p.d,map:m.map});}));mags.sort((x,y)=>y.d-x.d);
+  const mag=pick(mags);if(mag)Tr.push(["🧲","Aimant à balles",`${mag.name} : ${mag.d} morts sur ${mag.map}. Même les murs ont tiré sur toi.`]);
+  const tou=pick(L.slice().sort((x,y)=>x.K/x.n-y.K/y.n));if(tou)Tr.push(["📸","Le touriste",`${tou.name} : ${fmt(tou.K/tou.n,1)} kill${tou.K/tou.n>=2?"s":""} par match. Tu étais venu visiter ou jouer ?`]);
+  const pas={};ms.forEach(m=>{const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R");if(!w)return;const tp=m.players.filter(p=>p.team===w);if(tp.length<2)return;const lo=Math.min(...tp.map(p=>p.score));tp.forEach(p=>{if(R.has(p.name)&&p.score===lo)pas[p.name]=(pas[p.name]||0)+1;});});
+  const pc=pick(Object.entries(pas).sort((x,y)=>y[1]-x[1]).map(([name,n])=>({name,n})));if(pc)Tr.push(["🎒","Passager clandestin",`${pc.name} : ${pc.n} victoire${pc.n>1?"s":""} en finissant dernier de son équipe. Merci les copains.`]);
+  const low=[];ms.forEach(m=>m.players.forEach(p=>{if(R.has(p.name))low.push({name:p.name,s:p.score,map:m.map});}));low.sort((x,y)=>x.s-y.s);
+  const lw=pick(low);if(lw&&Tr.length<4)Tr.push(["🐌","La palme de la discrétion",`${lw.name} : ${fmt(lw.s)} points sur ${lw.map}. Le serpent a fait mieux en dormant.`]);
+  const li=x=>`<li><span class="e">${x[0]}</span><div><small>${x[1]}</small>${esc(x[2])}</div></li>`;
+  return `<ul class="evsum">${F.map(li).join("")}</ul><div class="evtroll2"><h4>🐍 Les piques du serpent</h4><ul class="evsum troll">${Tr.map(li).join("")}</ul></div>`;
+}
+function eventTeams(){const pl=EVENT.roster.map(n=>C.pl[n]).filter(Boolean).map(p=>({name:p.name,note:p.note}));const b=splitTeams(pl,true)[0];return b?[b.A.map(p=>p.name),b.B.map(p=>p.name)]:[[],[]];}
+function eventPhase(){const n=parisNow(),t=tmin(n.time);if(n.date<EVENT.date)return {k:"avant"};if(n.date>EVENT.date)return {k:"fini"};
+  const S=EVENT.sessions;if(t<tmin(S[0].start))return {k:"bientot",s:S[0],min:tmin(S[0].start)-t};if(t<tmin(S[0].end))return {k:"enjeu",s:S[0]};
+  if(t<tmin(S[1].start))return {k:"entre",s:S[1],min:tmin(S[1].start)-t};if(t<tmin(S[1].end))return {k:"enjeu",s:S[1]};return {k:"fini"};}
+function eventHTML(){
+  if(!EVENT.on)return "";
+  const D=eventData(),ph=eventPhase(),any=D.ms.length>0,nm=n=>{const p=C.pl[n];return p?`<a href="#joueur-${esc(p.slug)}">${esc(n)}</a>`:esc(n);};
+  const dur=m=>m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`:`${m} min`;
+  const status={avant:`Rendez-vous ${EVENT.dateLabel} : session 1 à 15h50, session 2 à 17h10.`,bientot:`⏳ Session 1 dans ${ph.min!=null?dur(ph.min):""} (15h50).`,enjeu:`🔴 Session ${ph.s?ph.s.n:""} en cours… résultats après la partie.`,entre:`✅ Session 1 terminée · ⏳ session 2 dans ${ph.min!=null?dur(ph.min):""} (17h10).`,fini:any?"🏆 Palmarès de la journée ci-dessous.":"La journée est terminée."}[ph.k];
+  const players=Object.values(D.st).filter(o=>o.all.n>0).sort((a,b)=>b.all.P-a.all.P);
+  const med=["🥇","🥈","🥉"];
+  const podium=players.length?`<div class="evpod">${players.slice(0,3).map((o,i)=>`<div class="evp p${i}"><span class="m">${med[i]}</span><b>${nm(o.name)}</b><small>${fmt(o.all.P)} pts · ${o.all.n} matchs</small></div>`).join("")}</div>
+    ${players.length>3?`<ol class="evrest" start="4">${players.slice(3).map(o=>`<li>${nm(o.name)} <span>${fmt(o.all.P)} pts</span></li>`).join("")}</ol>`:""}`:`<p class="muted small" style="margin:0">Le podium du jour se remplira après la session 1. Tout le monde part de zéro.</p>`;
+  // duels : formés uniquement à partir des résultats de la session 1 (aucune stat antérieure), revanche en session 2
+  let duels="";
+  const s1=Object.values(D.st).filter(o=>o.s1.n>0).sort((a,b)=>b.s1.P-a.s1.P);
+  if(!D.done[0])duels=`<p class="muted small" style="margin:0">Aucune stat d’avant ne compte. Les duels seront tirés après la session 1, d’après vos résultats du jour : le 1er contre le 2e, le 3e contre le 4e, et ainsi de suite. Revanche à la session 2.</p>`;
+  else{const TT=["Le choc des titans","Le duel des outsiders","Le ventre mou","Le duel de l’ombre","Le duel des bébés 👶"],pairs=[];
+    for(let k=0;k+1<s1.length;k+=2)pairs.push([s1[k],s1[k+1]]);
+    duels=`<div class="evduels">${pairs.map(([A,B],k)=>{const lab=k===pairs.length-1&&pairs.length>1?TT[4]:TT[Math.min(k,3)];
+      const r1=(A.s1.P-B.s1.P)||(A.s1.kd-B.s1.kd),w1=r1>=0?A:B,l1=r1>=0?B:A,kd1=A.s1.P===B.s1.P;let body=`<div class="evdn"><span class="${w1===A?"win":""}">${nm(A.name)} ${fmt(A.s1.P)}</span><span class="vs">VS</span><span class="${w1===B?"win":""}">${fmt(B.s1.P)} ${nm(B.name)}</span></div>${kd1?'<div class="evrev muted">Égalité de points, départagés au K/D.</div>':""}`;
+      let line;
+      if(D.done[1]&&A.s2.n&&B.s2.n){const r2=(A.s2.P-B.s2.P)||(A.s2.kd-B.s2.kd),w2=r2>=0?A:B,l2=r2>=0?B:A,tot=((A.s1.P+A.s2.P)-(B.s1.P+B.s2.P))||(A.all.kd-B.all.kd),W=tot>=0?A:B;
+        body+=`<div class="evrev">Revanche : <b>${esc(w2.name)}</b> ${fmt(w2.s2.P)} contre ${fmt(l2.s2.P)}${A.s2.P===B.s2.P?" (égalité, départagés au K/D)":""}</div>`;
+        line=w2===w1?`${w1.name} gagne aussi la revanche. ${l1.name}, c’est un abonnement ?`:`${w2.name} prend sa revanche ! Au cumul, c’est ${W.name} qui l’emporte.`;}
+      else line=[`${l1.name} a fini dans le sac de ${w1.name}. Revanche à 17h10.`,`${w1.name} mène, ${l1.name} cherche encore la gâchette.`,`${l1.name}, on t’a vu courir… dans la mauvaise direction.`][hashS(A.name+B.name)%3];
+      return `<div class="evduel"><div class="evdt">${esc(lab)} · ${D.done[1]?"session 1 + revanche":"session 1"}</div>${body}<div class="evtroll">🐍 ${esc(line)}</div></div>`;}).join("")}</div>
+      ${s1.length%2?`<p class="muted small" style="margin:6px 0 0">${esc(s1[s1.length-1].name)} n’a pas d’adversaire : joueur nombre impair, il défie le serpent en personne.</p>`:""}`;}
+  // coupe des équipes
+  const T=eventTeams(),tp=T.map(L=>L.reduce((a,n)=>a+(D.st[n]?D.st[n].all.P:0),0)),tot=Math.max(tp[0]+tp[1],1);
+  const cup=`<div class="evcup"><div class="evct"><span>🐍 ${EVENT.teams[0]} <b>${fmt(tp[0])}</b></span><span><b>${fmt(tp[1])}</b> ${EVENT.teams[1]} 🦡</span></div>
+    <div class="evbar"><i style="width:${any?100*tp[0]/tot:50}%"></i></div>
+    <div class="evcm"><span>${T[0].map(esc).join(", ")}</span><span>${T[1].map(esc).join(", ")}</span></div></div>`;
+  // trophées
+  const el=players.filter(o=>o.all.n>=2);let troph="";
+  if(el.length){const top=(f,dir=1)=>el.slice().sort((a,b)=>dir*(f(b)-f(a)))[0];
+    const both=el.filter(o=>o.s1.n&&o.s2.n),rem=both.length?both.slice().sort((a,b)=>(b.s2.avg-b.s1.avg)-(a.s2.avg-a.s1.avg))[0]:null;
+    const pairs={};D.ms.forEach(m=>{const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R");const ps=m.players.filter(p=>EVENT.roster.includes(p.name));
+      for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++)if(ps[i].team===ps[j].team){const k=[ps[i].name,ps[j].name].sort().join(" & ");const o=pairs[k]||(pairs[k]={n:0,w:0});o.n++;if(w===ps[i].team)o.w++;}});
+    const duo=Object.entries(pairs).filter(e=>e[1].n>=2).sort((a,b)=>b[1].w-a[1].w||b[1].w/b[1].n-a[1].w/a[1].n)[0];
+    const T2=[["👑","MVP du jour",top(o=>o.all.P),o=>fmt(o.all.P)+" pts"],["🎯","Le Sniper",top(o=>o.all.kd),o=>"K/D "+fmt(o.all.kd,2)],["🤝","L’Altruiste",top(o=>o.all.A),o=>o.all.A+" assists"],
+      ["📈","La Remontada",rem&&rem.s2.avg>rem.s1.avg?rem:null,o=>"+"+fmt(o.s2.avg-o.s1.avg)+" pts/match"],["🥔","La Patate du jour",top(o=>o.all.D/o.all.n),o=>fmt(o.all.D/o.all.n,1)+" morts/match"],["📸","Le Touriste du jour",top(o=>-o.all.K/o.all.n),o=>fmt(o.all.K/o.all.n,1)+" kills/match"]];
+    troph=`<div class="evtro">${T2.filter(t=>t[2]).map(([e,n,o,f])=>`<div class="evt"><span class="e">${e}</span><div><small>${n}</small><b>${nm(o.name)}</b><span class="muted small">${f(o)}</span></div></div>`).join("")}${duo?`<div class="evt"><span class="e">🤜🤛</span><div><small>Le Binôme d’enfer</small><b>${esc(duo[0])}</b><span class="muted small">${duo[1].w} victoires sur ${duo[1].n}</span></div></div>`:""}</div>
+    ${D.done[1]?"":'<p class="muted small" style="margin:6px 0 0">Provisoire : les trophées se figent après la session 2.</p>'}`;}
+  // pique du coach
+  let pique="Sss… Je vous attends. Le premier qui finit dernier offre les croissants.";
+  if(players.length){const L=players[players.length-1],F=players[0],pat=el.length?el.slice().sort((a,b)=>b.all.D/b.all.n-a.all.D/a.all.n)[0]:null;
+    const P=[`Sss… ${F.name} survole la journée. Les autres, on se réveille ?`,`Sss… ${L.name}, dernier pour l’instant. Je dis ça, je dis rien.`,pat?`Sss… ${pat.name} collectionne les respawns. Jolie patate.`:null].filter(Boolean);pique=P[hashS(String(D.ms.length))%P.length];}
+  const open=(()=>{try{return localStorage.getItem("eva-ev-min")!=="1";}catch(e){return true;}})();
+  if(!open)return `<section class="ev mini"><div class="evh"><img src="${SNAKE_AV}" alt="" width="40" height="40"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)}</div><div class="evs">${status}</div></div><button class="btn ghost" id="evtog">Afficher</button></div></section>`;
+  return `<section class="ev" aria-label="${esc(EVENT.title)}">
+   <div class="evh"><img src="${SNAKE_AV}" alt="" width="54" height="54"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)} · ${esc(EVENT.sub)}</div><div class="evs">${status}</div></div><button class="btn ghost evmin" id="evtog" aria-label="Réduire">Réduire</button></div>
+   <div class="evq">${esc(pique)}</div>
+   ${(()=>{const S=[sessionSummary(D,0),sessionSummary(D,1)];if(!S[0]&&!S[1])return "";const cur=state.evSum!=null?state.evSum:(S[1]?1:0);
+     return `<div class="evbox"><h3>Résumé de la session ${cur+1}</h3>${S[1]&&S[0]?`<div class="seg" style="margin-bottom:8px">${[0,1].map(i=>`<button data-evs="${i}" aria-pressed="${cur===i}">Session ${i+1}</button>`).join("")}</div>`:""}${S[cur]||S[0]}</div>`;})()}
+   <div class="evgrid">
+    <div class="evbox"><h3>Podium du jour</h3>${podium}</div>
+    <div class="evbox"><h3>Coupe des équipes</h3>${cup}<p class="muted small" style="margin:6px 0 0">Points cumulés sur la journée, équipes équilibrées par le site.</p></div>
+   </div>
+   <div class="evbox"><h3>Duels du jour</h3>${duels}</div>
+   ${troph?`<div class="evbox"><h3>Trophées du jour</h3>${troph}</div>`:""}
+  </section>`;
+}
+function eventConfetti(){
+  if(!EVENT.on||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const D=eventData();if(!D.ms.length)return;const key="eva-confetti-"+EVENT.id;let seen=0;try{seen=+localStorage.getItem(key)||0;}catch(e){}
+  if(seen>=D.ms.length)return;try{localStorage.setItem(key,String(D.ms.length));}catch(e){}
+  const c=document.createElement("div");c.className="confetti";c.setAttribute("aria-hidden","true");
+  c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#F2C14E","#3DD68C","#4F8CFF","#FF6B6B","#B48CFF"][i%5]};animation-delay:${(i%10)*0.08}s;--r:${(i*53)%360}deg"></i>`).join("");
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3500);
+}
 function renderBoard(){
   if(!Array.isArray(V.custom)) V.custom=C.ranked.filter(p=>p.cohesion).map(p=>p.name);
   const mine=new Set(V.custom);
@@ -1227,7 +1383,10 @@ function renderBoard(){
   // après chaque nouvelle session, on revient sur « Dernière session »
   const lastLab=C.sessions[C.N-1].label;
   if(V.seen!==lastLab){V.seen=lastLab;state.filter="last";V.mode="last";state.ddOpen=false;saveV();}
-  const list=C.ranked.filter(p=>(state.filter==="last"?p.playedLast:state.filter!=="custom"||mine.has(p.name))&&(!period||p.n>0));
+  if(EVENT.on&&V.evSeen!==EVENT.id){V.evSeen=EVENT.id;state.filter="snake";V.mode="snake";saveV();}
+  if(state.filter==="snake"&&!EVENT.on)state.filter="last";
+  const roster=new Set(EVENT.roster);
+  const list=C.ranked.filter(p=>(state.filter==="snake"?roster.has(p.name):state.filter==="last"?p.playedLast:state.filter!=="custom"||mine.has(p.name))&&(!period||p.n>0));
   const before=list.filter(p=>p.prevNote!=null).slice().sort((a,b)=>b.prevNote-a.prevNote).map(p=>p.name);
   const moveOf=(p,i)=>{const k=before.indexOf(p.name);return k<0?null:k-i;};
   const rows=list.map((p,i)=>{const sk=skAttr(p);return `<button class="row ${i===0?"top1":""} ${sk.cls} ${V.me===p.slug?"me":""}" style="${sk.st}" data-p="${esc(p.slug)}" ${V.me===p.slug?'id="merow"':""}>
@@ -1244,6 +1403,7 @@ function renderBoard(){
   <div class="tools"><div class="ttlrow"><h2 style="margin:0">Classement</h2><div class="stage" id="stage" aria-hidden="true"></div></div>
     <div class="tbtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <div class="seg" role="group" aria-label="Joueurs affichés">
+      ${EVENT.on?`<button data-f="snake" aria-pressed="${state.filter==="snake"}">🐍 Snake</button>`:""}
       <button data-f="last" aria-pressed="${state.filter==="last"}">Dernière session</button>
       <button data-f="all" aria-pressed="${state.filter==="all"}">Tous les joueurs</button>
       <button data-f="custom" aria-pressed="${state.filter==="custom"}" aria-expanded="${state.ddOpen}" aria-controls="dd">Personnalisé (${mine.size}) ${state.ddOpen?"▴":"▾"}</button></div>
@@ -1251,6 +1411,8 @@ function renderBoard(){
     <button class="btn ghost" id="animTog" aria-pressed="${animOn}" title="Animation du serpent">🐍 ${animOn?"Animation : oui":"Animation : non"}</button>
     <button class="btn ghost fbtn" id="openF" aria-haspopup="dialog">${FICON} Période${customCount()?` <span class="fdot">•</span>`:""}</button></div></div>
   ${state.ddOpen?customDD(mine):""}
+  ${eventHTML()}
+  ${state.filter==="snake"?`<p class="muted small" style="margin:0 0 8px">Classement Snake : les ${list.length} joueurs de l’${esc(EVENT.title)}, classés selon leur note générale.</p>`:""}
   ${state.filter==="last"?`<p class="muted small" style="margin:0 0 8px">Les ${list.length} joueurs de la session du ${esc(lastLab)}, classés selon leur note générale.</p>`:""}
   ${viewNote()}
   <div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Courbe</span><span><span class="lg">Depuis la dernière session</span><span class="sh">Depuis dernière session</span></span><span>Note</span></div>
@@ -1264,6 +1426,9 @@ function renderBoard(){
   bindDD();
   document.getElementById("openF").onclick=openDrawer;
   document.getElementById("animTog").onclick=()=>{animOn=!animOn;try{localStorage.setItem("eva-anim",animOn?"on":"off");}catch(e){}const s=document.querySelector(".shot");if(s)s.remove();startSnakeAnim();render();};
+  eventConfetti();
+  $app.querySelectorAll("[data-evs]").forEach(b=>b.onclick=()=>{state.evSum=+b.dataset.evs;const y=scrollY;render();scrollTo(0,y);});
+  const et=document.getElementById("evtog");if(et)et.onclick=()=>{try{const m=localStorage.getItem("eva-ev-min")==="1";localStorage.setItem("eva-ev-min",m?"0":"1");}catch(e){}render();};
   const fm=document.getElementById("findme");if(fm)fm.onclick=()=>{const r=document.getElementById("merow");if(r){r.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});r.focus({preventScroll:true});}};
   const rv=document.getElementById("resetV");if(rv)rv.onclick=()=>{V.from=null;V.to=null;saveV();render();};
   $app.querySelectorAll("[data-tog]").forEach(b=>b.onclick=()=>{state.chartOff[b.dataset.tog]=!state.chartOff[b.dataset.tog];render();});
