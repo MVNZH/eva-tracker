@@ -501,6 +501,7 @@ let C=null; // computed model
 const W={imp:.22,kdr:.20,part:.20,ast:.15,forme:.10,mvp:.08,evo:.05};
 const W_IND={imp:22,kdr:20,mvp:8}; // perf individuelle d’une session, pour l’Évolution
 const EVO_MIN=6;
+const AMORT_N=10; // en dessous de 10 matchs comptés, la note est rapprochée de la moyenne du groupe
 // Barème fixe : la valeur qui vaut 100 sur chaque critère
 const REF={imp:1000,team:2,ast:4,part:.6,kd:2.5,kdr:2,mvp:.5,forme:100};
 const CRIT=[["imp","Impact","Points EVA moyens par match","1 000 pts","ind"],["kdr","K/D relatif","Ton K/D divisé par le K/D de ton équipe, à chaque match : un K/D gonflé parce que ton équipe écrase ne compte pas","2× le K/D de ton équipe","ind"],["part","Participation dans l’équipe","Part des éliminations de ton équipe où tu as tué ou aidé : (kills + assists) ÷ kills de l’équipe","60 %","col"],["ast","Assists","Assists moyens par match","4 assists","col"],["forme","Forme","Perf. individuelle de tes 3 dernières sessions, pondérées 50 / 30 / 20 %","perf. individuelle à 100","ind"],["mvp","MVP","Part des matchs finis MVP (meilleur score du match)","1 match sur 2","ind"],["evo","Évolution","Perf. individuelle : 3 dernières sessions comparées aux 3 premières (dès 6 sessions), sinon 3 derniers matchs comparés aux 3 premiers (dès 6 matchs, effet réduit de moitié)","+20 points","evo"]];
@@ -550,6 +551,11 @@ function notesAt(sorted,lim,players){
     const note=Object.keys(W).reduce((a,k)=>a+W[k]*sc[k],0);
     out[n]={...r,sc,note};
   }
+  // amortissement : moins de AMORT_N matchs comptés -> note mélangée avec la moyenne du groupe
+  const hid=new Set(Object.values(players).filter(p=>p.hidden).map(p=>p.name));
+  const base=Object.entries(out).filter(([n,r])=>!hid.has(n)&&r.n>=MIN_MATCHES&&!(typeof (Object.values(players).find(p=>p.name===n)||{}).estimate==="number"&&r.n<MIN_MATCHES));
+  const gAvg=base.length?base.reduce((a,[,r])=>a+r.note,0)/base.length:0;
+  for(const r of Object.values(out)) if(r.n<AMORT_N&&base.length){const w=r.n/AMORT_N;r.rawNote=r.note;r.note=w*r.note+(1-w)*gAvg;r.amort=true;r.gAvg=gAvg;}
   // estimates for players without enough matches
   for(const p of Object.values(players)){
     const r=out[p.name];
@@ -615,7 +621,7 @@ function computeCore(){
     const per=sessions.map((s,i)=>{const sm=ms.filter(x=>x.m._s===i);return sm.length?{i,avg:sm.reduce((a,b)=>a+b.p.score,0)/sm.length,n:sm.length}:null;}).filter(Boolean);
     const sessCount=new Set(ms.map(x=>x.m._s)).size;
     pl[name]={name,slug:slug(name),aliases:(meta.aliases||[]),sessions:sessCount,cohesion:!!meta.cohesion,estimated:!!r.estimated,provisional:!r.estimated&&r.n<MIN_MATCHES,
-      note:r.note,sc:r.sc,ch:r.ch,n:ms.length,K,D,A,M,pts,wins,best,ms,series,per,
+      note:r.note,sc:r.sc,ch:r.ch,n:ms.length,amort:!!r.amort&&!r.estimated,nc:r.n,rawNote:r.rawNote,gAvg:r.gAvg,K,D,A,M,pts,wins,best,ms,series,per,
       prevNote:prev&&prev[name]?prev[name].note:null,playedLast:ms.some(x=>x.m._s===N-1)};
   }
   const ranked=Object.values(pl).sort((a,b)=>b.note-a.note);
@@ -1626,7 +1632,7 @@ function renderPlayer(mine){
   const rows=[...p.ms].reverse().map(x=>`<tr><td>${esc(dShort(x.m.date))} ${esc(x.m.time)}</td><td><a href="#match-${esc(x.m.id)}" style="color:var(--fg)">${esc(x.m.map)}</a></td><td class="${x.won?"w":"l"}">${x.won?"V":"D"}</td><td>${x.p.k} / ${x.p.d} / ${x.p.a}</td><td>${x.p.score}${x.p.mvp?' <span class="mvp">MVP</span>':""}${x.p.out?` <span class="tag prov" title="Non compté dans la note">écarté : ${esc(x.p.out)}</span>`:""}</td></tr>`).join("");
   const isMe=V.me===p.slug;
   $app.innerHTML=`${mine?`<div class="tools" style="margin:10px 0 0"><span class="muted small">Ta fiche</span><button class="btn ghost" id="chg">Changer de joueur</button></div>`:`<div class="tools" style="margin:0"><button class="back" id="bk">← Classement</button>${isMe?'<span class="tag coh">Ta fiche</span>':`<button class="btn ghost" id="itsme">C’est moi</button>`}</div>`}
-  <div class="phead"><div><h2 class="${(skinOf(p)&&SKINS.indexOf(skinOf(p))>=2)?"skname":""}" style="${skAttr(p).st}">${esc(p.name)}</h2>${p.prog.card||p.prog.title||p.prog.baby?`<div class="pcards">${cardChip(p,"big")}</div>`:""}<div class="muted">${lvlChip(p,"inl")} ${p.aliases.length?`Pseudo EVA : ${esc(p.aliases.join(", "))} · `:""}${p.rank}<sup>e</sup> sur ${C.ranked.length} ${tags(p)}${p.cohesion?'<span class="tag coh">Groupe</span>':""}</div></div>
+  <div class="phead"><div><h2 class="${(skinOf(p)&&SKINS.indexOf(skinOf(p))>=2)?"skname":""}" style="${skAttr(p).st}">${esc(p.name)}</h2>${p.prog.card||p.prog.title||p.prog.baby?`<div class="pcards">${cardChip(p,"big")}</div>`:""}<div class="muted">${lvlChip(p,"inl")} ${p.aliases.length?`Pseudo EVA : ${esc(p.aliases.join(", "))} · `:""}${p.rank}<sup>e</sup> sur ${C.ranked.length} ${tags(p)}${p.amort?`<span class="tag prov" title="Note brute ${fmt(p.rawNote)} rapprochée de la moyenne du groupe (${fmt(p.gAvg)}) tant que tu as moins de ${AMORT_N} matchs">Amortie (${p.nc}/${AMORT_N} matchs)</span>`:""}${p.cohesion?'<span class="tag coh">Groupe</span>':""}</div></div>
     <div class="bignote"><small>Note</small>${fmt(p.note)}</div></div>
   <div class="grid pstats" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
     ${stat("Sessions",`${p.sessions} / ${C.N}`)}${stat("Matchs",p.n)}${stat("Pts / match",fmt(p.pts/Math.max(p.n,1)))}${stat("K/D",fmt(p.K/Math.max(p.D,1),2))}${stat("MVP",p.M)}${stat("Victoires – défaites",p.n?`${p.wins} – ${p.n-p.wins}`:"–")}${stat("% de victoires",p.n?fmt(100*p.wins/p.n)+" %":"–")}${stat("Meilleur match",p.best?p.best.p.score:"–")}
@@ -1866,6 +1872,7 @@ function renderMethod(){
   <p><b>Cartes de visite</b> : ${CARDS.map(c=>`${c[1]} ${c[2]} (${c[3].toLowerCase()})`).join(", ")}. Les cartes de saison ci-dessous en font aussi partie. La plus rare s’affiche sous le pseudo ; un joueur peut demander à l’organisateur d’en afficher une autre.</p>
   <p><b>Cartes de saison</b> : ${TITLES.map(t=>`${t[1]} (${t[2].toLowerCase()})`).join(", ")}. Un seul détenteur par titre, un seul titre par joueur, 6 matchs minimum.</p>
 /div>
+  <p><b>Amortissement des nouveaux joueurs :</b> tant qu’un joueur a moins de ${AMORT_N} matchs comptés, sa note est mélangée avec la moyenne du groupe, car une seule soirée ne suffit pas à juger un niveau. Chaque match joué fait compter sa propre note pour 10 % de plus : 4 matchs = 40 % de sa note et 60 % de la moyenne ; 8 matchs = 80 % et 20 % ; à partir de ${AMORT_N} matchs, sa note compte à 100 %. Les joueurs concernés sont marqués « Amortie » sur leur fiche.</p>
   <p class="muted">Un joueur qui n’a pas encore ${MIN_MATCHES} matchs garde la note estimée par l’organisateur (marquée « Estimé »), ou une note « Provisoire » s’il n’en a pas.</p></div>`;
 }
 
