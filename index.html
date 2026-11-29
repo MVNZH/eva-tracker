@@ -503,14 +503,14 @@ const W_IND={imp:16,team:16,kd:10,mvp:8}; // perf individuelle d’une session, 
 const EVO_MIN=6;
 // Barème fixe : la valeur qui vaut 100 sur chaque critère
 const REF={imp:1000,team:2,ast:4,part:.6,kd:2.5,mvp:.5,forme:1000};
-const CRIT=[["imp","Impact","Points EVA par match","1000 pts","ind"],["team","Poids dans l’équipe","Score comparé à la moyenne de son équipe","2× la moyenne","ind"],["kd","Efficacité","Kills ÷ morts (K/D)","K/D 2,5","ind"],["forme","Forme","Points par match à sa dernière session","1000 pts","ind"],["mvp","Domination","Part des matchs finis MVP","1 match sur 2","ind"],["ast","Jeu collectif","Assists par match","4 assists","col"],["part","Participation","Part des éliminations de son équipe où il a tué ou aidé : (kills + assists) ÷ kills de l’équipe","60 %","col"],["evo","Évolution","Perf. individuelle moyenne des 3 dernières sessions comparée aux 3 premières (dès 6 sessions)","+20 points","evo"]];
+const CRIT=[["imp","Impact","Points EVA par match","1000 pts","ind"],["team","Poids dans l’équipe","Score comparé à la moyenne de son équipe","2× la moyenne","ind"],["kd","Efficacité","Kills ÷ morts (K/D)","K/D 2,5","ind"],["forme","Forme","Points par match à sa dernière session","1000 pts","ind"],["mvp","Domination","Part des matchs finis MVP","1 match sur 2","ind"],["ast","Jeu collectif","Assists par match","4 assists","col"],["part","Participation","Part des éliminations de son équipe où il a tué ou aidé : (kills + assists) ÷ kills de l’équipe","60 %","col"],["evo","Évolution","Perf. individuelle : 3 dernières sessions comparées aux 3 premières (dès 6 sessions), sinon 3 derniers matchs comparés aux 3 premiers (dès 6 matchs, effet réduit de moitié)","+20 points","evo"]];
 const MIN_MATCHES=3;
-function evoScore(ind){
-  // ind : perf. individuelle /100 de chaque session jouée, dans l’ordre
-  if(ind.length<EVO_MIN) return {s:50,ch:null};
+function evoScore(ind,indM){
+  // ind : perf. individuelle /100 de chaque session ; indM : idem par match (ordre chronologique)
   const m=a=>a.reduce((x,y)=>x+y,0)/a.length;
-  const ch=m(ind.slice(-3))-m(ind.slice(0,3));
-  return {s:Math.max(0,Math.min(100,50+2.5*ch)),ch};
+  if(ind.length>=EVO_MIN){const ch=m(ind.slice(-3))-m(ind.slice(0,3));return {s:Math.max(0,Math.min(100,50+2.5*ch)),ch,mode:"sessions"};}
+  if(indM&&indM.length>=6){const ch=m(indM.slice(-3))-m(indM.slice(0,3));return {s:Math.max(25,Math.min(75,50+1.25*ch)),ch,mode:"matchs"};}
+  return {s:50,ch:null,mode:null};
 }
 function buildSessions(ms){
   const sorted=[...ms].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -530,7 +530,8 @@ function notesAt(sorted,lim,players){
     for(const p of m.players){ if(p.out) continue; const o=P[p.name]||(P[p.name]={n:0,ws:0,wsc:0,wk:0,wd:0,wm:0,wt:0,per:{}});
       const share=tAvg[p.team]>0?p.score/tAvg[p.team]:1;
       o.n++;o.ws+=w;o.wsc+=w*p.score;o.wk+=w*p.k;o.wd+=w*p.d;o.wm+=w*(p.mvp?1:0);o.wt+=w*share;o.wa=(o.wa||0)+w*p.a;o.wp=(o.wp||0)+w*(tK[p.team]>0?Math.min(1,(p.k+p.a)/tK[p.team]):0);(o.per[m._s]||(o.per[m._s]=[])).push(p.score);
-      const q=(o.ps||(o.ps={}))[m._s]||(o.ps[m._s]={n:0,sc:0,sh:0,k:0,d:0,mvp:0});q.n++;q.sc+=p.score;q.sh+=share;q.k+=p.k;q.d+=p.d;q.mvp+=p.mvp?1:0;}
+      const q=(o.ps||(o.ps={}))[m._s]||(o.ps[m._s]={n:0,sc:0,sh:0,k:0,d:0,mvp:0});q.n++;q.sc+=p.score;q.sh+=share;q.k+=p.k;q.d+=p.d;q.mvp+=p.mvp?1:0;
+      {const cl=v=>Math.max(0,Math.min(100,v)),v={imp:cl(100*p.score/REF.imp),team:cl(100*share/REF.team),kd:cl(100*p.k/Math.max(p.d,1)/REF.kd),mvp:p.mvp?100:0},t=Object.values(W_IND).reduce((a,b)=>a+b,0);(o.pm||(o.pm=[])).push(Object.keys(W_IND).reduce((a,c)=>a+W_IND[c]*v[c],0)/t);}}
   }
   const raw={};
   for(const [n,o] of Object.entries(P)){
@@ -538,7 +539,7 @@ function notesAt(sorted,lim,players){
     const avgs=keys.map(k=>o.per[k].reduce((a,b)=>a+b,0)/o.per[k].length);
     const cl=v=>Math.max(0,Math.min(100,v));
     const ind=keys.map(k=>{const q=o.ps[k],v={imp:cl(100*q.sc/q.n/REF.imp),team:cl(100*q.sh/q.n/REF.team),kd:cl(100*q.k/Math.max(q.d,1)/REF.kd),mvp:cl(100*q.mvp/q.n/REF.mvp)};const t=Object.values(W_IND).reduce((a,b)=>a+b,0);return Object.keys(W_IND).reduce((a,c)=>a+W_IND[c]*v[c],0)/t;});
-    const ev=evoScore(ind);
+    const ev=evoScore(ind,o.pm);
     raw[n]={n:o.n,imp:o.wsc/o.ws,team:o.wt/o.ws,ast:(o.wa||0)/o.ws,part:(o.wp||0)/o.ws,kd:o.wk/Math.max(o.wd,1),mvp:o.wm/o.ws,forme:avgs[avgs.length-1],evo:ev.s,ch:ev.ch,avgs,keys};
   }
   const out={};
@@ -1855,7 +1856,7 @@ function renderMethod(){
   <div class="panel"><p>Chaque joueur reçoit une <b>note sur 100</b>, recalculée après chaque session.</p>
   <div class="tbl" style="margin-top:8px"><table><thead><tr><th>Critère</th><th>Ce qui est mesuré</th><th>Poids</th><th>100 / 100 =</th></tr></thead><tbody>
   ${CRIT.map(([k,a,b,ref])=>`<tr><td><b>${a}</b></td><td style="white-space:normal">${b}</td><td><b style="color:var(--gold)">${(W[k]*100).toLocaleString("fr-FR",{maximumFractionDigits:1})} %</b></td><td>${ref}</td></tr>`).join("")}</tbody></table></div>
-  <p class="muted" style="margin-top:10px"><b>Barème fixe :</b> chaque critère est noté par rapport à un seuil d’excellence fixe (colonne de droite), comme une note d’examen. Ta note ne dépend donc que de ton jeu, pas de celui des autres, et tout le monde garde une marge de progression. <b>Poids dans l’équipe :</b> à chaque match, ton score est comparé à la moyenne de ton équipe (1 = dans la moyenne, 2 = deux fois plus) ; ça corrige l’avantage de jouer avec des coéquipiers forts. <b>Matchs non comptés :</b> le tout premier match d’un <b>nouveau</b> joueur (rodage : découverte des armes, des spots, des grenades), dès qu’il a au moins 4 matchs — les joueurs déjà présents ne sont pas concernés — ainsi que les matchs qu’un organisateur a exclus pour un joueur (match test, match aberrant). Tous les autres matchs comptent tels quels. Les matchs non comptés restent visibles sur la fiche du joueur, marqués « écarté ». <b>Individuel 60 %, collectif 35 %, évolution 5 %.</b> Le collectif ne regarde que ce que tu fais pour ton équipe (assists, part des éliminations de ton équipe auxquelles tu participes) : il ne dépend ni de la chance ni du niveau des équipes. Les victoires ne comptent pas dans la note : avec des équipes équilibrées, elles reflètent surtout le hasard et la composition des équipes. Le bilan victoires – défaites reste affiché sur chaque fiche. <b>Évolution :</b> ta perf. individuelle de chaque session (impact, poids dans l’équipe, K/D, MVP, ramenés sur 100) ; moyenne des 3 dernières sessions moins moyenne des 3 premières. Stable = 2,5 / 5 ; +10 points = 3,75 ; +20 points ou plus = 5 ; −20 points ou moins = 0. Moins de 6 sessions : 2,5 / 5 d’office. Les sessions récentes comptent plus : ×1 pour la première, ×2 pour la deuxième, et ainsi de suite. Une session regroupe les matchs d’un même soir espacés de moins de 45 minutes.</p>
+  <p class="muted" style="margin-top:10px"><b>Barème fixe :</b> chaque critère est noté par rapport à un seuil d’excellence fixe (colonne de droite), comme une note d’examen. Ta note ne dépend donc que de ton jeu, pas de celui des autres, et tout le monde garde une marge de progression. <b>Poids dans l’équipe :</b> à chaque match, ton score est comparé à la moyenne de ton équipe (1 = dans la moyenne, 2 = deux fois plus) ; ça corrige l’avantage de jouer avec des coéquipiers forts. <b>Matchs non comptés :</b> le tout premier match d’un <b>nouveau</b> joueur (rodage : découverte des armes, des spots, des grenades), dès qu’il a au moins 4 matchs — les joueurs déjà présents ne sont pas concernés — ainsi que les matchs qu’un organisateur a exclus pour un joueur (match test, match aberrant). Tous les autres matchs comptent tels quels. Les matchs non comptés restent visibles sur la fiche du joueur, marqués « écarté ». <b>Individuel 60 %, collectif 35 %, évolution 5 %.</b> Le collectif ne regarde que ce que tu fais pour ton équipe (assists, part des éliminations de ton équipe auxquelles tu participes) : il ne dépend ni de la chance ni du niveau des équipes. Les victoires ne comptent pas dans la note : avec des équipes équilibrées, elles reflètent surtout le hasard et la composition des équipes. Le bilan victoires – défaites reste affiché sur chaque fiche. <b>Évolution :</b> ta perf. individuelle de chaque session (impact, poids dans l’équipe, K/D, MVP, ramenés sur 100) ; moyenne des 3 dernières sessions moins moyenne des 3 premières. Stable = 2,5 / 5 ; +10 points = 3,75 ; +20 points ou plus = 5 ; −20 points ou moins = 0. Moins de 6 sessions mais au moins 6 matchs : même calcul sur les 3 premiers et les 3 derniers matchs, avec un effet réduit de moitié (entre 1,25 et 3,75 / 5), car trois matchs sont moins fiables que trois sessions. Moins de 6 matchs : 2,5 / 5 d’office. Les sessions récentes comptent plus : ×1 pour la première, ×2 pour la deuxième, et ainsi de suite. Une session regroupe les matchs d’un même soir espacés de moins de 45 minutes.</p>
   <h2>Niveaux, skins, titres et contrats</h2>
   <div class="panel"><p><b>XP</b> (sur toute la saison, quel que soit le filtre de période) : match joué +${XP.match}, victoire +${XP.win}, MVP +${XP.mvp}, record personnel +${XP.rec}, haut fait +${TIERS[1].xp} (rare), +${TIERS[2].xp} (épique) ou +${TIERS[3].xp} (légendaire). L’XP récompense surtout la présence : un débutant assidu monte aussi vite qu’un bon joueur.</p>
   <p><b>Niveaux</b> sans plafond (jusqu’à ${LMAX}), chaque niveau demande un peu plus d’XP que le précédent. <b>Skins</b> : ${SKINS.map(k=>`${k[2]} au niveau ${k[0]}`).join(", ")}. Le plus haut débloqué s’affiche automatiquement (l’organisateur peut en choisir un autre parmi ceux débloqués).</p>
