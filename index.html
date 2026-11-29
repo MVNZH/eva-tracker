@@ -1239,9 +1239,6 @@ addEventListener("scroll",hidePop,{passive:true});
 
 /* ---------- bandeau des hauts faits de la dernière session ---------- */
 function highlights(){
-  if(EVENT.on&&state.view==="classement"&&state.filter==="snake"){const A=C.evAwards||{si:-1,list:[]};
-    if(A.si<0)return [["🐍",`Opération Snake · ${EVENT.dateLabel}`,null],["⏰","Session 1 à 15h50, session 2 à 17h10",null],["⚔️","Les duels seront tirés après la session 1",null],["🏆","6 hauts faits à gagner après chaque session : 4 sérieux, 2 trolls",null]];
-    return A.list.map(({id,name})=>[BMAP[id][1],`${BMAP[id][2]} (session ${A.si+1}) : ${name}`,C.pl[name]?C.pl[name].slug:null]);}
   if(!C||!C.N) return [];
   const d=sessionData(C.N-1);if(!d) return [];
   const out=[],last=C.sessions[C.N-1];
@@ -1271,8 +1268,33 @@ function highlights(){
   if(untouch) out.push(["🧊",`${untouch.p.name} intouchable sur ${untouch.m.map} : ${untouch.p.k} kills pour ${untouch.p.d} mort${untouch.p.d>1?"s":""}`,slug(untouch.p.name)]);
   const climb=played.map(p=>({p,mv:p.moveAll})).filter(x=>x.mv>=2).sort((a,b)=>b.mv-a.mv)[0];
   if(climb) out.push(["📈",`${climb.p.name} grimpe de ${climb.mv} places au classement`,climb.p.slug]);
-  out.push(["⚔️",`Série de la soirée : Alliance ${d.wins.A} – ${d.wins.R} Rebels`,null]);
-  return out;
+  return out.concat(seasonFacts());
+}
+/* faits marquants de la saison : cartes, titres, collection, records, anecdotes */
+function seasonFacts(){
+  const P=Object.values(C.pl).filter(p=>p.prog&&p.n>0),F=[];
+  const RN={3:"légendaire",2:"épique",1:"rare"};
+  [3,2,1].forEach(r=>{const L=[];P.forEach(p=>(p.prog.ownPerm||[]).filter(id=>CMAP[id][4]===r).forEach(id=>L.push([p,id])));
+    L.slice(0,r===1?3:6).forEach(([p,id])=>F.push([CMAP[id][1],`Carte ${RN[r]} : ${p.name} a décroché « ${CMAP[id][2]} » (${CMAP[id][3].charAt(0).toLowerCase()+CMAP[id][3].slice(1)})`,p.slug]));});
+  const TR={touriste:"est officiellement Le Touriste : on visite, on ne tire pas",chair:"collectionne les morts : carte Chair à canon",patate:"repart avec la Patate d’or"};
+  const TL=[];P.forEach(p=>(p.prog.cards||[]).filter(c=>c.got&&CMAP[c.id][4]===0&&TR[c.id]).forEach(c=>TL.push([p,c])));
+  TL.sort((a,b)=>b[1].v/b[1].max-a[1].v/a[1].max).slice(0,2).forEach(([p,c])=>F.push([CMAP[c.id][1],`Carte troll : ${p.name} ${TR[c.id]} (${c.v} ${CMAP[c.id][5](p,{})[2]})`,p.slug]));
+  (C.titles||[]).forEach(t=>F.push([TEMO[t.t[0]]||"🎖️",`Carte de saison : ${t.name} est « ${t.t[1]} » (${t.t[4](t.v)})`,t.slug]));
+  const M=[];P.forEach(p=>BADGES.forEach(b=>{const k=p.prog.mast&&p.prog.mast[b[0]]?p.prog.mast[b[0]].k:0;if(k>=EMB_MIN)M.push([p,b,k]);}));
+  M.sort((a,b)=>b[2]-a[2]).slice(0,3).forEach(([p,b,k])=>F.push(["🏅",`Collection : ${p.name} a monté « ${b[2]} » jusqu’en ${mName(k)}`,p.slug]));
+  const all=[];P.forEach(p=>p.ms.forEach(x=>all.push({p,x})));
+  const best=(f,ok=()=>true)=>all.filter(ok).sort((a,b)=>f(b)-f(a))[0];
+  let r=best(o=>o.x.p.score);if(r)F.push(["🔥",`Record de la saison : ${r.p.name}, ${r.x.p.score} pts sur ${r.x.m.map} (${r.x.p.k}/${r.x.p.d}/${r.x.p.a})`,r.p.slug]);
+  r=best(o=>o.x.p.k);if(r)F.push(["💥",`Le plus gros carnage : ${r.x.p.k} kills pour ${r.p.name} sur ${r.x.m.map}`,r.p.slug]);
+  r=best(o=>o.x.p.a);if(r&&r.x.p.a>=4)F.push(["🤝",`Record d’assists : ${r.p.name}, ${r.x.p.a} assists sur un match`,r.p.slug]);
+  r=best(o=>o.x.p.k,o=>o.x.p.d===0);if(r&&r.x.p.k>=5)F.push(["👻",`Fantôme : ${r.p.name} a fini ${r.x.m.map} avec ${r.x.p.k} kills sans mourir une seule fois`,r.p.slug]);
+  r=best(o=>o.x.p.d);if(r&&r.x.p.d>=8)F.push(["🪦",`Journée difficile : ${r.p.name} est mort ${r.x.p.d} fois sur ${r.x.m.map}`,r.p.slug]);
+  const mv=P.slice().sort((a,b)=>b.M-a.M)[0];if(mv&&mv.M>=3)F.push(["👑",`Roi des MVP : ${mv.name}, ${mv.M} MVP cette saison`,mv.slug]);
+  const pc=P.map(p=>[p,(p.trolls||[]).length]).sort((a,b)=>b[1]-a[1])[0];if(pc&&pc[1]>=2)F.push(["🎭",`Abonné aux prix trolls : ${pc[0].name} en a déjà reçu ${pc[1]}`,pc[0].slug]);
+  const MAPS={};all.forEach(o=>{const k=o.x.m.map,m=MAPS[k]||(MAPS[k]={});m[o.p.name]=(m[o.p.name]||0)+o.x.p.k;});
+  const fav=Object.entries(MAPS).map(([mp,o])=>{const [n,k]=Object.entries(o).sort((a,b)=>b[1]-a[1])[0];return [mp,n,k];}).sort((a,b)=>b[2]-a[2])[0];
+  if(fav&&C.pl[fav[1]])F.push(["🗺️",`Terrain de chasse : ${fav[1]} a fait ${fav[2]} kills sur ${fav[0]}`,C.pl[fav[1]].slug]);
+  return F;
 }
 function renderTicker(v){
   const el=document.getElementById("ticker");if(!el)return;
