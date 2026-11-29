@@ -463,8 +463,8 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
 <header>
   <div class="hbar">
     <div class="toprow"><div class="brand"><h1>EVA <b>Battle Arena</b> Tracker</h1><span class="meta" id="meta">Chargement des matchs…</span></div>
-      <a class="formula" href="#methode" title="Comment la note sur 100 est calculée" aria-label="Calcul de la note : individuel 60 % (Impact 22 %, K/D relatif 20 %, Forme 10 %, MVP 8 %), collectif 35 % (Participation dans l’équipe 20 %, Assists 15 %), Évolution 5 %">
-        <span class="fl">Note /100 =</span><span>Impact <b>22%</b></span><span>K/D relatif <b>20%</b></span><span>Participation équipe <b>20%</b></span><span>Assists <b>15%</b></span><span>Forme <b>10%</b></span><span>MVP <b>8%</b></span><span>Évolution <b>5%</b></span></a></div>
+      <a class="formula" href="#methode" title="Comment la note sur 100 est calculée" aria-label="Calcul de la note : individuel 60 % (K/D relatif 20 %, Impact 17 %, Forme 15 %, MVP 8 %), collectif 35 % (Participation dans l’équipe 20 %, Assists 15 %), Évolution 5 %">
+        <span class="fl">Note /100 =</span><span>K/D relatif <b>20%</b></span><span>Participation équipe <b>20%</b></span><span>Impact <b>17%</b></span><span>Assists <b>15%</b></span><span>Forme <b>15%</b></span><span>MVP <b>8%</b></span><span>Évolution <b>5%</b></span></a></div>
     <nav aria-label="Sections">
       <a href="#classement" data-v="classement"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11M16 21V7M12 21V3M4 21h16"/></svg><span>Classement</span></a>
       <a href="#sessions" data-v="sessions"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Sessions</span></a>
@@ -498,13 +498,14 @@ const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:
 let C=null; // computed model
 
 /* ---------- model ---------- */
-const W={imp:.22,kdr:.20,part:.20,ast:.15,forme:.10,mvp:.08,evo:.05};
+const W={kdr:.20,part:.20,imp:.17,ast:.15,forme:.15,mvp:.08,evo:.05};
 const W_IND={imp:22,kdr:20,mvp:8}; // perf individuelle d’une session, pour l’Évolution
 const EVO_MIN=6;
 const AMORT_N=10; // en dessous de 10 matchs comptés, la note est rapprochée de la moyenne du groupe
 // Barème fixe : la valeur qui vaut 100 sur chaque critère
 const REF={imp:1000,team:2,ast:4,part:.6,kd:2.5,kdr:2,mvp:.5,forme:100};
 const CRIT=[["imp","Impact","Points EVA moyens par match","1 000 pts","ind"],["kdr","K/D relatif","Ton K/D de la saison divisé par celui de tes équipes sur les mêmes matchs : 50 = comme tes coéquipiers ; un K/D gonflé parce que ton équipe écrase ne compte pas","2× le K/D de tes équipes","ind"],["part","Participation dans l’équipe","Part des éliminations de ton équipe où tu as tué ou aidé : (kills + assists) ÷ kills de l’équipe","60 %","col"],["ast","Assists","Assists moyens par match","4 assists","col"],["forme","Forme","Perf. individuelle de tes 3 dernières sessions, pondérées 50 / 30 / 20 %","perf. individuelle à 100","ind"],["mvp","MVP","Part des matchs finis MVP (meilleur score du match)","1 match sur 2","ind"],["evo","Évolution","Perf. individuelle : 3 dernières sessions comparées aux 3 premières (dès 6 sessions), sinon 3 derniers matchs comparés aux 3 premiers (dès 6 matchs, effet réduit de moitié)","+20 points","evo"]];
+CRIT.sort((a,b)=>W[b[0]]-W[a[0]]);
 const CTYPE={ind:"Individuel",col:"Collectif",evo:"Évolution"};
 const MIN_MATCHES=3;
 function evoScore(ind,indM){
