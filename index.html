@@ -644,6 +644,7 @@ function render(){
   document.getElementById("meta").textContent=C.N?`${C.sorted.length} matchs · ${C.N} sessions · mis à jour le ${window.EVA_DATA?window.EVA_DATA.updated:""}`:"Aucun match enregistré";
   const v=state.view;
   hidePop();
+  if(EVENT.on&&V.evSeen!==EVENT.id){V.evSeen=EVENT.id;state.filter="snake";V.mode="snake";saveV();}
   renderTicker(v);
   if(!C.sorted.length&&v!=="gerer"){$app.innerHTML=`<div class="empty"><h2>Aucun match pour l’instant</h2><p>Envoie tes scoreboards à Claude ou ajoute un match dans l’onglet Gérer : le classement se remplit tout seul.</p></div>`;return;}
   if(v==="classement") renderBoard();
@@ -1219,7 +1220,7 @@ addEventListener("scroll",hidePop,{passive:true});
 
 /* ---------- bandeau des hauts faits de la dernière session ---------- */
 function highlights(){
-  if(EVENT.on){const A=C.evAwards||{si:-1,list:[]};
+  if(EVENT.on&&state.view==="classement"&&state.filter==="snake"){const A=C.evAwards||{si:-1,list:[]};
     if(A.si<0)return [["🐍",`Opération Snake · ${EVENT.dateLabel}`,null],["⏰","Session 1 à 15h50, session 2 à 17h10",null],["⚔️","Les duels seront tirés après la session 1",null],["🏆","6 hauts faits à gagner après chaque session : 4 sérieux, 2 trolls",null]];
     return A.list.map(({id,name})=>[BMAP[id][1],`${BMAP[id][2]} (session ${A.si+1}) : ${name}`,C.pl[name]?C.pl[name].slug:null]);}
   if(!C||!C.N) return [];
@@ -1336,10 +1337,10 @@ function eventAwards(){
 }
 function applyEventBadges(){
   if(!EVENT.on)return;
-  // les hauts faits de la session précédente (6 nov.) ne s'affichent plus pendant l'événement
-  Object.values(C.pl).forEach(p=>{p.lastBadges=[];p.lastTroll=null;});
+  // badges propres à l'onglet Snake (les autres onglets gardent les hauts faits habituels)
+  Object.values(C.pl).forEach(p=>{p.evBadges=[];p.evTroll=null;});
   const A=eventAwards();C.evAwards=A;
-  A.list.forEach(({id,name})=>{const p=C.pl[name];if(!p)return;if(BMAP[id][4]==="ET"){if(!p.lastTroll)p.lastTroll=id;}else p.lastBadges.push({id,count:1,last:0});});
+  A.list.forEach(({id,name})=>{const p=C.pl[name];if(!p)return;if(BMAP[id][4]==="ET"){if(!p.evTroll)p.evTroll=id;}else p.evBadges.push({id,count:1,last:0});});
 }
 function eventTeams(){const pl=EVENT.roster.map(n=>C.pl[n]).filter(Boolean).map(p=>({name:p.name,note:p.note}));const b=splitTeams(pl,true)[0];return b?[b.A.map(p=>p.name),b.B.map(p=>p.name)]:[[],[]];}
 function eventPhase(){const n=parisNow(),t=tmin(n.time);if(n.date<EVENT.date)return {k:"avant"};if(n.date>EVENT.date)return {k:"fini"};
@@ -1420,7 +1421,7 @@ function renderBoard(){
   const period=C.from>0||C.to<C.N0-1;
   // après chaque nouvelle session, on revient sur « Dernière session »
   const lastLab=C.sessions[C.N-1].label;
-  if(V.seen!==lastLab){V.seen=lastLab;state.filter="last";V.mode="last";state.ddOpen=false;saveV();}
+  if(V.seen!==lastLab){V.seen=lastLab;const f=EVENT.on?"snake":"last";state.filter=f;V.mode=f;state.ddOpen=false;saveV();}
   if(EVENT.on&&V.evSeen!==EVENT.id){V.evSeen=EVENT.id;state.filter="snake";V.mode="snake";saveV();}
   if(state.filter==="snake"&&!EVENT.on)state.filter="last";
   const roster=new Set(EVENT.roster);
@@ -1429,7 +1430,7 @@ function renderBoard(){
   const moveOf=(p,i)=>{const k=before.indexOf(p.name);return k<0?null:k-i;};
   const rows=list.map((p,i)=>{const sk=skAttr(p);return `<button class="row ${i===0?"top1":""} ${sk.cls} ${V.me===p.slug?"me":""}" style="${sk.st}" data-p="${esc(p.slug)}" ${V.me===p.slug?'id="merow"':""}>
     <div class="pos">${i+1}${lvlChip(p)}</div>
-    <div class="who"><div class="nm nmf">${embHTML(p)}<span class="nmt">${V.me===p.slug?'<span class="metag">Toi</span>':""}${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(p.lastBadges||[]).length||p.lastTroll?`<span class="bdgs">${(p.lastBadges||[]).slice(0,2).map(b=>bdg(b.id)).join("")}${trollChip(p)}</span>`:""}</div>
+    <div class="who"><div class="nm nmf">${embHTML(p)}<span class="nmt">${V.me===p.slug?'<span class="metag">Toi</span>':""}${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(()=>{const sn=state.filter==="snake"&&EVENT.on,B=sn?(p.evBadges||[]):(p.lastBadges||[]),Tr=sn?p.evTroll:p.lastTroll;return B.length||Tr?`<span class="bdgs">${B.slice(0,2).map(b=>bdg(b.id)).join("")}${Tr?bdg(Tr,"trl"):""}</span>`:"";})()}</div>
       ${p.prog&&(p.prog.card||p.prog.title||p.prog.baby)?`<div class="cardsl">${cardChip(p)}</div>`:""}
       <div class="sub stl">${p.estimated&&!p.n?"Pas encore de match":`<span class="sfull">${p.sessions} session${p.sessions>1?"s":""} · ${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · K/D ${fmt(p.K/Math.max(p.D,1),2)} · ${p.M} MVP</span><span class="sshort"><span class="st">${p.n} matchs</span> <span class="st">· ${fmt(p.pts/Math.max(p.n,1))} pts</span> <span class="st">· K/D ${fmt(p.K/Math.max(p.D,1),2)}</span> <span class="st">· ${p.M} MVP</span></span>`}</div>
       <div class="meter"><i class="${p.estimated?"est":""}" style="width:${Math.max(2,Math.min(100,p.note))}%"></i></div></div>
@@ -1449,7 +1450,7 @@ function renderBoard(){
     <button class="btn ghost" id="animTog" aria-pressed="${animOn}" title="Animation du serpent">🐍 ${animOn?"Animation : oui":"Animation : non"}</button>
     <button class="btn ghost fbtn" id="openF" aria-haspopup="dialog">${FICON} Période${customCount()?` <span class="fdot">•</span>`:""}</button></div></div>
   ${state.ddOpen?customDD(mine):""}
-  ${eventHTML()}
+  ${state.filter==="snake"?eventHTML():""}
   ${state.filter==="snake"?`<p class="muted small" style="margin:0 0 8px">Classement Snake : les ${list.length} joueurs de l’${esc(EVENT.title)}, classés selon leur note générale.</p>`:""}
   ${state.filter==="last"?`<p class="muted small" style="margin:0 0 8px">Les ${list.length} joueurs de la session du ${esc(lastLab)}, classés selon leur note générale.</p>`:""}
   ${viewNote()}
