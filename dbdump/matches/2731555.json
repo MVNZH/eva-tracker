@@ -1,0 +1,99 @@
+{
+  "alliance": 100,
+  "date": "2026-11-06",
+  "map": "Atlantis",
+  "players": [
+    {
+      "a": 2,
+      "d": 7,
+      "k": 17,
+      "mvp": true,
+      "name": "Mvn",
+      "score": 1200,
+      "team": "A"
+    },
+    {
+      "a": 1,
+      "d": 8,
+      "k": 14,
+      "mvp": false,
+      "name": "Rom",
+      "score": 1000,
+      "team": "R"
+    },
+    {
+      "a": 0,
+      "d": 6,
+      "k": 11,
+      "mvp": false,
+      "name": "JohnBob",
+      "score": 975,
+      "team": "R"
+    },
+    {
+      "a": 3,
+      "d": 11,
+      "k": 12,
+      "mvp": false,
+      "name": "Franfran",
+      "score": 850,
+      "team": "A"
+    },
+    {
+      "a": 2,
+      "d": 9,
+      "k": 7,
+      "mvp": false,
+      "name": "Damnn",
+      "score": 800,
+      "team": "A"
+    },
+    {
+      "a": 2,
+      "d": 10,
+      "k": 7,
+      "mvp": false,
+      "name": "Jerem",
+      "score": 525,
+      "team": "R"
+    },
+    {
+      "a": 4,
+      "d": 8,
+      "k": 4,
+      "mvp": false,
+      "name": "MilfHunter",
+      "score": 375,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 12,
+      "k": 5,
+      "mvp": false,
+      "name": "Mae",
+      "score": 350,
+      "team": "R"
+    },
+    {
+      "a": 2,
+      "d": 9,
+      "k": 2,
+      "mvp": false,
+      "name": "LeBarista",
+      "score": 325,
+      "team": "R"
+    },
+    {
+      "a": 0,
+      "d": 5,
+      "k": 4,
+      "mvp": false,
+      "name": "Woody",
+      "score": 200,
+      "team": "A"
+    }
+  ],
+  "rebels": 83,
+  "time": "19:49"
+}

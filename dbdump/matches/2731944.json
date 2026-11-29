@@ -1,0 +1,99 @@
+{
+  "alliance": 100,
+  "date": "2026-11-06",
+  "map": "The Cliff",
+  "players": [
+    {
+      "a": 4,
+      "d": 4,
+      "k": 10,
+      "mvp": true,
+      "name": "LeBarista",
+      "score": 825,
+      "team": "A"
+    },
+    {
+      "a": 6,
+      "d": 9,
+      "k": 6,
+      "mvp": false,
+      "name": "Rom",
+      "score": 700,
+      "team": "R"
+    },
+    {
+      "a": 3,
+      "d": 4,
+      "k": 8,
+      "mvp": false,
+      "name": "Mvn",
+      "score": 625,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 8,
+      "k": 9,
+      "mvp": false,
+      "name": "Damnn",
+      "score": 475,
+      "team": "R"
+    },
+    {
+      "a": 2,
+      "d": 7,
+      "k": 6,
+      "mvp": false,
+      "name": "Araknaar",
+      "score": 525,
+      "team": "A"
+    },
+    {
+      "a": 2,
+      "d": 5,
+      "k": 5,
+      "mvp": false,
+      "name": "JohnBob",
+      "score": 375,
+      "team": "R"
+    },
+    {
+      "a": 3,
+      "d": 6,
+      "k": 6,
+      "mvp": false,
+      "name": "Pompom",
+      "score": 475,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 4,
+      "k": 3,
+      "mvp": false,
+      "name": "ROBIN",
+      "score": 275,
+      "team": "R"
+    },
+    {
+      "a": 3,
+      "d": 5,
+      "k": 1,
+      "mvp": false,
+      "name": "BlackSaussage",
+      "score": 125,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 6,
+      "k": 2,
+      "mvp": false,
+      "name": "Woody",
+      "score": 100,
+      "team": "R"
+    }
+  ],
+  "rebels": 34,
+  "time": "21:09"
+}

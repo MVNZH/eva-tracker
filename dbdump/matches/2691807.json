@@ -1,0 +1,99 @@
+{
+  "alliance": 16,
+  "date": "2026-10-23",
+  "map": "Reef Point",
+  "players": [
+    {
+      "a": 1,
+      "d": 3,
+      "k": 12,
+      "mvp": true,
+      "name": "Rom",
+      "score": 750,
+      "team": "R"
+    },
+    {
+      "a": 4,
+      "d": 9,
+      "k": 7,
+      "mvp": false,
+      "name": "Mvn",
+      "score": 600,
+      "team": "A"
+    },
+    {
+      "a": 4,
+      "d": 6,
+      "k": 8,
+      "mvp": false,
+      "name": "ROBIN",
+      "score": 650,
+      "team": "R"
+    },
+    {
+      "a": 1,
+      "d": 9,
+      "k": 6,
+      "mvp": false,
+      "name": "Araknaar",
+      "score": 400,
+      "team": "A"
+    },
+    {
+      "a": 1,
+      "d": 5,
+      "k": 6,
+      "mvp": false,
+      "name": "Cupid",
+      "score": 525,
+      "team": "R"
+    },
+    {
+      "a": 1,
+      "d": 7,
+      "k": 3,
+      "mvp": false,
+      "name": "Mat971",
+      "score": 175,
+      "team": "A"
+    },
+    {
+      "a": 3,
+      "d": 4,
+      "k": 6,
+      "mvp": false,
+      "name": "blz",
+      "score": 475,
+      "team": "R"
+    },
+    {
+      "a": 0,
+      "d": 7,
+      "k": 3,
+      "mvp": false,
+      "name": "LeBarista",
+      "score": 175,
+      "team": "A"
+    },
+    {
+      "a": 3,
+      "d": 2,
+      "k": 7,
+      "mvp": false,
+      "name": "Avid",
+      "score": 450,
+      "team": "R"
+    },
+    {
+      "a": 1,
+      "d": 7,
+      "k": 0,
+      "mvp": false,
+      "name": "OliVx",
+      "score": 25,
+      "team": "A"
+    }
+  ],
+  "rebels": 100,
+  "time": "21:01"
+}

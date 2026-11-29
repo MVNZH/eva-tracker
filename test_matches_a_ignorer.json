@@ -1,0 +1,358 @@
+[
+ {
+  "map": "CERES",
+  "time": "04:02 PM",
+  "al": 100,
+  "re": 71,
+  "ps": [
+   {
+    "n": "CUCKMAKER",
+    "team": "A",
+    "k": 13,
+    "d": 6,
+    "a": 4,
+    "score": 750,
+    "mvp": true
+   },
+   {
+    "n": "Max",
+    "team": "R",
+    "k": 11,
+    "d": 8,
+    "a": 4,
+    "score": 725
+   },
+   {
+    "n": "Rom",
+    "team": "R",
+    "k": 12,
+    "d": 5,
+    "a": 1,
+    "score": 675
+   },
+   {
+    "n": "LeBarista",
+    "team": "A",
+    "k": 11,
+    "d": 8,
+    "a": 1,
+    "score": 600
+   },
+   {
+    "n": "Mvn",
+    "team": "R",
+    "k": 5,
+    "d": 4,
+    "a": 2,
+    "score": 425
+   },
+   {
+    "n": "JohnBob",
+    "team": "R",
+    "k": 6,
+    "d": 9,
+    "a": 2,
+    "score": 350
+   },
+   {
+    "n": "JB",
+    "team": "A",
+    "k": 5,
+    "d": 9,
+    "a": 0,
+    "score": 300
+   },
+   {
+    "n": "BlackSaussage",
+    "team": "R",
+    "k": 4,
+    "d": 9,
+    "a": 2,
+    "score": 300
+   },
+   {
+    "n": "Cyrielle",
+    "team": "A",
+    "k": 4,
+    "d": 10,
+    "a": 2,
+    "score": 275
+   },
+   {
+    "n": "HRV",
+    "team": "A",
+    "k": 4,
+    "d": 8,
+    "a": 0,
+    "score": 250
+   }
+  ]
+ },
+ {
+  "map": "ENGINE",
+  "time": "04:14 PM",
+  "al": 48,
+  "re": 100,
+  "ps": [
+   {
+    "n": "JohnBob",
+    "team": "A",
+    "k": 13,
+    "d": 5,
+    "a": 3,
+    "score": 775,
+    "mvp": true
+   },
+   {
+    "n": "Mvn",
+    "team": "R",
+    "k": 14,
+    "d": 6,
+    "a": 1,
+    "score": 750
+   },
+   {
+    "n": "Rom",
+    "team": "A",
+    "k": 12,
+    "d": 5,
+    "a": 2,
+    "score": 700
+   },
+   {
+    "n": "LeBarista",
+    "team": "A",
+    "k": 12,
+    "d": 6,
+    "a": 3,
+    "score": 700
+   },
+   {
+    "n": "CUCKMAKER",
+    "team": "R",
+    "k": 9,
+    "d": 6,
+    "a": 1,
+    "score": 500
+   },
+   {
+    "n": "JB",
+    "team": "R",
+    "k": 6,
+    "d": 8,
+    "a": 1,
+    "score": 375
+   },
+   {
+    "n": "Max",
+    "team": "A",
+    "k": 7,
+    "d": 5,
+    "a": 0,
+    "score": 350
+   },
+   {
+    "n": "HRV",
+    "team": "A",
+    "k": 4,
+    "d": 9,
+    "a": 1,
+    "score": 275
+   },
+   {
+    "n": "BlackSaussage",
+    "team": "R",
+    "k": 3,
+    "d": 8,
+    "a": 2,
+    "score": 225
+   },
+   {
+    "n": "Cyrielle",
+    "team": "R",
+    "k": 2,
+    "d": 9,
+    "a": 2,
+    "score": 150
+   }
+  ]
+ },
+ {
+  "map": "HORIZON",
+  "time": "04:26 PM",
+  "al": 100,
+  "re": 93,
+  "ps": [
+   {
+    "n": "Rom",
+    "team": "A",
+    "k": 16,
+    "d": 5,
+    "a": 2,
+    "score": 950,
+    "mvp": true
+   },
+   {
+    "n": "Mvn",
+    "team": "A",
+    "k": 12,
+    "d": 4,
+    "a": 3,
+    "score": 775
+   },
+   {
+    "n": "CUCKMAKER",
+    "team": "R",
+    "k": 14,
+    "d": 7,
+    "a": 1,
+    "score": 750
+   },
+   {
+    "n": "LeBarista",
+    "team": "R",
+    "k": 7,
+    "d": 9,
+    "a": 3,
+    "score": 475
+   },
+   {
+    "n": "JohnBob",
+    "team": "R",
+    "k": 8,
+    "d": 7,
+    "a": 2,
+    "score": 450
+   },
+   {
+    "n": "Max",
+    "team": "A",
+    "k": 6,
+    "d": 8,
+    "a": 4,
+    "score": 425
+   },
+   {
+    "n": "JB",
+    "team": "R",
+    "k": 6,
+    "d": 9,
+    "a": 2,
+    "score": 375
+   },
+   {
+    "n": "HRV",
+    "team": "A",
+    "k": 4,
+    "d": 10,
+    "a": 3,
+    "score": 275
+   },
+   {
+    "n": "BlackSaussage",
+    "team": "R",
+    "k": 4,
+    "d": 9,
+    "a": 1,
+    "score": 250
+   },
+   {
+    "n": "Cyrielle",
+    "team": "A",
+    "k": 3,
+    "d": 10,
+    "a": 0,
+    "score": 175
+   }
+  ]
+ },
+ {
+  "map": "THE CLIFF",
+  "time": "04:38 PM",
+  "al": 37,
+  "re": 100,
+  "ps": [
+   {
+    "n": "Rom",
+    "team": "A",
+    "k": 15,
+    "d": 6,
+    "a": 3,
+    "score": 925,
+    "mvp": true
+   },
+   {
+    "n": "JohnBob",
+    "team": "A",
+    "k": 13,
+    "d": 7,
+    "a": 3,
+    "score": 725
+   },
+   {
+    "n": "LeBarista",
+    "team": "A",
+    "k": 7,
+    "d": 6,
+    "a": 1,
+    "score": 450
+   },
+   {
+    "n": "Mvn",
+    "team": "A",
+    "k": 7,
+    "d": 6,
+    "a": 0,
+    "score": 400
+   },
+   {
+    "n": "CUCKMAKER",
+    "team": "R",
+    "k": 6,
+    "d": 6,
+    "a": 2,
+    "score": 400
+   },
+   {
+    "n": "Max",
+    "team": "R",
+    "k": 3,
+    "d": 9,
+    "a": 2,
+    "score": 250
+   },
+   {
+    "n": "HRV",
+    "team": "R",
+    "k": 4,
+    "d": 9,
+    "a": 1,
+    "score": 250
+   },
+   {
+    "n": "JB",
+    "team": "A",
+    "k": 4,
+    "d": 9,
+    "a": 2,
+    "score": 250
+   },
+   {
+    "n": "BlackSaussage",
+    "team": "R",
+    "k": 4,
+    "d": 9,
+    "a": 0,
+    "score": 200
+   },
+   {
+    "n": "Cyrielle",
+    "team": "R",
+    "k": 2,
+    "d": 10,
+    "a": 3,
+    "score": 175
+   }
+  ]
+ }
+]

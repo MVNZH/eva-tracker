@@ -1,0 +1,81 @@
+{
+  "alliance": 100,
+  "date": "2026-10-02",
+  "map": "The Cliff",
+  "players": [
+    {
+      "a": 1,
+      "d": 1,
+      "k": 10,
+      "mvp": true,
+      "name": "Mvn",
+      "score": 525,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 3,
+      "k": 4,
+      "mvp": false,
+      "name": "LeBarista",
+      "score": 225,
+      "team": "R"
+    },
+    {
+      "a": 1,
+      "d": 1,
+      "k": 6,
+      "mvp": false,
+      "name": "JohnBob",
+      "score": 350,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 5,
+      "k": 3,
+      "mvp": false,
+      "name": "Damnn",
+      "score": 150,
+      "team": "R"
+    },
+    {
+      "a": 1,
+      "d": 2,
+      "k": 4,
+      "mvp": false,
+      "name": "ROBIN",
+      "score": 350,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 6,
+      "k": 1,
+      "mvp": false,
+      "name": "Rom",
+      "score": 50,
+      "team": "R"
+    },
+    {
+      "a": 1,
+      "d": 4,
+      "k": 1,
+      "mvp": false,
+      "name": "Paul",
+      "score": 75,
+      "team": "A"
+    },
+    {
+      "a": 2,
+      "d": 7,
+      "k": 0,
+      "mvp": false,
+      "name": "CUCKMAKER",
+      "score": 50,
+      "team": "R"
+    }
+  ],
+  "rebels": 0,
+  "time": "21:02"
+}

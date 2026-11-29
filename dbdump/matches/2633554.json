@@ -1,0 +1,81 @@
+{
+  "alliance": 100,
+  "date": "2026-10-02",
+  "map": "Atlantis",
+  "players": [
+    {
+      "a": 2,
+      "d": 7,
+      "k": 11,
+      "mvp": true,
+      "name": "Mvn",
+      "score": 1125,
+      "team": "A"
+    },
+    {
+      "a": 2,
+      "d": 5,
+      "k": 9,
+      "mvp": false,
+      "name": "CUCKMAKER",
+      "score": 775,
+      "team": "R"
+    },
+    {
+      "a": 1,
+      "d": 10,
+      "k": 7,
+      "mvp": false,
+      "name": "Rom",
+      "score": 700,
+      "team": "R"
+    },
+    {
+      "a": 3,
+      "d": 5,
+      "k": 7,
+      "mvp": false,
+      "name": "JohnBob",
+      "score": 575,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 7,
+      "k": 8,
+      "mvp": false,
+      "name": "ROBIN",
+      "score": 450,
+      "team": "A"
+    },
+    {
+      "a": 2,
+      "d": 10,
+      "k": 4,
+      "mvp": false,
+      "name": "LeBarista",
+      "score": 300,
+      "team": "R"
+    },
+    {
+      "a": 0,
+      "d": 7,
+      "k": 3,
+      "mvp": false,
+      "name": "Paul",
+      "score": 300,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 7,
+      "k": 3,
+      "mvp": false,
+      "name": "Damnn",
+      "score": 225,
+      "team": "R"
+    }
+  ],
+  "rebels": 25,
+  "time": "21:10"
+}

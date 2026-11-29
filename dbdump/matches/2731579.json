@@ -1,0 +1,99 @@
+{
+  "alliance": 0,
+  "date": "2026-11-06",
+  "map": "Reef Point",
+  "players": [
+    {
+      "a": 1,
+      "d": 0,
+      "k": 9,
+      "mvp": true,
+      "name": "Rom",
+      "score": 600,
+      "team": "R"
+    },
+    {
+      "a": 0,
+      "d": 4,
+      "k": 3,
+      "mvp": false,
+      "name": "Woody",
+      "score": 200,
+      "team": "A"
+    },
+    {
+      "a": 2,
+      "d": 4,
+      "k": 9,
+      "mvp": false,
+      "name": "LeBarista",
+      "score": 550,
+      "team": "R"
+    },
+    {
+      "a": 1,
+      "d": 6,
+      "k": 3,
+      "mvp": false,
+      "name": "Damnn",
+      "score": 175,
+      "team": "A"
+    },
+    {
+      "a": 1,
+      "d": 3,
+      "k": 5,
+      "mvp": false,
+      "name": "Jerem",
+      "score": 350,
+      "team": "R"
+    },
+    {
+      "a": 0,
+      "d": 7,
+      "k": 3,
+      "mvp": false,
+      "name": "Franfran",
+      "score": 175,
+      "team": "A"
+    },
+    {
+      "a": 1,
+      "d": 4,
+      "k": 3,
+      "mvp": false,
+      "name": "Mae",
+      "score": 175,
+      "team": "R"
+    },
+    {
+      "a": 0,
+      "d": 7,
+      "k": 3,
+      "mvp": false,
+      "name": "Mvn",
+      "score": 150,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 2,
+      "k": 1,
+      "mvp": false,
+      "name": "JohnBob",
+      "score": 50,
+      "team": "R"
+    },
+    {
+      "a": 0,
+      "d": 5,
+      "k": 1,
+      "mvp": false,
+      "name": "MilfHunter",
+      "score": 50,
+      "team": "A"
+    }
+  ],
+  "rebels": 100,
+  "time": "19:54"
+}

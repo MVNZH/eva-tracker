@@ -1,0 +1,99 @@
+{
+  "alliance": 40,
+  "date": "2026-10-23",
+  "map": "Horizon",
+  "players": [
+    {
+      "a": 4,
+      "d": 9,
+      "k": 10,
+      "mvp": true,
+      "name": "Rom",
+      "score": 900,
+      "team": "R"
+    },
+    {
+      "a": 1,
+      "d": 9,
+      "k": 12,
+      "mvp": false,
+      "name": "Mvn",
+      "score": 850,
+      "team": "A"
+    },
+    {
+      "a": 2,
+      "d": 7,
+      "k": 13,
+      "mvp": false,
+      "name": "blz",
+      "score": 875,
+      "team": "R"
+    },
+    {
+      "a": 5,
+      "d": 13,
+      "k": 4,
+      "mvp": false,
+      "name": "Araknaar",
+      "score": 450,
+      "team": "A"
+    },
+    {
+      "a": 2,
+      "d": 4,
+      "k": 8,
+      "mvp": false,
+      "name": "ROBIN",
+      "score": 600,
+      "team": "R"
+    },
+    {
+      "a": 0,
+      "d": 9,
+      "k": 7,
+      "mvp": false,
+      "name": "LeBarista",
+      "score": 400,
+      "team": "A"
+    },
+    {
+      "a": 5,
+      "d": 6,
+      "k": 6,
+      "mvp": false,
+      "name": "Cupid",
+      "score": 525,
+      "team": "R"
+    },
+    {
+      "a": 0,
+      "d": 8,
+      "k": 5,
+      "mvp": false,
+      "name": "Mat971",
+      "score": 300,
+      "team": "A"
+    },
+    {
+      "a": 1,
+      "d": 8,
+      "k": 9,
+      "mvp": false,
+      "name": "Avid",
+      "score": 500,
+      "team": "R"
+    },
+    {
+      "a": 0,
+      "d": 9,
+      "k": 4,
+      "mvp": false,
+      "name": "OliVx",
+      "score": 225,
+      "team": "A"
+    }
+  ],
+  "rebels": 100,
+  "time": "20:55"
+}

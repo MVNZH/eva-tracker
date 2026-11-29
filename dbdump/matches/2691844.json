@@ -1,0 +1,99 @@
+{
+  "alliance": 100,
+  "date": "2026-10-23",
+  "map": "The Cliff",
+  "players": [
+    {
+      "a": 7,
+      "d": 5,
+      "k": 8,
+      "mvp": true,
+      "name": "Araknaar",
+      "score": 700,
+      "team": "A"
+    },
+    {
+      "a": 2,
+      "d": 5,
+      "k": 8,
+      "mvp": false,
+      "name": "blz",
+      "score": 475,
+      "team": "R"
+    },
+    {
+      "a": 2,
+      "d": 2,
+      "k": 11,
+      "mvp": false,
+      "name": "Mvn",
+      "score": 600,
+      "team": "A"
+    },
+    {
+      "a": 2,
+      "d": 7,
+      "k": 6,
+      "mvp": false,
+      "name": "Rom",
+      "score": 450,
+      "team": "R"
+    },
+    {
+      "a": 1,
+      "d": 5,
+      "k": 5,
+      "mvp": false,
+      "name": "OliVx",
+      "score": 275,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 3,
+      "k": 5,
+      "mvp": false,
+      "name": "Avid",
+      "score": 250,
+      "team": "R"
+    },
+    {
+      "a": 3,
+      "d": 6,
+      "k": 3,
+      "mvp": false,
+      "name": "ROBIN",
+      "score": 250,
+      "team": "R"
+    },
+    {
+      "a": 2,
+      "d": 6,
+      "k": 2,
+      "mvp": false,
+      "name": "Mat971",
+      "score": 250,
+      "team": "A"
+    },
+    {
+      "a": 0,
+      "d": 7,
+      "k": 2,
+      "mvp": false,
+      "name": "Cupid",
+      "score": 100,
+      "team": "R"
+    },
+    {
+      "a": 1,
+      "d": 6,
+      "k": 1,
+      "mvp": false,
+      "name": "LeBarista",
+      "score": 75,
+      "team": "A"
+    }
+  ],
+  "rebels": 15,
+  "time": "21:07"
+}
