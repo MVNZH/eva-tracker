@@ -1419,6 +1419,47 @@ function snakeNote(L){if(!L||!L.length)return null;let n=0,P=0,K=0,Dd=0,A=0,M=0,
   L.forEach(x=>{const tp=x.m.players.filter(q=>q.team===x.team),TK=tp.reduce((a,q)=>a+q.k,0),TD=tp.reduce((a,q)=>a+q.d,0);n++;P+=x.score;K+=x.k;Dd+=x.d;A+=x.a;M+=x.mvp?1:0;pt+=TK?Math.min(1,(x.k+x.a)/TK):0;tk+=TK;td+=TD;});
   const cl=v=>Math.max(0,Math.min(100,v)),sc={imp:cl(100*P/n/SNREF.imp),kdr:cl(100*((K/Math.max(Dd,1))/Math.max(tk/Math.max(td,1),.1))/SNREF.kdr),mvp:cl(100*M/n/SNREF.mvp),part:cl(100*pt/n/SNREF.part),ast:cl(100*A/n/SNREF.ast)};
   return {note:Object.keys(SNW).reduce((a,k)=>a+SNW[k]*sc[k],0),sc,n,P,K,D:Dd,A,M};}
+/* Cartes de visite de la journée Snake : 1 carte par joueur et par session, propres à l'onglet Snake.
+   [id, emoji, nom, description, rareté 3/2/1/0, sélection(o, ctx) -> score (plus haut = mieux placé), éligibilité] */
+const EVCARDS=[
+ ["roi","🐍","Roi Cobra","1er de la session à la Note Snake",3,o=>o.note,(o,c)=>o.rank===0],
+ ["venin","💀","Venin mortel","Le plus de kills de la session",2,o=>o.K,(o,c)=>o.K>=c.maxK&&o.K>0],
+ ["lynx","🎯","Œil du serpent","Le meilleur K/D de la session",2,o=>o.kd,(o,c)=>o.kd>=1.3],
+ ["porte","🦸","Porte-équipe","La plus grosse part des éliminations de son équipe",2,o=>o.part,(o,c)=>o.part>=0.35],
+ ["chaud","🔥","Coup de chaud","Le meilleur match de la session",2,o=>o.best,(o,c)=>o.best>=c.maxBest&&o.best>0],
+ ["ange","🤝","Ange gardien","Le plus d’assists de la session",1,o=>o.A,(o,c)=>o.A>=2],
+ ["mur","🧱","Increvable","Le moins de morts par match",1,o=>-o.D/o.n,(o,c)=>o.D/o.n<=5],
+ ["regulier","⚖️","Métronome","Le score le plus régulier d’un match à l’autre",1,o=>-o.sd,(o,c)=>o.n>=2&&o.avg>=300],
+ ["mamba","🐍","Mamba noir","Dans le top 3 de la session",1,o=>o.note,(o,c)=>o.rank<=2],
+ ["soldat","🪖","Soldat fiable","Une session solide, dans la moyenne du groupe",1,o=>o.note,(o,c)=>o.rank<c.N-3],
+ ["patate","🥔","Patate tiède","Le plus de morts par match",0,o=>o.D/o.n,(o,c)=>o.rank>=c.N-4],
+ ["touriste","📸","Touriste en VR","Le moins de kills par match : on visite, on ne tire pas",0,o=>-o.K/o.n,(o,c)=>o.rank>=c.N-4],
+ ["aveugle","🙈","Tireur aveugle","Le plus petit K/D de la session",0,o=>-o.kd,(o,c)=>o.rank>=c.N-4],
+ ["escargot","🐌","Escargot","Le moins de points par match",0,o=>-o.avg,(o,c)=>o.rank>=c.N-4],
+ ["passager","🎒","Passager clandestin","Des victoires… mais grâce aux copains",0,o=>o.wins-o.note/25,(o,c)=>o.rank>=c.N-4&&o.wins>0],
+ ["doudou","🧸","Doudou de l’équipe","On l’aime quand même",0,o=>-o.note,(o,c)=>true],
+ ["renfort","🧭","Renfort de choc","Toujours là quand il faut",1,o=>o.note,(o,c)=>false],
+ ["plante","🪴","Plante verte","Présent sur la carte… vraiment présent",0,o=>-o.note,(o,c)=>false]];
+const EVCMAP=Object.fromEntries(EVCARDS.map(c=>[c[0],c]));
+function eventCards(D,si){
+  const prev=si>0?eventCards(D,si-1):{};
+  // si = 0 ou 1 : cartes attribuées à la fin de la session si
+  const ov=(EVENT.cardOverride||{})["s"+(si+1)]||{};
+  const L=EVENT.roster.map(name=>{const S=D.st[name].s[si];const sn=snakeNote(S);if(!sn)return null;const sc=S.map(x=>x.score),avg=sc.reduce((a,b)=>a+b,0)/sc.length;
+    const pt=S.reduce((a,x)=>{const tk=x.m.players.filter(q=>q.team===x.team).reduce((u,q)=>u+q.k,0);return a+(tk?(x.k+x.a)/tk:0);},0)/S.length;
+    return {name,note:sn.note,n:sn.n,K:sn.K,D:sn.D,A:sn.A,kd:sn.K/Math.max(sn.D,1),part:pt,avg,best:Math.max(...sc),sd:Math.sqrt(sc.reduce((a,v)=>a+(v-avg)**2,0)/sc.length),wins:S.filter(x=>x.won).length};}).filter(Boolean);
+  if(!L.length)return {};
+  L.sort((a,b)=>b.note-a.note);L.forEach((o,i)=>o.rank=i);
+  const c={N:L.length,maxK:Math.max(...L.map(o=>o.K)),maxBest:Math.max(...L.map(o=>o.best))},out={},used=new Set();
+  Object.entries(ov).forEach(([n,id])=>{if(EVCMAP[id]&&L.some(o=>o.name===n)){out[n]=id;used.add(id);}});
+  // les cartes sont distribuées dans l'ordre du pool : les meilleures d'abord, une carte différente par joueur
+  for(const cd of EVCARDS){if(used.has(cd[0]))continue;const cand=L.filter(o=>!out[o.name]&&cd[6](o,c)).sort((a,b)=>cd[5](b)-cd[5](a));
+    // à la session 2, on évite de redonner la même carte au même joueur
+    const pick=cand.find(o=>prev[o.name]!==cd[0])||null;
+    if(pick&&cd[0]!=="doudou"){out[pick.name]=cd[0];used.add(cd[0]);}}
+  L.forEach(o=>{if(!out[o.name]){const A=o.rank<c.N-4?["soldat","renfort"]:["doudou","plante"];out[o.name]=A.find(x=>prev[o.name]!==x)||A[0];}});
+  return out;}
+function evCardChip(id,si){const c=EVCMAP[id];if(!c)return "";const r=c[4];return `<span class="cvis cperm cr${r}" style="--cc:${CRAR[r].c};cursor:help" title="${esc(c[2])} (session ${si+1}) : ${esc(c[3])}">${c[1]} ${esc(c[2])}</span>`;}
 function snakeTable(D){
   const R=EVENT.roster.map(name=>{const o=D.st[name];const all=snakeNote([...o.s[0],...o.s[1]]),s1=snakeNote(o.s[0]);return {name,all,s1,p:C.pl[name]};});
   R.sort((a,b)=>(b.all?b.all.note:-1)-(a.all?a.all.note:-1)||a.name.localeCompare(b.name));return R;}
@@ -1485,6 +1526,9 @@ function eventHTML(){
      return `<div class="evbox"><h3>Hauts faits de la session ${A.si+1}</h3><div class="evaw">${A.list.map(({id,name})=>`<div class="evawi ${BMAP[id][4]==="ET"?"t":""}">${bdg(id)}<div><small>${esc(BMAP[id][2])}</small><b>${esc(name)}</b></div></div>`).join("")}</div></div>`;})()}
    ${(()=>{const S=[sessionSummary(D,0),sessionSummary(D,1)];if(!S[0]&&!S[1])return "";const cur=state.evSum!=null?state.evSum:(S[1]?1:0);
      return `<div class="evbox"><h3>Résumé de la session ${cur+1}</h3>${S[1]&&S[0]?`<div class="seg" style="margin-bottom:8px">${[0,1].map(i=>`<button data-evs="${i}" aria-pressed="${cur===i}">Session ${i+1}</button>`).join("")}</div>`:""}${S[cur]||S[0]}</div>`;})()}
+   ${(()=>{const si=D.done[1]?1:D.done[0]?0:-1;if(si<0)return `<div class="evbox"><h3>Cartes de visite du jour</h3><p class="muted small" style="margin:0">Remises à zéro pour la journée. Une carte par joueur à la fin de chaque session : légendaire pour le meilleur, épiques et rares pour les beaux exploits, trolls pour les autres 🥔. Elles ne s’affichent que dans l’onglet Snake.</p></div>`;
+     const cs=eventCards(D,si),ord=Object.entries(cs).sort((a,b)=>EVCMAP[b[1]][4]-EVCMAP[a[1]][4]);
+     return `<div class="evbox"><h3>Cartes de visite · session ${si+1}</h3><div class="evaw">${ord.map(([n,id])=>`<div class="evawi ${EVCMAP[id][4]===0?"t":""}"><div><small>${evCardChip(id,si)}</small><b>${nm(n)}</b><span class="muted small" style="display:block">${esc(EVCMAP[id][3])}</span></div></div>`).join("")}</div></div>`;})()}
    <div class="evgrid">
     <div class="evbox"><h3>Podium du jour</h3>${podium}</div>
     <div class="evbox"><h3>Coupe des équipes</h3>${cup}</div>
@@ -1516,14 +1560,14 @@ function renderBoard(){
   const moveOf=(p,i)=>{const k=before.indexOf(p.name);return k<0?null:k-i;};
   const snake=state.filter==="snake"&&EVENT.on;
   let snakeRows="";
-  if(snake){const D=eventData(),T=snakeTable(D);
+  if(snake){const D=eventData(),T=snakeTable(D),evC=[D.done[0]?eventCards(D,0):{},D.done[1]?eventCards(D,1):{}];
     snakeRows=T.map((r,i)=>{const p=r.p,a=r.all,sk=p?skAttr(p):{cls:"",st:""},slug_=p?p.slug:slug(r.name);
       const B=p?(p.evBadges||[]):[],Tr=p?p.evTroll:null;
       const dlt=D.done[1]&&a&&r.s1?a.note-r.s1.note:null;
       return `<button class="row ${i===0&&a?"top1":""} ${sk.cls} ${V.me===slug_?"me":""}" style="${sk.st}" data-p="${esc(slug_)}" ${V.me===slug_?'id="merow"':""}>
       <div class="pos">${a?i+1:"–"}</div>
       <div class="who"><div class="nm nmf">${p?embHTML(p):""}<span class="nmt">${V.me===slug_?'<span class="metag">Toi</span>':""}${esc(r.name)}</span>${B.length||Tr?`<span class="bdgs">${B.slice(0,2).map(b=>bdg(b.id)).join("")}${Tr?bdg(Tr,"trl"):""}</span>`:""}</div>
-        ${p&&p.prog&&(p.prog.card||p.prog.title||p.prog.baby)?`<div class="cardsl">${cardChip(p)}</div>`:""}
+        ${(()=>{const c1=D.done[0]?evC[0][r.name]:null,c2=D.done[1]?evC[1][r.name]:null;return c1||c2?`<div class="cardsl">${c1?evCardChip(c1,0):""}${c2?evCardChip(c2,1):""}</div>`:"";})()}
         <div class="sub stl">${a?`<span class="st">${a.n} matchs</span> <span class="st">· ${fmt(a.P/a.n)} pts/match</span> <span class="st">· K/D ${fmt(a.K/Math.max(a.D,1),2)}</span> <span class="st">· ${a.A} assists</span> <span class="st">· ${a.M} MVP</span>`:"En attente du premier match"}</div>
         <div class="meter"><i style="width:${a?Math.max(2,Math.min(100,a.note)):0}%"></i></div></div>
       <div class="spark"><span class="muted small">${r.s1?"S1 "+fmt(r.s1.note,1):"–"}</span></div>
