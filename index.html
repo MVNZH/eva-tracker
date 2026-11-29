@@ -421,7 +421,7 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
 .evp .m{font-size:20px}.evp.p0{order:2;padding-top:14px;border:1px solid var(--gold)}.evp.p1{order:1}.evp.p2{order:3}
 .evrest{margin:8px 0 0;padding-left:22px;font-size:12px;color:var(--muted)}.evrest li span{float:right}
 .evct{display:flex;justify-content:space-between;font-weight:700;font-size:13px}.evct b{color:var(--gold)}
-.evbar{height:10px;border-radius:5px;background:#8B5A2B;margin:6px 0;overflow:hidden}.evbar i{display:block;height:100%;background:#3DD68C;transition:width .6s}
+.evbar{height:10px;border-radius:5px;background:#1E2B22;box-shadow:inset 0 0 0 1px #3DD68C;margin:6px 0;overflow:hidden}.evbar i{display:block;height:100%;background:#F2C14E;transition:width .6s}
 .evcm{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;color:var(--muted)}.evcm span:last-child{text-align:right}
 .evduels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
 .evduel{background:var(--panel2);border-radius:8px;padding:8px}.evdt{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--gold)}
@@ -1272,7 +1272,7 @@ const EVENT={on:true,id:"snake-2026-11-30",title:"Opération Snake",sub:"Journé
   sessions:[{n:1,start:"15:50",end:"16:50"},{n:2,start:"17:10",end:"18:10"}],split:"17:00",
   roster:["Rom","Mvn","JohnBob","CUCKMAKER","LeBarista","Max","HRV","JB","BlackSaussage","Cyrielle"],
   duels:[["Rom","Mvn","Le choc des titans"],["JohnBob","CUCKMAKER","Le duel des outsiders"],["LeBarista","Max","Le Barista contre Babar"],["HRV","JB","Le duel de l’ombre"],["BlackSaussage","Cyrielle","Le duel des bébés 👶"]],
-  teams:["Cobras","Mangoustes"]};
+  teams:["Cobras","Mambas"]};
 function parisNow(){const d=window.__now?new Date(window.__now):new Date();const f=new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d);const g=t=>f.find(x=>x.type===t).value;return {date:`${g("year")}-${g("month")}-${g("day")}`,time:`${g("hour")==="24"?"00":g("hour")}:${g("minute")}`};}
 const tmin=t=>{const [h,m]=t.split(":").map(Number);return h*60+m;};
 function eventData(){
@@ -1372,7 +1372,7 @@ function eventHTML(){
       ${s1.length%2?`<p class="muted small" style="margin:6px 0 0">${esc(s1[s1.length-1].name)} n’a pas d’adversaire : joueur nombre impair, il défie le serpent en personne.</p>`:""}`;}
   // coupe des équipes
   const T=eventTeams(),tp=T.map(L=>L.reduce((a,n)=>a+(D.st[n]?D.st[n].all.P:0),0)),tot=Math.max(tp[0]+tp[1],1);
-  const cup=`<div class="evcup"><div class="evct"><span>🐍 ${EVENT.teams[0]} <b>${fmt(tp[0])}</b></span><span><b>${fmt(tp[1])}</b> ${EVENT.teams[1]} 🦡</span></div>
+  const cup=`<div class="evcup"><div class="evct"><span>🐍 ${EVENT.teams[0]} <b>${fmt(tp[0])}</b></span><span><b>${fmt(tp[1])}</b> ${EVENT.teams[1]} 🐍</span></div>
     <div class="evbar"><i style="width:${any?100*tp[0]/tot:50}%"></i></div>
     <div class="evcm"><span>${T[0].map(esc).join(", ")}</span><span>${T[1].map(esc).join(", ")}</span></div></div>`;
   // trophées
