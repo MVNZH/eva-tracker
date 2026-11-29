@@ -422,6 +422,9 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
 .evrest{margin:8px 0 0;padding-left:22px;font-size:12px;color:var(--muted)}.evrest li span{float:right}
 .evct{display:flex;justify-content:space-between;font-weight:700;font-size:13px}.evct b{color:var(--gold)}
 .evbar{height:10px;border-radius:5px;background:#1E2B22;box-shadow:inset 0 0 0 1px #3DD68C;margin:6px 0;overflow:hidden}.evbar i{display:block;height:100%;background:#F2C14E;transition:width .6s}
+.evgenbtn{width:100%;margin-top:8px;font-size:13px}
+.evgen{display:grid;gap:6px;margin-top:8px}.evgm{background:var(--panel2);border-radius:8px;padding:8px}.evgt{font:800 12px var(--display);letter-spacing:.6px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.evgr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}.evgr .small{font-size:12px;margin-top:2px}.evgr>div:last-child{text-align:right}
 .evcm{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;color:var(--muted)}.evcm span:last-child{text-align:right}
 .evduels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
 .evduel{background:var(--panel2);border-radius:8px;padding:8px}.evdt{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--gold)}
@@ -1342,6 +1345,20 @@ function applyEventBadges(){
   const A=eventAwards();C.evAwards=A;
   A.list.forEach(({id,name})=>{const p=C.pl[name];if(!p)return;if(BMAP[id][4]==="ET"){if(!p.evTroll)p.evTroll=id;}else p.evBadges.push({id,count:1,last:0});});
 }
+function evSplits(){ // les répartitions les plus équilibrées (débutants répartis), pour le générateur
+  const pl=EVENT.roster.map(n=>C.pl[n]).filter(Boolean).map(p=>({name:p.name,note:p.note})),n=pl.length,half=Math.floor(n/2),tot=pl.reduce((a,b)=>a+b.note,0),begs=pl.filter(p=>p.note<25).length,out=[];
+  const rec=(st,acc)=>{if(acc.length===half){const A=acc.map(i=>pl[i]),B=pl.filter((_,i)=>!acc.includes(i));const ba=A.filter(p=>p.note<25).length;if(begs>=2&&Math.abs(ba-(begs-ba))>1)return;
+      const sa=A.reduce((a,b)=>a+b.note,0);out.push({A,B,sa,sb:tot-sa,diff:Math.abs(2*sa-tot)});return;}for(let i=st;i<n;i++){acc.push(i);rec(i+1,acc);acc.pop();}};
+  rec(1,[]);return out.sort((a,b)=>a.diff-b.diff).slice(0,10);
+}
+function evGenerate(){const S=evSplits();if(!S.length)return null;const i=Math.floor(Math.random()*Math.min(S.length,6));let j;do{j=Math.floor(Math.random()*Math.min(S.length,8));}while(j===i&&S.length>1);return [S[i],S[j]];}
+function evGenHTML(){
+  const G=state.evGen;if(!G)return "";
+  return `<div class="evgen">${G.map((g,k)=>`<div class="evgm"><div class="evgt">Match ${k+1}</div>
+    <div class="evgr"><div><b>🐍 ${EVENT.teams[0]}</b> <span class="muted small">${fmt(g.sa)} pts</span><div class="small">${g.A.map(p=>esc(p.name)).join(", ")}</div></div>
+    <div><b>${EVENT.teams[1]} 🐍</b> <span class="muted small">${fmt(g.sb)} pts</span><div class="small">${g.B.map(p=>esc(p.name)).join(", ")}</div></div></div>
+    <div class="muted small">Écart : ${fmt(Math.abs(g.sa-g.sb),1)} pt${Math.abs(g.sa-g.sb)>=2?"s":""} de note</div></div>`).join("")}</div>`;
+}
 function eventTeams(){const pl=EVENT.roster.map(n=>C.pl[n]).filter(Boolean).map(p=>({name:p.name,note:p.note}));const b=splitTeams(pl,true)[0];return b?[b.A.map(p=>p.name),b.B.map(p=>p.name)]:[[],[]];}
 function eventPhase(){const n=parisNow(),t=tmin(n.time);if(n.date<EVENT.date)return {k:"avant"};if(n.date>EVENT.date)return {k:"fini"};
   const S=EVENT.sessions;if(t<tmin(S[0].start))return {k:"bientot",s:S[0],min:tmin(S[0].start)-t};if(t<tmin(S[0].end))return {k:"enjeu",s:S[0]};
@@ -1374,7 +1391,8 @@ function eventHTML(){
   const T=eventTeams(),tp=T.map(L=>L.reduce((a,n)=>a+(D.st[n]?D.st[n].all.P:0),0)),tot=Math.max(tp[0]+tp[1],1);
   const cup=`<div class="evcup"><div class="evct"><span>🐍 ${EVENT.teams[0]} <b>${fmt(tp[0])}</b></span><span><b>${fmt(tp[1])}</b> ${EVENT.teams[1]} 🐍</span></div>
     <div class="evbar"><i style="width:${any?100*tp[0]/tot:50}%"></i></div>
-    <div class="evcm"><span>${T[0].map(esc).join(", ")}</span><span>${T[1].map(esc).join(", ")}</span></div></div>`;
+    <div class="evcm"><span>${T[0].map(esc).join(", ")}</span><span>${T[1].map(esc).join(", ")}</span></div></div>
+    <button class="btn ghost evgenbtn" id="evgen">🎲 ${state.evGen?"Générer d’autres équipes":"Générer les équipes (match 1 et match 2)"}</button>${evGenHTML()}`;
   // trophées
   const el=players.filter(o=>o.all.n>=2);let troph="";
   if(el.length){const top=(f,dir=1)=>el.slice().sort((a,b)=>dir*(f(b)-f(a)))[0];
@@ -1466,6 +1484,7 @@ function renderBoard(){
   document.getElementById("openF").onclick=openDrawer;
   document.getElementById("animTog").onclick=()=>{animOn=!animOn;try{localStorage.setItem("eva-anim",animOn?"on":"off");}catch(e){}const s=document.querySelector(".shot");if(s)s.remove();startSnakeAnim();render();};
   eventConfetti();
+  const eg=document.getElementById("evgen");if(eg)eg.onclick=()=>{state.evGen=evGenerate();const y=scrollY;render();scrollTo(0,y);};
   $app.querySelectorAll("[data-evs]").forEach(b=>b.onclick=()=>{state.evSum=+b.dataset.evs;const y=scrollY;render();scrollTo(0,y);});
   const et=document.getElementById("evtog");if(et)et.onclick=()=>{try{const m=localStorage.getItem("eva-ev-min")==="1";localStorage.setItem("eva-ev-min",m?"0":"1");}catch(e){}render();};
   const fm=document.getElementById("findme");if(fm)fm.onclick=()=>{const r=document.getElementById("merow");if(r){r.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});r.focus({preventScroll:true});}};
