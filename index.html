@@ -23,7 +23,7 @@
 <title>EVA Battle Arena Tracker</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: sticky top bar with tabs, single centered column (max 980px), cards stack on phone. Flat colours only (no gradients/blur) so it renders the same everywhere. */
 :root{
@@ -464,13 +464,50 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
   .stl .st{white-space:nowrap}
   .emb{width:19px;height:19px;font-size:11px;margin-right:4px;border-width:1.5px}.bdgs .bdg:not(.trl):nth-child(n+2){display:none}.bdgs .bdg.trl{display:inline-block}.cgrid{grid-template-columns:1fr}.row .lvl{font-size:9px;padding:1px 2px}.sktrack{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}}
 @media (prefers-reduced-motion:no-preference){.row,.card,.pick{transition:background .15s,border-color .15s}}
+
+/* === En-tête « tableau de stade » === */
+header.hero{position:relative;top:auto;background:linear-gradient(115deg,var(--panel) 0 56%,#1C2650 56% 61%,var(--gold) 61% 61.6%,#16204A 61.6%);border-bottom:0}
+header.hero .hbar{padding-block:18px 14px}
+header.hero .toprow{align-items:center;gap:16px}
+header.hero .brand{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+header.hero h1{font:400 64px/0.92 Anton,Impact,"Arial Narrow",sans-serif;font-style:italic;transform:skew(-8deg);transform-origin:left bottom;color:#fff;text-transform:uppercase;letter-spacing:.5px;margin:0}
+header.hero h1 b{color:var(--gold);font-weight:400}
+header.hero h1 small{display:block;font:italic 700 14px var(--body);letter-spacing:5px;color:var(--muted);margin-top:8px;text-transform:uppercase}
+header.hero .formula{flex:none;display:inline-flex;align-items:center;gap:6px;max-width:none;padding:0;margin:0;font:600 11px var(--body);color:var(--muted);text-decoration:none;flex-wrap:nowrap}
+header.hero .formula:hover{color:var(--fg)}
+header.hero .formula b{color:var(--gold)}header.hero .formula b.c2{color:#5B8CFF}header.hero .formula b.c3{color:#3DDC97}
+.don{width:20px;height:20px;border-radius:50%;flex:none;background:conic-gradient(var(--gold) 0 60%,#5B8CFF 60% 95%,#3DDC97 95%)}
+.sb{display:flex;gap:6px;flex:none}
+.sb div{background:#0B1020;border:1px solid #2B3A6A;border-radius:6px;padding:7px 12px 6px;text-align:center;min-width:72px}
+.sb b{display:block;font:400 34px/1 Anton,Impact,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.sb span{display:block;margin-top:3px;font:700 9.5px var(--body);letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+header.hero .evtab{top:-18px;color:#0B1020;background:var(--gold);border-color:var(--gold)}header.hero .evtab:hover,header.hero .evtab[aria-current=page]{background:#FFD866}
+.navbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line);border-top:1px solid #2B3A6A}
+.nbin{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:4px}
+@media (max-width:720px){
+  header.hero{background:linear-gradient(160deg,var(--panel) 0 68%,var(--gold) 68% 68.8%,#16204A 68.8%)}
+  header.hero .hbar{padding-block:12px 14px}
+  header.hero .toprow{flex-direction:column;align-items:flex-start;gap:12px}
+  header.hero h1{font-size:40px}
+  header.hero h1 small{font-size:11px;letter-spacing:3.5px;margin-top:6px}
+  header.hero .formula{font-size:10.5px}
+  header.hero .evtab{position:static;border-radius:6px;align-self:flex-start}
+  .sb div{min-width:0;padding:5px 9px 4px}.sb b{font-size:26px}.sb span{font-size:8.5px}
+  .navbar{position:static;border:0}.nbin{padding:0}
+}
+@media (max-width:380px){header.hero h1{font-size:34px}header.hero .formula{flex-wrap:wrap;font-size:10px}}
 </style>
 
-<header>
+<header class="hero">
   <div class="hbar">
-    <div class="toprow"><a class="evtab" href="#evenements" onclick="if(location.hash==='#evenements'){event.preventDefault();window.__evReset&&window.__evReset();}" title="Événements passés : Opération Snake">🐍 Événements</a><div class="brand"><h1>EVA <b>Battle Arena</b> Tracker</h1><span class="meta" id="meta">Chargement des matchs…</span></div>
-      <a class="formula" href="#methode" title="Comment la note sur 100 est calculée" aria-label="Calcul de la note : individuel 60 % (Impact 22 %, K/D relatif 20 %, Forme 10 %, MVP 8 %), collectif 35 % (Participation dans l’équipe 20 %, Assists 15 %), Évolution 5 %">
-        <span class="fl">Note /100 =</span><span>Impact <b>22%</b></span><span>K/D relatif <b>20%</b></span><span>Participation équipe <b>20%</b></span><span>Assists <b>15%</b></span><span>Forme <b>10%</b></span><span>MVP <b>8%</b></span><span>Évolution <b>5%</b></span></a></div>
+    <div class="toprow"><a class="evtab" href="#evenements" onclick="if(location.hash==='#evenements'){event.preventDefault();window.__evReset&&window.__evReset();}" title="Événements passés : Opération Snake">🐍 Événements</a>
+      <div class="brand"><h1><span class="t1">EVA <b>Battle Arena</b></span><small>Tracker · Saison 1</small></h1>
+        <a class="formula" href="#methode" title="Comment la note sur 100 est calculée" aria-label="Calcul de la note : individuel 60 % (Impact 22 %, K/D relatif 20 %, Forme 10 %, MVP 8 %), collectif 35 % (Participation dans l’équipe 20 %, Assists 15 %), Évolution 5 %"><i class="don" aria-hidden="true"></i>Note /100 : <b>60</b> indiv · <b class="c2">35</b> collectif · <b class="c3">5</b> évol. ⓘ</a></div>
+      <div class="sb" id="meta" aria-live="polite"><div><b>–</b><span>Matchs</span></div><div><b>–</b><span>Sessions</span></div><div><b>–</b><span>Joueurs</span></div></div>
+    </div>
+  </div>
+</header>
+<div class="navbar"><div class="nbin">
     <nav aria-label="Sections">
       <a href="#classement" data-v="classement"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21V11M16 21V7M12 21V3M4 21h16"/></svg><span>Classement</span></a>
       <a href="#sessions" data-v="sessions"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Sessions</span></a>
@@ -478,8 +515,7 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
       <a href="#equipes" data-v="equipes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 1 0 0-6M21 20a6 6 0 0 0-4-5.6"/></svg><span>Équipes</span></a>
       <a href="#mafiche" data-v="mafiche"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Ma fiche</span></a>
     </nav>
-  </div>
-</header>
+</div></div>
 
 <div class="ticker" id="ticker" hidden></div>
 <main class="wrap" id="app">
@@ -677,7 +713,7 @@ function render(){
   setNav();
   if(!state.loaded.m||!state.loaded.p){$app.innerHTML=`<div class="empty">${state.error?esc(state.error):"Chargement des matchs…"}</div>`;return;}
   compute();
-  document.getElementById("meta").textContent=C.N?`${C.sorted.length} matchs · ${C.N} sessions · mis à jour le ${window.EVA_DATA?window.EVA_DATA.updated:""}`:"Aucun match enregistré";
+  {const mt=document.getElementById("meta");if(mt){const np=C.ranked?C.ranked.length:0;mt.innerHTML=`<div><b>${C.sorted.length}</b><span>Match${C.sorted.length>1?"s":""}</span></div><div><b>${C.N}</b><span>Session${C.N>1?"s":""}</span></div><div><b>${np}</b><span>Joueur${np>1?"s":""}</span></div>`;mt.title=C.N?"Mis à jour le "+(window.EVA_DATA?window.EVA_DATA.updated:"")+" · dernière session : "+C.sessions[C.N-1].label:"Aucun match enregistré";}}
   const v=state.view;
   hidePop();
   if(EVENT.on&&!EVENT.closed&&V.evSeen!==EVENT.id){V.evSeen=EVENT.id;state.filter="snake";V.mode="snake";saveV();}
