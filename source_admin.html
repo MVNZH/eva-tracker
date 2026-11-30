@@ -1584,6 +1584,7 @@ function renderBoard(){
   if(V.seen!==lastLab){V.seen=lastLab;const f=EVENT.on&&!EVENT.closed?"snake":"last";state.filter=f;V.mode=f;state.ddOpen=false;saveV();}
   if(EVENT.on&&!EVENT.closed&&V.evSeen!==EVENT.id){V.evSeen=EVENT.id;state.filter="snake";V.mode="snake";saveV();}
   if(state.filter==="snake"&&(!EVENT.on||(EVENT.closed&&!state.evPage)))state.filter="last";
+  if(state.evPage)state.filter="snake";
   const roster=new Set(EVENT.roster);
   const list=C.ranked.filter(p=>(state.filter==="snake"?roster.has(p.name):state.filter==="last"?p.playedLast:state.filter!=="custom"||mine.has(p.name))&&(!period||p.n>0));
   const before=list.filter(p=>p.prevNote!=null).slice().sort((a,b)=>b.prevNote-a.prevNote).map(p=>p.name);
