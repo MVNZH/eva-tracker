@@ -19,7 +19,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
 .hbar{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 0;display:flex;flex-direction:column;gap:8px}
-.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:nowrap}
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:nowrap;position:relative}
+.toprow .formula{margin-top:18px}
+.evtab{position:absolute;top:-6px;right:0;z-index:2;font:700 11px var(--body);color:var(--gold);background:var(--panel2);border:1px solid #5A4A1A;border-radius:0 0 8px 8px;padding:3px 9px;text-decoration:none}.evtab:hover,.evtab[aria-current=page]{background:#3A3116}
 .toprow .brand{flex:1 1 280px;min-width:0;flex-direction:column;align-items:flex-start;gap:2px}
 .formula{flex:0 1 430px;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:430px;padding-top:4px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:600}
 .formula span{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
@@ -444,7 +446,7 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
 
 <header>
   <div class="hbar">
-    <div class="toprow"><div class="brand"><h1>EVA <b>Battle Arena</b> Tracker</h1><span class="meta" id="meta">Chargement des matchs…</span></div>
+    <div class="toprow"><a class="evtab" href="#evenements" title="Événements passés : Opération Snake">🐍 Événements</a><div class="brand"><h1>EVA <b>Battle Arena</b> Tracker</h1><span class="meta" id="meta">Chargement des matchs…</span></div>
       <a class="formula" href="#methode" title="Comment la note sur 100 est calculée" aria-label="Calcul de la note : individuel 60 % (Impact 22 %, K/D relatif 20 %, Forme 10 %, MVP 8 %), collectif 35 % (Participation dans l’équipe 20 %, Assists 15 %), Évolution 5 %">
         <span class="fl">Note /100 =</span><span>Impact <b>22%</b></span><span>K/D relatif <b>20%</b></span><span>Participation équipe <b>20%</b></span><span>Assists <b>15%</b></span><span>Forme <b>10%</b></span><span>MVP <b>8%</b></span><span>Évolution <b>5%</b></span></a></div>
     <nav aria-label="Sections">
@@ -632,6 +634,7 @@ function route(){
   if(rq){state.hashReq={slug:rq[1],card:rq[2]};state.view="gerer";}
   else if(h.startsWith("joueur-")){state.view="joueur";state.player=h.slice(7);}
   else if(h==="sessions-snake"){state.view="sessions";state.sesSnake=true;}
+  else if(h==="evenements"){state.view="evenements";}
   else if(h.startsWith("session-")){state.view="session";state.arg=+h.slice(8);}
   else if(h.startsWith("match-")){state.view="match";state.arg=h.slice(6);}
   else if(["classement","sessions","defis","equipes","methode","gerer","mafiche"].includes(h)){state.view=h;if(h==="sessions"||h==="classement")state.sesSnake=false;}
@@ -655,7 +658,7 @@ function render(){
   document.getElementById("meta").textContent=C.N?`${C.sorted.length} matchs · ${C.N} sessions · dernière : ${C.sessions[C.N-1].label}`:"Aucun match enregistré";
   const v=state.view;
   hidePop();
-  if(EVENT.on&&V.evSeen!==EVENT.id){V.evSeen=EVENT.id;state.filter="snake";V.mode="snake";saveV();}
+  if(EVENT.on&&!EVENT.closed&&V.evSeen!==EVENT.id){V.evSeen=EVENT.id;state.filter="snake";V.mode="snake";saveV();}
   renderTicker(v);
   setTimeout(gcTrack,0);
   if(!C.sorted.length&&v!=="gerer"){$app.innerHTML=`<div class="empty"><h2>Aucun match pour l’instant</h2><p>Envoie tes scoreboards à Claude ou ajoute un match dans l’onglet Gérer : le classement se remplit tout seul.</p></div>`;return;}
@@ -669,6 +672,7 @@ function render(){
   else if(v==="defis") renderChallenges();
   else if(v==="equipes") renderTeams();
   else if(v==="methode") renderMethod();
+  else if(v==="evenements"){state.evPage=true;state.filter="snake";try{renderBoard();}finally{state.evPage=false;}}
   else if(v==="gerer"){renderAdmin();if(state.scrollImp){state.scrollImp=false;setTimeout(()=>{const e=document.getElementById("imp");if(e)e.scrollIntoView({block:"start"});},50);}}
   updReqBadge();
   askWho();
@@ -1309,7 +1313,7 @@ const EVENT={on:true,id:"snake-2026-11-30",title:"Opération Snake",sub:"Journé
   sessions:[{n:1,start:"15:50",end:"16:50"},{n:2,start:"17:10",end:"18:10"}],split:"17:00",
   roster:["Rom","Mvn","JohnBob","CUCKMAKER","LeBarista","Max","HRV","JB","BlackSaussage","Cyrielle"],
   duels:[["Rom","Mvn","Le choc des titans"],["JohnBob","CUCKMAKER","Le duel des outsiders"],["LeBarista","Max","Le Barista contre Babar"],["HRV","JB","Le duel de l’ombre"],["BlackSaussage","Cyrielle","Le duel des bébés 👶"]],
-  teams:["Cobras","Mambas"],single:true,fixedTeams:null}; // fixedTeams : [[...Cobras],[...Mambas]] quand les équipes officielles sont connues
+  teams:["Cobras","Mambas"],single:true,closed:true,fixedTeams:null}; // fixedTeams : [[...Cobras],[...Mambas]] quand les équipes officielles sont connues
 function parisNow(){const d=window.__now?new Date(window.__now):new Date();const f=new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d);const g=t=>f.find(x=>x.type===t).value;return {date:`${g("year")}-${g("month")}-${g("day")}`,time:`${g("hour")==="24"?"00":g("hour")}:${g("minute")}`};}
 const tmin=t=>{const [h,m]=t.split(":").map(Number);return h*60+m;};
 function eventData(){
@@ -1577,9 +1581,9 @@ function renderBoard(){
   const period=C.from>0||C.to<C.N0-1;
   // après chaque nouvelle session, on revient sur « Dernière session »
   const lastLab=C.sessions[C.N-1].label;
-  if(V.seen!==lastLab){V.seen=lastLab;const f=EVENT.on?"snake":"last";state.filter=f;V.mode=f;state.ddOpen=false;saveV();}
-  if(EVENT.on&&V.evSeen!==EVENT.id){V.evSeen=EVENT.id;state.filter="snake";V.mode="snake";saveV();}
-  if(state.filter==="snake"&&!EVENT.on)state.filter="last";
+  if(V.seen!==lastLab){V.seen=lastLab;const f=EVENT.on&&!EVENT.closed?"snake":"last";state.filter=f;V.mode=f;state.ddOpen=false;saveV();}
+  if(EVENT.on&&!EVENT.closed&&V.evSeen!==EVENT.id){V.evSeen=EVENT.id;state.filter="snake";V.mode="snake";saveV();}
+  if(state.filter==="snake"&&(!EVENT.on||(EVENT.closed&&!state.evPage)))state.filter="last";
   const roster=new Set(EVENT.roster);
   const list=C.ranked.filter(p=>(state.filter==="snake"?roster.has(p.name):state.filter==="last"?p.playedLast:state.filter!=="custom"||mine.has(p.name))&&(!period||p.n>0));
   const before=list.filter(p=>p.prevNote!=null).slice().sort((a,b)=>b.prevNote-a.prevNote).map(p=>p.name);
@@ -1610,16 +1614,16 @@ function renderBoard(){
     <div class="note">${fmt(p.note)}</div></button>`;}).join("");
   const chartPlayers=list.filter(p=>p.series.length>1).slice(0,10);
   $app.innerHTML=`
-  <div class="tools"><div class="ttlrow"><h2 style="margin:0">Classement</h2><div class="stage" id="stage" aria-hidden="true"></div></div>
+  ${state.evPage?`<h2 style="margin:4px 0 2px">🐍 Événements</h2><p class="muted" style="margin:0 0 10px">${esc(EVENT.title)} · journée cohésion du ${esc(EVENT.dateLabel)} · <b>terminée</b>. Palmarès définitif.</p>`:`<div class="tools"><div class="ttlrow"><h2 style="margin:0">Classement</h2><div class="stage" id="stage" aria-hidden="true"></div></div>
     <div class="tbtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <div class="seg" role="group" aria-label="Joueurs affichés">
-      ${EVENT.on?`<button data-f="snake" aria-pressed="${state.filter==="snake"}">🐍 Snake</button>`:""}
+      ${EVENT.on&&!EVENT.closed?`<button data-f="snake" aria-pressed="${state.filter==="snake"}">🐍 Snake</button>`:""}
       <button data-f="last" aria-pressed="${state.filter==="last"}">Dernière session</button>
       <button data-f="all" aria-pressed="${state.filter==="all"}">Tous les joueurs</button>
       <button data-f="custom" aria-pressed="${state.filter==="custom"}" aria-expanded="${state.ddOpen}" aria-controls="dd">Personnalisé (${mine.size}) ${state.ddOpen?"▴":"▾"}</button></div>
     ${V.me&&list.some(p=>p.slug===V.me)?'<button class="btn ghost" id="findme">Me trouver</button>':""}
     <button class="btn ghost fbtn" id="openF" aria-haspopup="dialog">${FICON} Période${customCount()?` <span class="fdot">•</span>`:""}</button></div></div>
-  ${state.ddOpen?customDD(mine):""}
+  ${state.ddOpen?customDD(mine):""}`}
   ${state.filter==="snake"?eventHTML():""}
   ${snake?`<h2 style="margin:14px 0 4px">Classement Snake</h2><p class="muted small" style="margin:0 0 8px">Note Snake sur 100, calculée <b>uniquement sur les matchs de la journée</b>${EVENT.single?" (tous les matchs comptent pareil)":" (sessions 1 et 2 à poids égal)"}. Tout le monde part de zéro : ni historique, ni forme, ni évolution. Individuel 60 % : Impact 25 % (100 = 1 000 pts/match), K/D relatif 25 % (comparé à ses équipes du jour), MVP 10 %. Collectif 40 % : Participation dans l’équipe 20 %, Assists 20 % (100 = 4 par match). Les matchs du jour comptent aussi, normalement, dans le classement général. <b>À côté des noms</b> : les hauts faits ${EVENT.single?"de la journée":"de la session"} (4 sérieux, 2 trolls) et les trophées du jour. <b>Sous les noms</b> : ${EVENT.single?"la carte de visite du jour":"les cartes de visite du jour (une par session)"}. Passe la souris ou touche un élément pour voir ce qu’il signifie.</p>`:""}
   ${state.filter==="last"?`<p class="muted small" style="margin:0 0 8px">Les ${list.length} joueurs de la session du ${esc(lastLab)}, classés selon leur note générale.</p>`:""}
@@ -1634,9 +1638,9 @@ function renderBoard(){
     if(f==="custom"){state.ddOpen=state.filter==="custom"?!state.ddOpen:true;}else state.ddOpen=false;
     state.filter=f;V.mode=f;saveV();render();});
   bindDD();
-  document.getElementById("openF").onclick=openDrawer;
+  {const of=document.getElementById("openF");if(of)of.onclick=openDrawer;}
   
-  eventConfetti();
+  if(state.evPage)eventConfetti();
   $app.querySelectorAll("[data-evok]").forEach(b=>b.onclick=()=>{const k=+b.dataset.evok,g=state.evGen[k];const nx=Object.assign({},state.evTeams||{});nx["m"+(k+1)]={A:g.A.map(p=>p.name),B:g.B.map(p=>p.name)};saveEvTeams(nx);});
   $app.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const [si,k,n]=b.dataset.mv.split("|");const nx=JSON.parse(JSON.stringify(state.evTeams||{})),t=nx["m"+(+si+1)];if(!t)return;
     const from=k==="0"?"A":"B",to=k==="0"?"B":"A";t[from]=t[from].filter(x=>x!==n);t[to].push(n);saveEvTeams(nx);});
@@ -1843,7 +1847,7 @@ function renderSessions(){
     <div class="trend" style="font-size:14px"><span style="color:var(--gold)">${d.wins.A}</span> – <span style="color:var(--blue)">${d.wins.R}</span></div></button>`;}).join("");
   $app.innerHTML=only?`<button class="back" id="bkev">← Opération Snake</button><h2>🐍 Sessions de la journée cohésion</h2><p class="muted" style="margin-top:-4px">${esc(EVENT.dateLabel)} · ${src.length?`${src.length} session${src.length>1?"s":""} · ${src.reduce((a,x)=>a+x.matches.length,0)} matchs. Ouvre une session pour son récap complet.`:"Aucune session jouée pour l’instant : elles apparaîtront ici après la session 1 (15h50) et la session 2 (17h10)."}</p>${list?`<div class="lb">${list}</div>`:""}<p style="margin-top:12px"><a href="#sessions">Voir toutes les sessions de la saison</a></p>`
   :`<h2>Sessions</h2><p class="muted" style="margin-top:-4px">${C.N} sessions · ${C.sorted.length} matchs. Ouvre une session pour son récap complet, à partager avec l’équipe.</p><div class="lb">${list}</div>`;
-  const bk=document.getElementById("bkev");if(bk)bk.onclick=()=>{state.filter="snake";go("classement");};
+  const bk=document.getElementById("bkev");if(bk)bk.onclick=()=>{go("evenements");};
   $app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go("session-"+b.dataset.s));
 }
 function recapText(d){
