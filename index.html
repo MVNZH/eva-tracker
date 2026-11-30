@@ -403,7 +403,8 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
 @keyframes say{0%,50%{opacity:0;transform:translateY(6px)}55%,80%{opacity:1;transform:none}88%,100%{opacity:0}}
 .ev{background:linear-gradient(180deg,#16233F,#121A33);border:1px solid #3B4F2A;border-radius:14px;padding:12px;margin:4px 0 14px;box-shadow:0 0 0 1px rgba(242,193,78,.15) inset}
 .evh{display:flex;gap:10px;align-items:center}.evmin{align-self:flex-start;padding:6px 10px;font-size:12px}.ev.mini .evk{font-size:15px}.evh img{filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-.evk{font:800 18px var(--display);letter-spacing:.5px;text-transform:uppercase;color:var(--gold)}.evs{font-size:13px;color:var(--fg);margin-top:2px}
+.evk{font:800 18px var(--display);letter-spacing:.5px;text-transform:uppercase;color:var(--gold)}
+.evlink{display:inline-block;vertical-align:middle;margin-left:6px;font:600 11px var(--body);letter-spacing:0;text-transform:none;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;text-decoration:none}.evlink:hover{border-color:var(--gold);color:var(--gold)}.evs{font-size:13px;color:var(--fg);margin-top:2px}
 .evq{margin:10px 0;background:var(--gold-bg);border:1px solid #5A4A1A;border-radius:4px 12px 12px 12px;padding:8px 10px;font-size:13px;font-weight:600}
 .evgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .evsum{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
@@ -1558,11 +1559,13 @@ function eventHTML(part){
   let pique="Sss… Je vous attends. Le premier qui finit dernier offre les croissants.";
   if(players.length){const L=players[players.length-1],F=players[0],pat=el.length?el.slice().sort((a,b)=>b.all.D/b.all.n-a.all.D/a.all.n)[0]:null;
     const P=[`Sss… ${F.name} survole la journée. Les autres, on se réveille ?`,`Sss… ${L.name}, dernier pour l’instant. Je dis ça, je dis rien.`,pat?`Sss… ${pat.name} collectionne les respawns. Jolie patate.`:null].filter(Boolean);pique=P[hashS(String(D.ms.length))%P.length];}
+  const evSes=C.sessions.filter(x=>x.date===EVENT.date);
+  const sesLinks=evSes.length?evSes.map((x,k)=>`<a class="evlink" href="#session-${x.idx+1}" title="Voir le détail de la session ${k+1} (${esc(x.label)})">📋 Session ${k+1}</a>`).join(" "):`<a class="evlink" href="#sessions" title="Voir toutes les sessions">📋 Sessions</a>`;
   const open=(()=>{try{return localStorage.getItem("eva-ev-min")!=="1";}catch(e){return true;}})();
   if(!open&&part==="bottom")return "";
-  if(!open)return `<section class="ev mini"><div class="evh"><img src="${SNAKE_AV}" alt="" width="40" height="40"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)}</div><div class="evs">${status}</div></div><button class="btn ghost" id="evtog">Afficher</button></div></section>`;
+  if(!open)return `<section class="ev mini"><div class="evh"><img src="${SNAKE_AV}" alt="" width="40" height="40"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)} ${sesLinks}</div><div class="evs">${status}</div></div><button class="btn ghost" id="evtog">Afficher</button></div></section>`;
   const top=`<section class="ev" aria-label="${esc(EVENT.title)}">
-   <div class="evh"><img src="${SNAKE_AV}" alt="" width="54" height="54"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)} · ${esc(EVENT.sub)}</div><div class="evs">${status}</div></div><button class="btn ghost evmin" id="evtog" aria-label="Réduire">Réduire</button></div>
+   <div class="evh"><img src="${SNAKE_AV}" alt="" width="54" height="54"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)} · ${esc(EVENT.sub)} ${sesLinks}</div><div class="evs">${status}</div></div><button class="btn ghost evmin" id="evtog" aria-label="Réduire">Réduire</button></div>
    ${state.canEdit?`<div style="margin:0 0 10px"><button class="btn" id="evimp">📸 Ajouter les captures de la session</button> <span class="muted small">Visible par toi seul. Ouvre l’import des scoreboards : Claude lit chaque capture, tu vérifies, puis tu enregistres.</span></div>`:""}
    <div class="evq">${esc(pique)}</div>
    <div class="evbox"><h3>Podium du jour</h3>${podium}</div>
