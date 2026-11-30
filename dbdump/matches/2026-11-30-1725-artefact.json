@@ -1,0 +1,99 @@
+{
+  "date": "2026-11-30",
+  "time": "17:25",
+  "map": "Artefact",
+  "alliance": 100,
+  "rebels": 73,
+  "players": [
+    {
+      "name": "Mvn",
+      "team": "R",
+      "k": 9,
+      "d": 9,
+      "a": 1,
+      "score": 700,
+      "mvp": true
+    },
+    {
+      "name": "LeBarista",
+      "team": "A",
+      "k": 11,
+      "d": 8,
+      "a": 1,
+      "score": 625,
+      "mvp": false
+    },
+    {
+      "name": "CUCKMAKER",
+      "team": "R",
+      "k": 8,
+      "d": 6,
+      "a": 2,
+      "score": 675,
+      "mvp": false
+    },
+    {
+      "name": "Babar",
+      "team": "A",
+      "k": 8,
+      "d": 5,
+      "a": 0,
+      "score": 575,
+      "mvp": false
+    },
+    {
+      "name": "Rom",
+      "team": "A",
+      "k": 7,
+      "d": 9,
+      "a": 0,
+      "score": 575,
+      "mvp": false
+    },
+    {
+      "name": "HRV",
+      "team": "R",
+      "k": 6,
+      "d": 7,
+      "a": 2,
+      "score": 550,
+      "mvp": false
+    },
+    {
+      "name": "JohnBob",
+      "team": "R",
+      "k": 6,
+      "d": 6,
+      "a": 0,
+      "score": 475,
+      "mvp": false
+    },
+    {
+      "name": "Paul",
+      "team": "A",
+      "k": 6,
+      "d": 6,
+      "a": 2,
+      "score": 350,
+      "mvp": false
+    },
+    {
+      "name": "BlackSaussage",
+      "team": "A",
+      "k": 2,
+      "d": 6,
+      "a": 5,
+      "score": 300,
+      "mvp": false
+    },
+    {
+      "name": "Cyrielle",
+      "team": "R",
+      "k": 2,
+      "d": 7,
+      "a": 0,
+      "score": 100,
+      "mvp": false
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "date": "2026-11-30",
+  "time": "16:34",
+  "map": "Helios",
+  "alliance": 69,
+  "rebels": 100,
+  "players": [
+    {
+      "name": "Rom",
+      "team": "A",
+      "k": 15,
+      "d": 8,
+      "a": 1,
+      "score": 1275,
+      "mvp": true
+    },
+    {
+      "name": "Mvn",
+      "team": "R",
+      "k": 13,
+      "d": 8,
+      "a": 4,
+      "score": 1100,
+      "mvp": false
+    },
+    {
+      "name": "Babar",
+      "team": "A",
+      "k": 12,
+      "d": 7,
+      "a": 1,
+      "score": 900,
+      "mvp": false
+    },
+    {
+      "name": "CUCKMAKER",
+      "team": "R",
+      "k": 13,
+      "d": 8,
+      "a": 1,
+      "score": 875,
+      "mvp": false
+    },
+    {
+      "name": "JohnBob",
+      "team": "R",
+      "k": 11,
+      "d": 7,
+      "a": 3,
+      "score": 750,
+      "mvp": false
+    },
+    {
+      "name": "LeBarista",
+      "team": "A",
+      "k": 7,
+      "d": 10,
+      "a": 2,
+      "score": 450,
+      "mvp": false
+    },
+    {
+      "name": "Paul",
+      "team": "A",
+      "k": 6,
+      "d": 14,
+      "a": 2,
+      "score": 450,
+      "mvp": false
+    },
+    {
+      "name": "BlackSaussage",
+      "team": "R",
+      "k": 5,
+      "d": 10,
+      "a": 1,
+      "score": 400,
+      "mvp": false
+    },
+    {
+      "name": "HRV",
+      "team": "R",
+      "k": 3,
+      "d": 9,
+      "a": 2,
+      "score": 300,
+      "mvp": false
+    },
+    {
+      "name": "Cyrielle",
+      "team": "A",
+      "k": 1,
+      "d": 7,
+      "a": 0,
+      "score": 125,
+      "mvp": false
+    }
+  ]
+}

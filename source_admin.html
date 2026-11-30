@@ -503,7 +503,8 @@ function buildSessions(ms){
   const sessions=[];let cur=null,lastMin=null;
   for(const m of sorted){
     const [h,mi]=m.time.split(":").map(Number),mins=h*60+mi;
-    if(!cur||cur.date!==m.date||mins-lastMin>45){cur={idx:sessions.length,date:m.date,start:m.time,matches:[]};sessions.push(cur);}
+    const evCut=typeof EVENT!=="undefined"&&EVENT.on&&m.date===EVENT.date&&cur&&cur.date===m.date&&(()=>{const[a1,b1]=EVENT.split.split(":").map(Number),[a2,b2]=cur.start.split(":").map(Number);return a2*60+b2<a1*60+b1&&mins>=a1*60+b1;})();
+    if(!cur||cur.date!==m.date||mins-lastMin>45||evCut){cur={idx:sessions.length,date:m.date,start:m.time,matches:[]};sessions.push(cur);}
     cur.matches.push(m);m._s=cur.idx;lastMin=mins;
   }
   sessions.forEach(s=>s.label=dShort(s.date)+" · "+s.start.replace(":","h"));

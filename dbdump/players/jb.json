@@ -2,6 +2,10 @@
   "aliases": [
     "Paul"
   ],
+  "coach": {
+    "s": "30 nov. · Opération Snake",
+    "t": "Sss… 86 morts en 9 matchs : la Frite molle du jour te va bien. Ton 675 sur Atlantis prouve que tu peux mieux : reste derrière un coéquipier fort et ne charge pas seul."
+  },
   "cohesion": true,
   "estimate": 32,
   "name": "JB"

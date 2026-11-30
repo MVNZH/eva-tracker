@@ -1,0 +1,99 @@
+{
+  "date": "2026-11-30",
+  "time": "16:44",
+  "map": "Atlantis",
+  "alliance": 76,
+  "rebels": 100,
+  "players": [
+    {
+      "name": "Mvn",
+      "team": "R",
+      "k": 13,
+      "d": 10,
+      "a": 1,
+      "score": 1225,
+      "mvp": true
+    },
+    {
+      "name": "LeBarista",
+      "team": "A",
+      "k": 17,
+      "d": 9,
+      "a": 1,
+      "score": 1200,
+      "mvp": false
+    },
+    {
+      "name": "CUCKMAKER",
+      "team": "R",
+      "k": 10,
+      "d": 11,
+      "a": 3,
+      "score": 975,
+      "mvp": false
+    },
+    {
+      "name": "Babar",
+      "team": "A",
+      "k": 8,
+      "d": 8,
+      "a": 5,
+      "score": 675,
+      "mvp": false
+    },
+    {
+      "name": "JohnBob",
+      "team": "R",
+      "k": 13,
+      "d": 6,
+      "a": 0,
+      "score": 825,
+      "mvp": false
+    },
+    {
+      "name": "Paul",
+      "team": "A",
+      "k": 8,
+      "d": 9,
+      "a": 2,
+      "score": 675,
+      "mvp": false
+    },
+    {
+      "name": "Rom",
+      "team": "A",
+      "k": 9,
+      "d": 14,
+      "a": 3,
+      "score": 650,
+      "mvp": false
+    },
+    {
+      "name": "HRV",
+      "team": "R",
+      "k": 8,
+      "d": 8,
+      "a": 1,
+      "score": 525,
+      "mvp": false
+    },
+    {
+      "name": "BlackSaussage",
+      "team": "R",
+      "k": 3,
+      "d": 9,
+      "a": 0,
+      "score": 225,
+      "mvp": false
+    },
+    {
+      "name": "Cyrielle",
+      "team": "A",
+      "k": 2,
+      "d": 8,
+      "a": 1,
+      "score": 225,
+      "mvp": false
+    }
+  ]
+}

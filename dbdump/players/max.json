@@ -2,6 +2,10 @@
   "aliases": [
     "Babar"
   ],
+  "coach": {
+    "s": "30 nov. · Opération Snake",
+    "t": "Sss… 20 kills sur Engine et seulement 15 morts en session 2 : tu as trouvé ton rythme. Il te manque le MVP : joue un peu plus l’objectif pour faire grimper ton score."
+  },
   "cohesion": true,
   "estimate": 52,
   "name": "Max"
