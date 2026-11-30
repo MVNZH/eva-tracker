@@ -382,6 +382,7 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
 .ev{background:linear-gradient(180deg,#16233F,#121A33);border:1px solid #3B4F2A;border-radius:14px;padding:12px;margin:4px 0 14px;box-shadow:0 0 0 1px rgba(242,193,78,.15) inset}
 .evh{display:flex;gap:10px;align-items:center}.evmin{align-self:flex-start;padding:6px 10px;font-size:12px}.ev.mini .evk{font-size:15px}.evh img{filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 .evk{font:800 18px var(--display);letter-spacing:.5px;text-transform:uppercase;color:var(--gold)}
+.evcta{display:block;margin:4px 0 12px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,#F2C14E,#FFD97A);color:#1A1405;font:800 16px var(--body);text-align:center;text-decoration:none;box-shadow:0 0 0 3px rgba(242,193,78,.25),0 6px 18px rgba(242,193,78,.25)}.evcta:hover,.evcta:focus-visible{filter:brightness(1.07);box-shadow:0 0 0 4px rgba(242,193,78,.45),0 8px 22px rgba(242,193,78,.35)}
 .evlink{display:inline-block;vertical-align:middle;margin-left:6px;font:600 11px var(--body);letter-spacing:0;text-transform:none;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;text-decoration:none}.evlink:hover{border-color:var(--gold);color:var(--gold)}.evs{font-size:13px;color:var(--fg);margin-top:2px}
 .evq{margin:10px 0;background:var(--gold-bg);border:1px solid #5A4A1A;border-radius:4px 12px 12px 12px;padding:8px 10px;font-size:13px;font-weight:600}
 .evgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -629,9 +630,10 @@ function route(){
   const rq=h.match(/^req=([a-z0-9-]{1,40})\/([a-z0-9]{1,30})$/);
   if(rq){state.hashReq={slug:rq[1],card:rq[2]};state.view="gerer";}
   else if(h.startsWith("joueur-")){state.view="joueur";state.player=h.slice(7);}
+  else if(h==="sessions-snake"){state.view="sessions";state.sesSnake=true;}
   else if(h.startsWith("session-")){state.view="session";state.arg=+h.slice(8);}
   else if(h.startsWith("match-")){state.view="match";state.arg=h.slice(6);}
-  else if(["classement","sessions","defis","equipes","methode","gerer","mafiche"].includes(h)) state.view=h;
+  else if(["classement","sessions","defis","equipes","methode","gerer","mafiche"].includes(h)){state.view=h;if(h==="sessions"||h==="classement")state.sesSnake=false;}
   else state.view="classement";
   if(state.view==="gerer"&&!state.canEdit) state.view="classement";
   render();window.scrollTo(0,0);
@@ -1539,12 +1541,13 @@ function eventHTML(part){
   if(players.length){const L=players[players.length-1],F=players[0],pat=el.length?el.slice().sort((a,b)=>b.all.D/b.all.n-a.all.D/a.all.n)[0]:null;
     const P=[`Sss… ${F.name} survole la journée. Les autres, on se réveille ?`,`Sss… ${L.name}, dernier pour l’instant. Je dis ça, je dis rien.`,pat?`Sss… ${pat.name} collectionne les respawns. Jolie patate.`:null].filter(Boolean);pique=P[hashS(String(D.ms.length))%P.length];}
   const evSes=C.sessions.filter(x=>x.date===EVENT.date);
-  const sesLinks=evSes.length?evSes.map((x,k)=>`<a class="evlink" href="#session-${x.idx+1}" title="Voir le détail de la session ${k+1} (${esc(x.label)})">📋 Session ${k+1}</a>`).join(" "):`<a class="evlink" href="#sessions" title="Voir toutes les sessions">📋 Sessions</a>`;
+  const cta=`<a class="evcta" href="#sessions-snake">📋 Voir les sessions de la journée cohésion${evSes.length?` (${evSes.length})`:""} ›</a>`;
   const open=(()=>{try{return localStorage.getItem("eva-ev-min")!=="1";}catch(e){return true;}})();
   if(!open&&part==="bottom")return "";
-  if(!open)return `<section class="ev mini"><div class="evh"><img src="${SNAKE_AV}" alt="" width="40" height="40"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)} ${sesLinks}</div><div class="evs">${status}</div></div><button class="btn ghost" id="evtog">Afficher</button></div></section>`;
+  if(!open)return `<section class="ev mini"><div class="evh"><img src="${SNAKE_AV}" alt="" width="40" height="40"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)}</div><div class="evs">${status}</div></div><button class="btn ghost" id="evtog">Afficher</button></div>${cta}</section>`;
   const top=`<section class="ev" aria-label="${esc(EVENT.title)}">
-   <div class="evh"><img src="${SNAKE_AV}" alt="" width="54" height="54"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)} · ${esc(EVENT.sub)} ${sesLinks}</div><div class="evs">${status}</div></div><button class="btn ghost evmin" id="evtog" aria-label="Réduire">Réduire</button></div>
+   <div class="evh"><img src="${SNAKE_AV}" alt="" width="54" height="54"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)} · ${esc(EVENT.sub)}</div><div class="evs">${status}</div></div><button class="btn ghost evmin" id="evtog" aria-label="Réduire">Réduire</button></div>
+   ${cta}
    ${state.canEdit?`<div style="margin:0 0 10px"><button class="btn" id="evimp">📸 Ajouter les captures de la session</button> <span class="muted small">Visible par toi seul. Ouvre l’import des scoreboards : Claude lit chaque capture, tu vérifies, puis tu enregistres.</span></div>`:""}
    <div class="evq">${esc(pique)}</div>
    <div class="evbox"><h3>Podium du jour</h3>${podium}</div>
@@ -1830,11 +1833,14 @@ function sessionData(idx){
   return {s,rows,wins,aw};
 }
 function renderSessions(){
-  const list=[...C.sessions].reverse().map(s=>{const d=sessionData(s.idx);const top=d.rows[0];
-    return `<button class="row" style="grid-template-columns:40px minmax(0,1fr) auto" data-s="${s.idx+1}"><div class="pos">${s.idx+1}</div>
-    <div class="who"><div class="nm">${esc(s.label)}</div><div class="sub">${s.matches.length} matchs · ${d.rows.length} joueurs · meilleur score : ${top?esc(top.name)+" ("+fmt(top.pts)+" pts)":"–"}</div></div>
+  const only=state.sesSnake&&EVENT.on,src=only?C.sessions.filter(x=>x.date===EVENT.date):[...C.sessions].reverse();
+  const list=src.map((s,k)=>{const d=sessionData(s.idx);const top=d.rows[0];
+    return `<button class="row" style="grid-template-columns:40px minmax(0,1fr) auto" data-s="${s.idx+1}"><div class="pos">${only?k+1:s.idx+1}</div>
+    <div class="who"><div class="nm">${only?`Session ${k+1} · `:""}${esc(s.label)}</div><div class="sub">${s.matches.length} matchs · ${d.rows.length} joueurs · meilleur score : ${top?esc(top.name)+" ("+fmt(top.pts)+" pts)":"–"}</div></div>
     <div class="trend" style="font-size:14px"><span style="color:var(--gold)">${d.wins.A}</span> – <span style="color:var(--blue)">${d.wins.R}</span></div></button>`;}).join("");
-  $app.innerHTML=`<h2>Sessions</h2><p class="muted" style="margin-top:-4px">${C.N} sessions · ${C.sorted.length} matchs. Ouvre une session pour son récap complet, à partager avec l’équipe.</p><div class="lb">${list}</div>`;
+  $app.innerHTML=only?`<button class="back" id="bkev">← Opération Snake</button><h2>🐍 Sessions de la journée cohésion</h2><p class="muted" style="margin-top:-4px">${esc(EVENT.dateLabel)} · ${src.length?`${src.length} session${src.length>1?"s":""} · ${src.reduce((a,x)=>a+x.matches.length,0)} matchs. Ouvre une session pour son récap complet.`:"Aucune session jouée pour l’instant : elles apparaîtront ici après la session 1 (15h50) et la session 2 (17h10)."}</p>${list?`<div class="lb">${list}</div>`:""}<p style="margin-top:12px"><a href="#sessions">Voir toutes les sessions de la saison</a></p>`
+  :`<h2>Sessions</h2><p class="muted" style="margin-top:-4px">${C.N} sessions · ${C.sorted.length} matchs. Ouvre une session pour son récap complet, à partager avec l’équipe.</p><div class="lb">${list}</div>`;
+  const bk=document.getElementById("bkev");if(bk)bk.onclick=()=>{state.filter="snake";go("classement");};
   $app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go("session-"+b.dataset.s));
 }
 function recapText(d){
@@ -1850,9 +1856,9 @@ function recapText(d){
 }
 function renderSession(){
   const d=sessionData(state.arg-1);
-  if(!d){$app.innerHTML=`<button class="back" id="bk">← Sessions</button><div class="empty">Session introuvable.</div>`;document.getElementById("bk").onclick=()=>go("sessions");return;}
+  if(!d){$app.innerHTML=`<button class="back" id="bk">← Sessions</button><div class="empty">Session introuvable.</div>`;document.getElementById("bk").onclick=()=>go(state.sesSnake&&EVENT.on?"sessions-snake":"sessions");return;}
   const prevS=state.arg>1?state.arg-1:null,nextS=state.arg<C.N?state.arg+1:null;
-  $app.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="back" id="bk">← Sessions</button>
+  $app.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="back" id="bk">← ${state.sesSnake?"Sessions de la journée":"Sessions"}</button>
    <span>${prevS?`<button class="back" data-s="${prevS}">‹ Précédente</button>`:""} ${nextS?`<button class="back" data-s="${nextS}">Suivante ›</button>`:""}</span></div>
   <div class="phead"><div><div class="muted small" style="text-transform:uppercase;letter-spacing:1px;font-weight:700">Session ${d.s.idx+1} sur ${C.N}</div><h2>${esc(d.s.label)}</h2><div class="muted">${d.s.matches.length} matchs · ${d.rows.length} joueurs</div></div>
    <div class="bignote" style="color:var(--fg)"><small>Série</small><span style="color:var(--gold)">${d.wins.A}</span> – <span style="color:var(--blue)">${d.wins.R}</span></div></div>
@@ -1867,7 +1873,7 @@ function renderSession(){
   <div class="tbl"><table><thead><tr><th>#</th><th>Joueur</th><th>Matchs</th><th>K / D / A</th><th>K/D</th><th>MVP</th><th>Points</th><th>Note</th></tr></thead><tbody>
   ${d.rows.map((r,i)=>`<tr><td>${i+1}</td><td><a href="#joueur-${esc(r.slug)}" style="color:var(--fg);font-weight:700">${esc(r.name)}</a></td><td>${r.n}</td><td>${r.k} / ${r.d} / ${r.a}</td><td>${fmt(r.k/Math.max(r.d,1),2)}</td><td>${r.mvp?`<span class="mvp">${r.mvp}</span>`:"–"}</td><td><b>${fmt(r.pts)}</b></td><td>${r.note!=null?fmt(r.note):"–"}${r.delta!=null&&Math.abs(r.delta)>=0.5?` <span class="${r.delta>0?"w":"l"}" style="font-size:11px">${r.delta>0?"▲":"▼"}${fmt(Math.abs(r.delta),1)}</span>`:""}</td></tr>`).join("")}
   </tbody></table></div>`;
-  document.getElementById("bk").onclick=()=>go("sessions");
+  document.getElementById("bk").onclick=()=>go(state.sesSnake&&EVENT.on?"sessions-snake":"sessions");
   $app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go("session-"+b.dataset.s));
   $app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>go("match-"+b.dataset.m));
   $app.querySelectorAll("[data-p]").forEach(c=>{c.onclick=()=>go("joueur-"+c.dataset.p);c.onkeydown=e=>{if(e.key==="Enter"){go("joueur-"+c.dataset.p);}};});
@@ -1878,7 +1884,7 @@ function renderSession(){
 }
 function renderMatch(){
   const m=C.sorted.find(x=>x.id===state.arg);
-  if(!m){$app.innerHTML=`<button class="back" id="bk">← Sessions</button><div class="empty">Match introuvable.</div>`;document.getElementById("bk").onclick=()=>go("sessions");return;}
+  if(!m){$app.innerHTML=`<button class="back" id="bk">← Sessions</button><div class="empty">Match introuvable.</div>`;document.getElementById("bk").onclick=()=>go(state.sesSnake&&EVENT.on?"sessions-snake":"sessions");return;}
   const w=winner(m),ses=C.sessions[m._s],num=ses.matches.indexOf(m)+1;
   const team=t=>m.players.filter(p=>p.team===t).sort((a,b)=>b.score-a.score);
   const tot=t=>team(t).reduce((o,p)=>({k:o.k+p.k,s:o.s+p.score}),{k:0,s:0});
