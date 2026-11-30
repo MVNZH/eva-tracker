@@ -1316,7 +1316,7 @@ function eventData(){
   const R=new Set(EVENT.roster),ms=state.matches.filter(m=>m.date===EVENT.date).sort((a,b)=>a.time.localeCompare(b.time));
   const st={};EVENT.roster.forEach(n=>st[n]={name:n,s:[[],[]]});
   ms.forEach(m=>{const si=EVENT.single?0:tmin(m.time)<tmin(EVENT.split)?0:1;const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R");
-    m.players.forEach(p=>{if(R.has(p.name))st[p.name].s[si].push({...p,won:w===p.team,m});});});
+    m.players.forEach(p=>{if(R.has(p.name)&&!p.excl)st[p.name].s[si].push({...p,won:w===p.team,m});});});
   const agg=(L)=>{const n=L.length,K=L.reduce((a,x)=>a+x.k,0),D=L.reduce((a,x)=>a+x.d,0),A=L.reduce((a,x)=>a+x.a,0),P=L.reduce((a,x)=>a+x.score,0);return {n,K,D,A,P,avg:n?P/n:0,kd:K/Math.max(D,1),mvp:L.filter(x=>x.mvp).length,wins:L.filter(x=>x.won).length};};
   Object.values(st).forEach(o=>{o.all=agg([...o.s[0],...o.s[1]]);o.s1=agg(o.s[0]);o.s2=agg(o.s[1]);});
   const done=EVENT.single?[ms.length>0,ms.length>0]:[ms.some(m=>tmin(m.time)<tmin(EVENT.split)),ms.some(m=>tmin(m.time)>=tmin(EVENT.split))];
@@ -1352,12 +1352,12 @@ function sessionSummary(D,si){
   // piques trolls : 4 joueurs différents si possible
   const used=new Set(),pick=(arr)=>{const o=arr.find(x=>!used.has(x.name));if(o)used.add(o.name);return o;},Tr=[];
   const pat=pick(L.slice().sort((x,y)=>y.D/y.n-x.D/x.n));if(pat)Tr.push(["🥔","La patate de la session",`${evN(pat.name)} : ${fmt(pat.D/pat.n,1)} morts par match. Le respawn te connaît par ton prénom.`]);
-  const mags=[];ms.forEach(m=>m.players.forEach(p=>{if(R.has(p.name))mags.push({name:p.name,d:p.d,map:m.map});}));mags.sort((x,y)=>y.d-x.d);
+  const mags=[];ms.forEach(m=>m.players.forEach(p=>{if(R.has(p.name)&&!p.excl)mags.push({name:p.name,d:p.d,map:m.map});}));mags.sort((x,y)=>y.d-x.d);
   const mag=pick(mags);if(mag)Tr.push(["🧲","Aimant à balles",`${evN(mag.name)} : ${mag.d} morts sur ${mag.map}. Même les murs ont tiré sur toi.`]);
   const tou=pick(L.slice().sort((x,y)=>x.K/x.n-y.K/y.n));if(tou)Tr.push(["📸","Le touriste",`${evN(tou.name)} : ${fmt(tou.K/tou.n,1)} kill${tou.K/tou.n>=2?"s":""} par match. Tu étais venu visiter ou jouer ?`]);
   const pas={};ms.forEach(m=>{const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R");if(!w)return;const tp=m.players.filter(p=>p.team===w);if(tp.length<2)return;const lo=Math.min(...tp.map(p=>p.score));tp.forEach(p=>{if(R.has(p.name)&&p.score===lo)pas[p.name]=(pas[p.name]||0)+1;});});
   const pc=pick(Object.entries(pas).sort((x,y)=>y[1]-x[1]).map(([name,n])=>({name,n})));if(pc)Tr.push(["🎒","Passager clandestin",`${evN(pc.name)} : ${pc.n} victoire${pc.n>1?"s":""} en finissant dernier de son équipe. Merci les copains.`]);
-  const low=[];ms.forEach(m=>m.players.forEach(p=>{if(R.has(p.name))low.push({name:p.name,s:p.score,map:m.map});}));low.sort((x,y)=>x.s-y.s);
+  const low=[];ms.forEach(m=>m.players.forEach(p=>{if(R.has(p.name)&&!p.excl)low.push({name:p.name,s:p.score,map:m.map});}));low.sort((x,y)=>x.s-y.s);
   const lw=pick(low);if(lw&&Tr.length<4)Tr.push(["🐌","La palme de la discrétion",`${evN(lw.name)} : ${fmt(lw.s)} points sur ${lw.map}. Le serpent a fait mieux en dormant.`]);
   const li=x=>`<li><span class="e">${x[0]}</span><div><small>${x[1]}</small>${esc(x[2])}</div></li>`;
   return `<ul class="evsum">${F.map(li).join("")}</ul><div class="evtroll2"><h4>🐍 Les piques du serpent</h4><ul class="evsum troll">${Tr.map(li).join("")}</ul></div>`;
