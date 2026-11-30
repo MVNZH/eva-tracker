@@ -48,8 +48,8 @@ html = html.replace("SNAIC", LABEL)  # any remaining mention (filters panel, adm
 # 3. no admin tab, no import
 html = re.sub(r'\n\s*<a href="#gerer"[^\n]*</a>', "", html)
 # 4. show update date
-rep('`${C.sorted.length} matchs · ${C.N} sessions · dernière : ${C.sessions[C.N-1].label}`',
-    '`${C.sorted.length} matchs · ${C.N} sessions · mis à jour le ${window.EVA_DATA?window.EVA_DATA.updated:""}`')
+rep('mt.title=C.N?"Dernière session : "+C.sessions[C.N-1].label:"Aucun match enregistré";',
+    'mt.title=C.N?"Mis à jour le "+(window.EVA_DATA?window.EVA_DATA.updated:"")+" · dernière session : "+C.sessions[C.N-1].label:"Aucun match enregistré";')
 
 title = re.search(r"<title>(.*?)</title>", html).group(1)
 GC_CODE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"gc_code.txt")).read().strip() if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),"gc_code.txt")) else ""
