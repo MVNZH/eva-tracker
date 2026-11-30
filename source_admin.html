@@ -1495,7 +1495,7 @@ function eventHTML(part){
   const players=Object.values(D.st).filter(o=>o.all.n>0).sort((a,b)=>b.all.P-a.all.P);
   const med=["🥇","🥈","🥉"];
   const SN=snakeTable(D).filter(r=>r.all);
-  const podium=SN.length?`<div class="evpod">${SN.slice(0,3).map((r,i)=>`<div class="evp p${i}"><span class="m">${med[i]}</span><b>${nm(r.name)}</b><small>Note Snake ${fmt(r.all.note,1)} · ${fmt(r.all.P/r.all.n)} pts/match</small></div>`).join("")}</div>
+  const podium=SN.length?`<div class="evpod">${SN.slice(0,3).map((r,i)=>`<div class="evp p${i}"><span class="m">${med[i]}</span><b>${nm(r.name)}${C.pl[r.name]&&C.pl[r.name].aliases.length?` <span class="muted small" style="font-weight:500">(${esc(C.pl[r.name].aliases.join(", "))})</span>`:""}</b><small>Note Snake ${fmt(r.all.note,1)} · ${fmt(r.all.P/r.all.n)} pts/match</small></div>`).join("")}</div>
     ${SN.length>3?`<ol class="evrest" start="4">${SN.slice(3).map(r=>`<li>${nm(r.name)} <span>${fmt(r.all.note,1)}</span></li>`).join("")}</ol>`:""}${D.done[1]?"":`<p class="muted small" style="margin:6px 0 0">Provisoire${D.done[0]?" (après la session 1)":""} : le podium se fige après la session 2.</p>`}`:`<div class="evpod">${[0,1,2].map(i=>`<div class="evp p${i}" style="opacity:.75"><span class="m">${med[i]}</span><b>?</b></div>`).join("")}</div><p class="muted small" style="margin:6px 0 0">Le podium se remplira après la session 1 (provisoire), puis se figera après la session 2. Tout le monde part de zéro.</p>`;
   // duels : formés uniquement à partir des résultats de la session 1 (aucune stat antérieure), revanche en session 2
   let duels="";
@@ -1588,7 +1588,7 @@ function renderBoard(){
       const dlt=D.done[1]&&a&&r.s1?a.note-r.s1.note:null;
       return `<button class="row ${i===0&&a?"top1":""} ${sk.cls} ${V.me===slug_?"me":""}" style="${sk.st}" data-p="${esc(slug_)}" ${V.me===slug_?'id="merow"':""}>
       <div class="pos">${a?i+1:"–"}</div>
-      <div class="who"><div class="nm nmf">${p?embHTML(p):""}<span class="nmt">${V.me===slug_?'<span class="metag">Toi</span>':""}${esc(r.name)}</span>${B.length||Tr||TP.length?`<span class="bdgs bdgsev">${B.map(b=>bdg(b.id)).join("")}${Tr?bdg(Tr,"trl"):""}${TP.map(t=>trophyChip(t,D.done[1])).join("")}</span>`:""}</div>
+      <div class="who"><div class="nm nmf">${p?embHTML(p):""}<span class="nmt">${V.me===slug_?'<span class="metag">Toi</span>':""}${esc(r.name)}${p&&p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}</span>${B.length||Tr||TP.length?`<span class="bdgs bdgsev">${B.map(b=>bdg(b.id)).join("")}${Tr?bdg(Tr,"trl"):""}${TP.map(t=>trophyChip(t,D.done[1])).join("")}</span>`:""}</div>
         ${(()=>{const c1=D.done[0]?evC[0][r.name]:null,c2=D.done[1]?evC[1][r.name]:null;return c1||c2?`<div class="cardsl">${c1?evCardChip(c1,0):""}${c2?evCardChip(c2,1):""}</div>`:"";})()}
         <div class="sub stl">${a?`<span class="st">${a.n} matchs</span> <span class="st">· ${fmt(a.P/a.n)} pts/match</span> <span class="st">· K/D ${fmt(a.K/Math.max(a.D,1),2)}</span> <span class="st">· ${a.A} assists</span> <span class="st">· ${a.M} MVP</span>`:"En attente du premier match"}</div>
         <div class="meter"><i style="width:${a?Math.max(2,Math.min(100,a.note)):0}%"></i></div></div>
