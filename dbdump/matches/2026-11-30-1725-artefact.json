@@ -1,99 +1,99 @@
 {
-  "date": "2026-11-30",
-  "time": "17:25",
-  "map": "Artefact",
   "alliance": 100,
-  "rebels": 73,
+  "date": "2026-11-30",
+  "map": "Artefact",
   "players": [
     {
-      "name": "Mvn",
-      "team": "R",
+      "a": 1,
+      "d": 9,
       "k": 9,
-      "d": 9,
-      "a": 1,
+      "mvp": true,
+      "name": "Mvn",
       "score": 700,
-      "mvp": true
+      "team": "R"
     },
     {
-      "name": "LeBarista",
-      "team": "A",
-      "k": 11,
-      "d": 8,
       "a": 1,
+      "d": 8,
+      "k": 11,
+      "mvp": false,
+      "name": "LeBarista",
       "score": 625,
-      "mvp": false
+      "team": "A"
     },
     {
+      "a": 2,
+      "d": 6,
+      "k": 8,
+      "mvp": false,
       "name": "CUCKMAKER",
-      "team": "R",
-      "k": 8,
-      "d": 6,
-      "a": 2,
       "score": 675,
-      "mvp": false
+      "team": "R"
     },
     {
-      "name": "Babar",
-      "team": "A",
-      "k": 8,
+      "a": 0,
       "d": 5,
-      "a": 0,
+      "k": 8,
+      "mvp": false,
+      "name": "Babar",
       "score": 575,
-      "mvp": false
+      "team": "A"
     },
     {
-      "name": "Rom",
-      "team": "A",
-      "k": 7,
+      "a": 0,
       "d": 9,
-      "a": 0,
+      "k": 7,
+      "mvp": false,
+      "name": "Rom",
       "score": 575,
-      "mvp": false
+      "team": "A"
     },
     {
+      "a": 2,
+      "d": 7,
+      "k": 6,
+      "mvp": false,
       "name": "HRV",
-      "team": "R",
-      "k": 6,
-      "d": 7,
-      "a": 2,
       "score": 550,
-      "mvp": false
+      "team": "R"
     },
     {
+      "a": 0,
+      "d": 6,
+      "k": 6,
+      "mvp": false,
       "name": "JohnBob",
-      "team": "R",
-      "k": 6,
-      "d": 6,
-      "a": 0,
       "score": 475,
-      "mvp": false
+      "team": "R"
     },
     {
-      "name": "Paul",
-      "team": "A",
-      "k": 6,
-      "d": 6,
       "a": 2,
-      "score": 350,
-      "mvp": false
-    },
-    {
-      "name": "BlackSaussage",
-      "team": "A",
-      "k": 2,
       "d": 6,
-      "a": 5,
-      "score": 300,
-      "mvp": false
+      "k": 6,
+      "mvp": false,
+      "name": "Paul",
+      "score": 350,
+      "team": "A"
     },
     {
-      "name": "Cyrielle",
-      "team": "R",
+      "a": 5,
+      "d": 6,
       "k": 2,
-      "d": 7,
+      "mvp": false,
+      "name": "BlackSaussage",
+      "score": 300,
+      "team": "A"
+    },
+    {
       "a": 0,
+      "d": 7,
+      "k": 2,
+      "mvp": false,
+      "name": "Cyrielle",
       "score": 100,
-      "mvp": false
+      "team": "R"
     }
-  ]
+  ],
+  "rebels": 73,
+  "time": "17:25"
 }

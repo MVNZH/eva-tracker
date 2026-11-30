@@ -504,7 +504,7 @@ function buildSessions(ms){
   for(const m of sorted){
     const [h,mi]=m.time.split(":").map(Number),mins=h*60+mi;
     const evCut=typeof EVENT!=="undefined"&&EVENT.on&&m.date===EVENT.date&&cur&&cur.date===m.date&&(()=>{const[a1,b1]=EVENT.split.split(":").map(Number),[a2,b2]=cur.start.split(":").map(Number);return a2*60+b2<a1*60+b1&&mins>=a1*60+b1;})();
-    if(!cur||cur.date!==m.date||mins-lastMin>45||evCut){cur={idx:sessions.length,date:m.date,start:m.time,matches:[]};sessions.push(cur);}
+    if(!cur||cur.date!==m.date||mins-lastMin>45||(evCut&&!EVENT.single)){cur={idx:sessions.length,date:m.date,start:m.time,matches:[]};sessions.push(cur);}
     cur.matches.push(m);m._s=cur.idx;lastMin=mins;
   }
   sessions.forEach(s=>s.label=dShort(s.date)+" · "+s.start.replace(":","h"));
@@ -1309,17 +1309,17 @@ const EVENT={on:true,id:"snake-2026-11-30",title:"Opération Snake",sub:"Journé
   sessions:[{n:1,start:"15:50",end:"16:50"},{n:2,start:"17:10",end:"18:10"}],split:"17:00",
   roster:["Rom","Mvn","JohnBob","CUCKMAKER","LeBarista","Max","HRV","JB","BlackSaussage","Cyrielle"],
   duels:[["Rom","Mvn","Le choc des titans"],["JohnBob","CUCKMAKER","Le duel des outsiders"],["LeBarista","Max","Le Barista contre Babar"],["HRV","JB","Le duel de l’ombre"],["BlackSaussage","Cyrielle","Le duel des bébés 👶"]],
-  teams:["Cobras","Mambas"],fixedTeams:null}; // fixedTeams : [[...Cobras],[...Mambas]] quand les équipes officielles sont connues
+  teams:["Cobras","Mambas"],single:true,fixedTeams:null}; // fixedTeams : [[...Cobras],[...Mambas]] quand les équipes officielles sont connues
 function parisNow(){const d=window.__now?new Date(window.__now):new Date();const f=new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d);const g=t=>f.find(x=>x.type===t).value;return {date:`${g("year")}-${g("month")}-${g("day")}`,time:`${g("hour")==="24"?"00":g("hour")}:${g("minute")}`};}
 const tmin=t=>{const [h,m]=t.split(":").map(Number);return h*60+m;};
 function eventData(){
   const R=new Set(EVENT.roster),ms=state.matches.filter(m=>m.date===EVENT.date).sort((a,b)=>a.time.localeCompare(b.time));
   const st={};EVENT.roster.forEach(n=>st[n]={name:n,s:[[],[]]});
-  ms.forEach(m=>{const si=tmin(m.time)<tmin(EVENT.split)?0:1;const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R");
+  ms.forEach(m=>{const si=EVENT.single?0:tmin(m.time)<tmin(EVENT.split)?0:1;const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R");
     m.players.forEach(p=>{if(R.has(p.name))st[p.name].s[si].push({...p,won:w===p.team,m});});});
   const agg=(L)=>{const n=L.length,K=L.reduce((a,x)=>a+x.k,0),D=L.reduce((a,x)=>a+x.d,0),A=L.reduce((a,x)=>a+x.a,0),P=L.reduce((a,x)=>a+x.score,0);return {n,K,D,A,P,avg:n?P/n:0,kd:K/Math.max(D,1),mvp:L.filter(x=>x.mvp).length,wins:L.filter(x=>x.won).length};};
   Object.values(st).forEach(o=>{o.all=agg([...o.s[0],...o.s[1]]);o.s1=agg(o.s[0]);o.s2=agg(o.s[1]);});
-  const done=[ms.some(m=>tmin(m.time)<tmin(EVENT.split)),ms.some(m=>tmin(m.time)>=tmin(EVENT.split))];
+  const done=EVENT.single?[ms.length>0,ms.length>0]:[ms.some(m=>tmin(m.time)<tmin(EVENT.split)),ms.some(m=>tmin(m.time)>=tmin(EVENT.split))];
   return {ms,st,done};
 }
 const EVNAME={Max:"BABAR",JB:"Paul",Cyrielle:"CYRIELLE"}; // noms affichés dans l’onglet Snake (pseudos EVA)
@@ -1364,7 +1364,7 @@ function sessionSummary(D,si){
 }
 function eventAwards(){
   if(!EVENT.on||!state.matches)return {si:-1,list:[]};
-  const D=eventData(),si=D.done[1]?1:D.done[0]?0:-1;if(si<0)return {si,list:[]};
+  const D=eventData(),si=EVENT.single?(D.done[0]?0:-1):D.done[1]?1:D.done[0]?0:-1;if(si<0)return {si,list:[]};
   const L=Object.values(D.st).map(o=>({name:o.name,...o["s"+(si+1)]})).filter(o=>o.n>0);if(!L.length)return {si,list:[]};
   // un joueur différent par haut fait sérieux (le suivant au classement si le premier est déjà servi), idem pour les 2 trolls
   const by=(arr,f)=>arr.slice().sort((a,b)=>f(b)-f(a)),el=L.filter(o=>o.n>=2),usedS=new Set(),usedT=new Set();
@@ -1466,7 +1466,7 @@ function eventCards(D,si){
   L.forEach(o=>{if(!out[o.name])give(o,[...rar,...tro]);});
   return out;}
 function tipAttr(o){return ` tabindex="0" role="button" data-tip="${esc(JSON.stringify(o))}" aria-label="${esc((o.k?o.k+" : ":"")+o.n+" – "+o.d)}"`;}
-function evCardChip(cd,si){const c=cd&&EVCMAP[cd.id];if(!c)return "";const r=c[3];return `<span class="cvis cperm cr${r}" style="--cc:${CRAR[r].c}"${tipAttr({e:c[1],k:"Carte de visite · session "+(si+1)+" · "+CRAR[r].n,c:CRAR[r].c,n:c[2],d:cd.t,x:"Carte propre à l’Opération Snake"})}>${c[1]} ${esc(c[2])}</span>`;}
+function evCardChip(cd,si){const c=cd&&EVCMAP[cd.id];if(!c)return "";const r=c[3];return `<span class="cvis cperm cr${r}" style="--cc:${CRAR[r].c}"${tipAttr({e:c[1],k:(EVENT.single?"Carte de visite du jour · ":"Carte de visite · session "+(si+1)+" · ")+CRAR[r].n,c:CRAR[r].c,n:c[2],d:cd.t,x:"Carte propre à l’Opération Snake"})}>${c[1]} ${esc(c[2])}</span>`;}
 /* trophées du jour (calculés sur les 2 sessions) */
 function eventTrophies(D){
   // trophées du jour : seulement à la fin de la journée (après la session 2)
@@ -1474,7 +1474,8 @@ function eventTrophies(D){
   const players=Object.values(D.st).filter(o=>o.all.n>0),el=players.filter(o=>o.all.n>=2);if(!el.length)return [];
   const A=C.evAwards||{list:[]},hfOf={};A.list.forEach(x=>hfOf[x.name]=x.id);const U=new Set();
   // priorité aux joueurs sans haut fait ; sinon un joueur qui a un haut fait d'une autre catégorie (2 distinctions maximum)
-  const pick=(arr,cat)=>{const o=arr.find(x=>!U.has(x.name)&&!hfOf[x.name])||arr.find(x=>!U.has(x.name)&&hfOf[x.name]!==cat);if(o)U.add(o.name);return o||null;};
+  // seul le top 3 de la statistique peut recevoir le trophée (pour que le libellé reste vrai) ; priorité à ceux sans haut fait
+  const pick=(arr,cat)=>{const top=arr.slice(0,3);const o=top.find(x=>!U.has(x.name)&&!hfOf[x.name])||top.find(x=>!U.has(x.name)&&hfOf[x.name]!==cat);if(o)U.add(o.name);return o||null;};
   const rk=f=>el.slice().sort((a,b)=>f(b)-f(a));
   const both=el.filter(o=>o.s1.n&&o.s2.n&&o.s2.avg>o.s1.avg).sort((a,b)=>(b.s2.avg-b.s1.avg)-(a.s2.avg-a.s1.avg));
   const T=[["🏆","MVP du jour","Un des plus gros scoreurs de la journée",rk(o=>o.all.P),o=>fmt(o.all.P)+" pts",0,"ev_pts"],["🔭","Le Sniper","Un des meilleurs K/D de la journée",rk(o=>o.all.kd),o=>"K/D "+fmt(o.all.kd,2),0,"ev_kd"],["💝","L’Altruiste","Un des plus gros passeurs de la journée",rk(o=>o.all.A),o=>o.all.A+" assists",0,"ev_ast"],
@@ -1483,7 +1484,7 @@ function eventTrophies(D){
   const pairs={};D.ms.forEach(m=>{const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R");const ps=m.players.filter(p=>EVENT.roster.includes(p.name));
     for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++)if(ps[i].team===ps[j].team){const k=[ps[i].name,ps[j].name].sort().join(" & ");const o=pairs[k]||(pairs[k]={n:0,w:0});o.n++;if(w===ps[i].team)o.w++;}});
   const duos=Object.entries(pairs).filter(e=>e[1].n>=2&&e[1].w>0).sort((a,b)=>b[1].w-a[1].w||b[1].w/b[1].n-a[1].w/a[1].n);
-  const duo=duos.find(([k])=>k.split(" & ").every(n=>!U.has(n)&&!hfOf[n]))||duos.find(([k])=>k.split(" & ").every(n=>!U.has(n)));
+  const d3=duos.slice(0,3),duo=d3.find(([k])=>k.split(" & ").every(n=>!U.has(n)&&!hfOf[n]))||d3.find(([k])=>k.split(" & ").every(n=>!U.has(n)));
   if(duo)out.push({e:"🤜🤛",n:"Le Binôme d’enfer",d:"Un des duos qui a gagné le plus de matchs ensemble",names:duo[0].split(" & "),v:duo[1].w+" victoires sur "+duo[1].n,tr:0});
   return out;}
 function trophyChip(t,final){return `<span class="bdg ${t.tr?"tET":"tE"}"${tipAttr({e:t.e,k:"Trophée du jour"+(final?"":" · provisoire"),c:t.tr?"#FF9F43":"#F2C14E",n:t.n,d:t.d,x:t.v})}>${t.e}</span>`;}
@@ -1544,7 +1545,7 @@ function eventHTML(part){
   if(players.length){const L=players[players.length-1],F=players[0],pat=el.length?el.slice().sort((a,b)=>b.all.D/b.all.n-a.all.D/a.all.n)[0]:null;
     const P=[`Sss… ${evN(F.name)} survole la journée. Les autres, on se réveille ?`,`Sss… ${evN(L.name)}, dernier pour l’instant. Je dis ça, je dis rien.`,pat?`Sss… ${evN(pat.name)} collectionne les respawns. Jolie patate.`:null].filter(Boolean);pique=P[hashS(String(D.ms.length))%P.length];}
   const evSes=C.sessions.filter(x=>x.date===EVENT.date);
-  const cta=`<a class="evcta" href="#sessions-snake">📋 Voir les sessions de la journée cohésion${evSes.length?` (${evSes.length})`:""} ›</a>`;
+  const cta=`<a class="evcta" href="#sessions-snake">📋 ${EVENT.single?"Voir le détail de la journée cohésion":`Voir les sessions de la journée cohésion${evSes.length?` (${evSes.length})`:""}`} ›</a>`;
   const open=(()=>{try{return localStorage.getItem("eva-ev-min")!=="1";}catch(e){return true;}})();
   if(!open&&part==="bottom")return "";
   if(!open)return `<section class="ev mini"><div class="evh"><img src="${SNAKE_AV}" alt="" width="40" height="40"><div style="flex:1"><div class="evk">🐍 ${esc(EVENT.title)}</div><div class="evs">${status}</div></div><button class="btn ghost" id="evtog">Afficher</button></div>${cta}</section>`;
@@ -1557,8 +1558,8 @@ function eventHTML(part){
   </section>`;
   if(part==="bottom")return `<section class="ev" aria-label="${esc(EVENT.title)} : résumé et duels">
    ${(()=>{const S=[sessionSummary(D,0),sessionSummary(D,1)];if(!S[0]&&!S[1])return "";const cur=state.evSum!=null?state.evSum:(S[1]?1:0);
-     return `<div class="evbox"><h3>Résumé de la session ${cur+1}</h3>${S[1]&&S[0]?`<div class="seg" style="margin-bottom:8px">${[0,1].map(i=>`<button data-evs="${i}" aria-pressed="${cur===i}">Session ${i+1}</button>`).join("")}</div>`:""}${S[cur]||S[0]}</div>`;})()}
-   <div class="evbox"><h3>Duels du jour</h3>${duels}</div>
+     return `<div class="evbox"><h3>${EVENT.single?"Résumé de la journée":`Résumé de la session ${cur+1}`}</h3>${S[1]&&S[0]?`<div class="seg" style="margin-bottom:8px">${[0,1].map(i=>`<button data-evs="${i}" aria-pressed="${cur===i}">Session ${i+1}</button>`).join("")}</div>`:""}${S[cur]||S[0]}</div>`;})()}
+   ${EVENT.single?"":`<div class="evbox"><h3>Duels du jour</h3>${duels}</div>`}
   </section>`;
   return top;
 }
@@ -1588,15 +1589,15 @@ function renderBoard(){
   if(snake){const D=eventData(),T=snakeTable(D),troph=eventTrophies(D),evC=[D.done[0]?eventCards(D,0):{},D.done[1]?eventCards(D,1):{}];
     snakeRows=T.map((r,i)=>{const p=r.p,a=r.all,sk=p?skAttr(p):{cls:"",st:""},slug_=p?p.slug:slug(r.name);
       const B=p?(p.evBadges||[]):[],Tr=p?p.evTroll:null,TP=troph.filter(t=>t.names.includes(r.name));
-      const dlt=D.done[1]&&a&&r.s1?a.note-r.s1.note:null;
+      const dlt=!EVENT.single&&D.done[1]&&a&&r.s1?a.note-r.s1.note:null;
       return `<button class="row ${i===0&&a?"top1":""} ${sk.cls} ${V.me===slug_?"me":""}" style="${sk.st}" data-p="${esc(slug_)}" ${V.me===slug_?'id="merow"':""}>
       <div class="pos">${a?i+1:"–"}</div>
       <div class="who"><div class="nm nmf">${p?embHTML(p):""}<span class="nmt">${V.me===slug_?'<span class="metag">Toi</span>':""}${esc(evN(r.name))}</span>${B.length||Tr||TP.length?`<span class="bdgs bdgsev">${B.map(b=>bdg(b.id)).join("")}${Tr?bdg(Tr,"trl"):""}${TP.map(t=>trophyChip(t,D.done[1])).join("")}</span>`:""}</div>
         ${(()=>{const c1=D.done[0]?evC[0][r.name]:null,c2=D.done[1]?evC[1][r.name]:null;return c1||c2?`<div class="cardsl">${c1?evCardChip(c1,0):""}${c2?evCardChip(c2,1):""}</div>`:"";})()}
         <div class="sub stl">${a?`<span class="st">${a.n} matchs</span> <span class="st">· ${fmt(a.P/a.n)} pts/match</span> <span class="st">· K/D ${fmt(a.K/Math.max(a.D,1),2)}</span> <span class="st">· ${a.A} assists</span> <span class="st">· ${a.M} MVP</span>`:"En attente du premier match"}</div>
         <div class="meter"><i style="width:${a?Math.max(2,Math.min(100,a.note)):0}%"></i></div></div>
-      <div class="spark"><span class="muted small">${r.s1?"S1 "+fmt(r.s1.note,1):"–"}</span></div>
-      <div class="trend ${dlt==null?"flat":dlt>=0?"up":"down"}">${dlt==null?"–":`${dlt>=0?"▲":"▼"} ${dlt>=0?"+":""}${fmt(dlt,1)}`}</div>
+      <div class="spark">${EVENT.single?"":`<span class="muted small">${r.s1?"S1 "+fmt(r.s1.note,1):"–"}</span>`}</div>
+      <div class="trend ${dlt==null?"flat":dlt>=0?"up":"down"}">${dlt==null?(EVENT.single?"":"–"):`${dlt>=0?"▲":"▼"} ${dlt>=0?"+":""}${fmt(dlt,1)}`}</div>
       <div class="note">${a?fmt(a.note):"0"}</div></button>`;}).join("");}
   const rows=snake?snakeRows:list.map((p,i)=>{const sk=skAttr(p);return `<button class="row ${i===0?"top1":""} ${sk.cls} ${V.me===p.slug?"me":""}" style="${sk.st}" data-p="${esc(p.slug)}" ${V.me===p.slug?'id="merow"':""}>
     <div class="pos">${i+1}${lvlChip(p)}</div>
@@ -1620,10 +1621,10 @@ function renderBoard(){
     <button class="btn ghost fbtn" id="openF" aria-haspopup="dialog">${FICON} Période${customCount()?` <span class="fdot">•</span>`:""}</button></div></div>
   ${state.ddOpen?customDD(mine):""}
   ${state.filter==="snake"?eventHTML():""}
-  ${snake?`<h2 style="margin:14px 0 4px">Classement Snake</h2><p class="muted small" style="margin:0 0 8px">Note Snake sur 100, calculée <b>uniquement sur les matchs de la journée</b> (sessions 1 et 2 à poids égal). Tout le monde part de zéro : ni historique, ni forme, ni évolution. Individuel 60 % : Impact 25 % (100 = 1 000 pts/match), K/D relatif 25 % (comparé à ses équipes du jour), MVP 10 %. Collectif 40 % : Participation dans l’équipe 20 %, Assists 20 % (100 = 4 par match). Les matchs du jour comptent aussi, normalement, dans le classement général. <b>À côté des noms</b> : les hauts faits de la session (4 sérieux, 2 trolls) et les trophées du jour. <b>Sous les noms</b> : les cartes de visite du jour (une par session). Passe la souris ou touche un élément pour voir ce qu’il signifie.</p>`:""}
+  ${snake?`<h2 style="margin:14px 0 4px">Classement Snake</h2><p class="muted small" style="margin:0 0 8px">Note Snake sur 100, calculée <b>uniquement sur les matchs de la journée</b>${EVENT.single?" (tous les matchs comptent pareil)":" (sessions 1 et 2 à poids égal)"}. Tout le monde part de zéro : ni historique, ni forme, ni évolution. Individuel 60 % : Impact 25 % (100 = 1 000 pts/match), K/D relatif 25 % (comparé à ses équipes du jour), MVP 10 %. Collectif 40 % : Participation dans l’équipe 20 %, Assists 20 % (100 = 4 par match). Les matchs du jour comptent aussi, normalement, dans le classement général. <b>À côté des noms</b> : les hauts faits ${EVENT.single?"de la journée":"de la session"} (4 sérieux, 2 trolls) et les trophées du jour. <b>Sous les noms</b> : ${EVENT.single?"la carte de visite du jour":"les cartes de visite du jour (une par session)"}. Passe la souris ou touche un élément pour voir ce qu’il signifie.</p>`:""}
   ${state.filter==="last"?`<p class="muted small" style="margin:0 0 8px">Les ${list.length} joueurs de la session du ${esc(lastLab)}, classés selon leur note générale.</p>`:""}
   ${snake?"":viewNote()}
-  ${snake?`<div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Session 1</span><span><span class="lg">Écart avec la session 1</span><span class="sh">Écart S1</span></span><span>Note Snake</span></div>`:`<div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Courbe</span><span><span class="lg">Depuis la dernière session</span><span class="sh">Depuis dernière session</span></span><span>Note</span></div>`}
+  ${snake?`<div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span>${EVENT.single?"<span></span><span></span>":`<span>Session 1</span><span><span class="lg">Écart avec la session 1</span><span class="sh">Écart S1</span></span>`}<span>Note Snake</span></div>`:`<div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Courbe</span><span><span class="lg">Depuis la dernière session</span><span class="sh">Depuis dernière session</span></span><span>Note</span></div>`}
   <div class="lb">${rows||'<div class="empty">Aucun joueur dans ce filtre.</div>'}</div>
   ${snake?eventHTML("bottom"):""}
   ${snake?"":`<p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Sous le rang : le niveau du joueur (LVL) ; la couleur du cadre est son skin. Avant le pseudo : son emblème permanent (encadré). Après : ses hauts faits de la soirée, et en gris un éventuel prix troll. Sous le pseudo : sa carte de visite. Passe la souris ou touche un élément pour voir ce qu’il signifie. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>`}
