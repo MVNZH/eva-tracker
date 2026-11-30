@@ -1,8 +1,8 @@
 {
-  "cohesion": true,
-  "name": "BlackSaussage",
   "coach": {
     "s": "6 nov. · 20h57",
     "t": "Silva (4 kills, 250 points) montre le chemin. Sur Horizon, 0 kill pour 6 morts : sur cette carte, reste à couvert et laisse venir l’adversaire. Objectif : 3 kills sur un match."
-  }
+  },
+  "cohesion": true,
+  "name": "BlackSaussage"
 }
