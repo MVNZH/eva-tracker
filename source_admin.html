@@ -1622,24 +1622,45 @@ function eventConfetti(){
 }
 
 /* === Générateur de texte d'invitation WhatsApp (admin) === */
+const WA_URL="https://mvnzh.github.io/eva-tracker/";
 const WA={
- op:["🎮 Qui est chaud pour une session EVA ?","🔫 L'arène nous rappelle : on y retourne ?","⚔️ Appel aux troupes : nouvelle session EVA !","🕶️ Casques chargés, on remet ça ?","🚨 Alerte générale : session EVA en préparation !","🏟️ L'arène s'ennuie sans nous. Session EVA ?","🎯 Envie de te défouler ? Session EVA en vue !","💥 Le classement ne va pas bouger tout seul : session EVA ?","🔥 On rallume l'arène ? Session EVA !","🪖 Recrutement ouvert pour la prochaine session EVA !","😎 Une petite session EVA, ça vous dit ?","📢 Avis à la population : on repart en mission EVA !","🛡️ Nouvelle bataille en approche dans l'arène EVA !","⚡ Séance de rattrapage pour ton K/D : session EVA !"],
- cta:["Vote dans le sondage 👇 Dès qu'on est {n}, je réserve.","Réponds au sondage 👇 À {n}, je bloque le créneau.","Sondage juste en dessous 👇 Il nous faut {n} guerriers.","Un clic dans le sondage 👇 et on part à {n} !","Coche le sondage 👇 Je réserve dès qu'on atteint {n}.","Inscris-toi via le sondage 👇 {n} places, premiers arrivés !"],
- cl:["Pas d'excuse, même les débutants repartent avec le sourire 😄","Les absents auront tort (et un K/D intact) 😏","On ne laisse personne au vestiaire 💪","Ramène ta meilleure visée 🎯","Ceux qui hésitent finissent toujours MVP 😉","Le classement vous attend 🏆","Bonne humeur obligatoire, talent facultatif 😄","Promis, on ne compte pas les morts… enfin si 😅",""],
+ op:["🎮 Qui est chaud pour une session EVA ?","🔫 L'arène nous rappelle : on y retourne ?","⚔️ Appel aux troupes : nouvelle session EVA !","🕶️ Casques chargés, on remet ça ?","🚨 Alerte générale : session EVA en préparation !","🏟️ L'arène s'ennuie sans nous. Session EVA ?","💥 Le classement ne va pas bouger tout seul : session EVA ?","🔥 On rallume l'arène ? Session EVA !","🪖 Recrutement ouvert pour la prochaine session EVA !","📢 Avis à la population : on repart en mission EVA !"],
+ cta:["Vote dans le sondage 👇 Dès qu'on est {n}, je réserve.","Réponds au sondage 👇 À {n}, je bloque le créneau.","Sondage juste en dessous 👇 Il nous faut {n} joueurs.","Coche le sondage 👇 Je réserve dès qu'on atteint {n}.","Inscris-toi via le sondage 👇 {n} places, premiers arrivés !"],
+ url:["👉 Classement, fiches et trophées : {u}","🔎 Ta fiche et tes trophées t'attendent : {u}","📊 Le classement à jour : {u}","🃏 Cartes, trophées et stats de chacun : {u}"],
 };
-function waFacts(){const f=[];if(!C||!C.ranked||!C.ranked.length)return f;const R=C.ranked;
- if(R[1]){const g=R[0].note-R[1].note;f.push(g<3?`🏆 ${R[0].name} et ${R[1].name} se tiennent en ${fmt(g,1)} pt en tête du classement.`:`👑 ${R[0].name} mène le classement : qui vient le détrôner ?`);}
- if(R[3])f.push(`🥉 ${R[2].name} et ${R[3].name} se battent pour la 3e place.`);
- const vis=new Set(Object.values(C.pl).map(p=>p.name));let best=null;C.sorted.forEach(m=>m.players.forEach(p=>{if(vis.has(p.name)&&(!best||p.score>best.s))best={s:p.score,n:p.name,map:m.map};}));
- if(best)f.push(`🔥 Record à battre : ${best.s} pts par ${best.n}${best.map?" sur "+best.map:""}.`);
- if(C.N){const last=C.sessions[C.N-1],lm=C.sorted.filter(m=>last.matches?last.matches.includes(m):m.date===C.sorted[C.sorted.length-1].date),t={};lm.forEach(m=>m.players.forEach(p=>{if(vis.has(p.name)&&p.mvp)t[p.name]=(t[p.name]||0)+1;}));const top=Object.entries(t).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>1)f.push(`⭐ ${top[0]} a raflé ${top[1]} MVP la dernière fois. Revanche ?`);}
- f.push(`📊 Déjà ${C.sorted.length} matchs cette saison, le classement se joue maintenant.`);
- return f;}
+function waFacts(){const named=[],teas=[];if(!C||!C.ranked||!C.ranked.length)return {named,teas};
+ const R=C.ranked.filter(p=>p.n>0),pick=a=>a[Math.floor(Math.random()*a.length)],tr=id=>BMAP[id]||null,add=(who,t,k)=>named.push({who,t,k}),tz=(t,k)=>teas.push({t,k});
+ // prix trolls de la dernière session
+ R.forEach(p=>{if(!p.lastTroll)return;const t=tr(p.lastTroll);if(!t)return;
+  add(p.name,pick([`${t[1]} ${p.name} est reparti avec le prix troll « ${t[2]} ». Il a une revanche à prendre.`,`${t[1]} Prix « ${t[2]} » pour ${p.name} la dernière fois… on attend mieux 😏`,`${t[1]} ${p.name} traîne encore son prix « ${t[2]} ». Session de rachat ?`]),'troll');
+  tz(`🕵️ Qui a écopé du prix troll « ${t[2]} » ${t[1]} ? Réponse sur le site.`,'troll');});
+ // hauts faits de la dernière session
+ R.forEach(p=>{const b=(p.lastBadges||[])[0];if(!b)return;const t=tr(b.id);if(!t||!t[4])return;
+  add(p.name,pick([`${t[1]} ${p.name} a décroché « ${t[2]} » la dernière fois. Qui fait mieux ?`,`${t[1]} « ${t[2]} » pour ${p.name} à la dernière session. La barre est haute.`]),'badge');});
+ // mouvements au classement
+ R.forEach(p=>{const m=p.moveAll;if(m==null)return;
+  if(m>=2)add(p.name,`📈 ${p.name} a grimpé de ${m} places à la dernière session. Qui l'arrête ?`,'move');
+  if(m<=-2){add(p.name,`📉 ${p.name} a perdu ${-m} places au classement. L'heure de la remontada ?`,'move');tz(`👀 Quelqu'un a perdu ${-m} places au classement. Va vérifier que ce n'est pas toi.`,'move');}});
+ // course en tête / podium
+ if(R[1]){const g=R[0].note-R[1].note;add(R[0].name,g<3?`🏆 ${R[0].name} et ${R[1].name} : ${fmt(g,1)} pt d'écart pour la 1re place.`:`👑 ${R[0].name} règne sur le classement. Qui vient le détrôner ?`,'race');}
+ if(R[3]&&R[2].note-R[3].note<4)add(R[3].name,`🥉 ${R[3].name} est à ${fmt(R[2].note-R[3].note,1)} pt de ${R[2].name} et du podium.`,'race');
+ // cartes de visite
+ R.forEach(p=>{const id=p.prog&&p.prog.card;if(!id||id==="bebe")return;const c=cardInfo(id);if(!c||!c.n)return;
+  add(p.name,pick([`🃏 ${p.name} affiche la carte « ${c.n} ». Qui sera le prochain à la débloquer ?`,`🃏 Carte « ${c.n} » pour ${p.name}. Et toi, c'est quoi ta carte ?`]),'card');});
+ // niveau le plus haut
+ const LV=R.filter(p=>p.prog&&p.prog.level).sort((a,b)=>b.prog.level-a.prog.level),L=LV[0];if(L){const tie=LV.filter(p=>p.prog.level===L.prog.level);add(L.name,tie.length===1?`🎖️ ${L.name} est niveau ${L.prog.level}, le plus haut du groupe.`:tie.length===2?`🎖️ ${tie[0].name} et ${tie[1].name} se partagent le niveau max : ${L.prog.level}.`:`🎖️ ${tie.length} joueurs au niveau ${L.prog.level}, le plus haut du groupe.`,'level');}
+ // record
+ const vis=new Set(R.map(p=>p.name));let best=null;C.sorted.forEach(m=>m.players.forEach(q=>{if(vis.has(q.name)&&(!best||q.score>best.s))best={s:q.score,n:q.name,map:m.map};}));
+ if(best)add(best.n,`🌟 Record à battre : ${best.s} pts par ${best.n}${best.map?" sur "+best.map:""}.`,'record');
+ tz("🃏 Ta carte de visite et tes trophées sont sur ta fiche. Tu les as vus ?","card");tz("🕵️ Les prix troll de la dernière session sont tombés. Tu es dedans ?","troll");
+ return {named,teas};}
 function waText(o){const pick=a=>a[Math.floor(Math.random()*a.length)];const n=Math.max(2,+o.n||10);
- const fa=waFacts();const L=["*"+pick(WA.op)+"*"];
- if(fa.length&&Math.random()<.75)L.push(pick(fa));
+ const {named,teas}=waFacts();const L=["*"+pick(WA.op)+"*"];
+ const ks=[...new Set(named.map(x=>x.k))],k1=ks.length?pick(ks):null,f1=k1?pick(named.filter(x=>x.k===k1)):null;if(f1)L.push(f1.t);
+ if(Math.random()<.5){const n2=named.filter(x=>x.who!==(f1&&f1.who)&&x.k!==k1),t2=teas.filter(x=>x.k!==k1);
+  if(n2.length&&(Math.random()<.5||!t2.length)){const k2=pick([...new Set(n2.map(x=>x.k))]);L.push(pick(n2.filter(x=>x.k===k2)).t);}else if(t2.length)L.push(pick(t2).t);}
  if(o.date&&o.date.trim())L.push("📅 "+o.date.trim());
- let c=pick(WA.cta).replace("{n}",n),cl=pick(WA.cl);L.push(c);if(cl&&Math.random()<.7)L.push(cl);
+ L.push(pick(WA.cta).replace("{n}",n));L.push(pick(WA.url).replace("{u}",WA_URL));
  return L.join("\n");}
 function waNew(){const o={date:state.waDate||"",n:state.waN||10};let t,i=0;do{t=waText(o);i++;}while(t===state.waText&&i<10);state.waText=t;return t;}
 function waHTML(){if(!state.canEdit||state.evPage)return"";return `<details class="wa" id="wa"${state.waOpen?" open":""}><summary>📣 Texte d’invitation WhatsApp <span class="muted small">(visible par toi seul)</span></summary>
