@@ -482,6 +482,17 @@ header.hero .evtab{top:-18px;color:#0B1020;background:var(--gold);border-color:v
 .wafields input,.wa textarea{background:#0B1020;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
 .wa textarea{width:100%;resize:vertical;line-height:1.5;min-height:110px}
 .wabtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* sélecteur de vue mis en avant */
+.seghl{border-color:#5A4A1A;box-shadow:0 0 0 1px #3A3116,0 0 16px rgba(242,193,78,.18)}
+.seghl button.segm{color:var(--fg);border:1px solid #3A4570}
+.seghl button.segm:hover{border-color:var(--gold);color:var(--gold)}
+.seghl button[aria-pressed="true"]{background:var(--gold);color:#1A1405;border-color:var(--gold);font-weight:800;box-shadow:0 0 12px rgba(242,193,78,.45)}
+.seghint{font:700 12px var(--body);color:var(--gold);letter-spacing:.3px;white-space:nowrap}
+.seghint i{display:inline-block;font-style:normal;animation:segnudge 1s ease-in-out 4}
+@keyframes segnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.seghint i{animation:none}}
+@media (max-width:720px){.seghint{width:100%}.seghint i{transform:rotate(90deg)}.seghint i{animation:none}}
 </style>
 
 <header class="hero">
@@ -520,10 +531,10 @@ const MONTHS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.
 const dShort=iso=>{const [y,m,d]=iso.split("-").map(Number);return d+" "+MONTHS[m-1];};
 const PALETTE=["#F2C14E","#4F8CFF","#3DD68C","#FF6B6B","#B48CFF","#4FD1D9","#FF9F43","#F78FB3","#A3CB38","#C8D6E5"];
 
-const VDEF={from:null,to:null,mode:"last",custom:null,seen:null};
+const VDEF={from:null,to:null,mode:"all",custom:null,seen:null};
 let V=(()=>{try{return Object.assign({},VDEF,JSON.parse(localStorage.getItem("eva-view")||"{}"));}catch(e){return Object.assign({},VDEF);}})();
 function saveV(){try{localStorage.setItem("eva-view",JSON.stringify(V));}catch(e){}}
-const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:null,canEdit:false,db:null,view:"classement",player:null,filter:(["custom","all","snake"].includes(V.mode)?V.mode:"last"),ddOpen:false,chartOff:{},teamSel:null,teamOpts:null,teamBeg:true,teamMode:"auto",manual:{},sample:null,imgOK:false,imports:[],importBusy:false,arg:null};
+const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:null,canEdit:false,db:null,view:"classement",player:null,filter:(V.mode==="custom"?"custom":"all"),ddOpen:false,chartOff:{},teamSel:null,teamOpts:null,teamBeg:true,teamMode:"auto",manual:{},sample:null,imgOK:false,imports:[],importBusy:false,arg:null};
 let C=null; // computed model
 
 /* ---------- model ---------- */
@@ -1681,9 +1692,9 @@ function renderBoard(){
   const period=C.from>0||C.to<C.N0-1;
   // après chaque nouvelle session, on revient sur « Dernière session »
   const lastLab=C.sessions[C.N-1].label;
-  if(V.seen!==lastLab){V.seen=lastLab;const f=EVENT.on&&!EVENT.closed?"snake":"last";state.filter=f;V.mode=f;state.ddOpen=false;saveV();}
+  if(V.seen!==lastLab){V.seen=lastLab;const f=EVENT.on&&!EVENT.closed?"snake":(state.filter==="custom"?"custom":"all");state.filter=f;V.mode=f;state.ddOpen=false;saveV();}
   if(EVENT.on&&!EVENT.closed&&V.evSeen!==EVENT.id){V.evSeen=EVENT.id;state.filter="snake";V.mode="snake";saveV();}
-  if(state.filter==="snake"&&(!EVENT.on||(EVENT.closed&&!state.evPage)))state.filter="last";
+  if(state.filter==="snake"&&(!EVENT.on||(EVENT.closed&&!state.evPage)))state.filter="all";
   if(state.evPage)state.filter="snake";
   const roster=new Set(EVENT.roster);
   const list=C.ranked.filter(p=>(state.filter==="snake"?roster.has(p.name):state.filter==="last"?p.playedLast:state.filter!=="custom"||mine.has(p.name))&&(!period||p.n>0));
@@ -1717,10 +1728,10 @@ function renderBoard(){
   $app.innerHTML=`${waHTML()}
   ${state.evPage?`<h2 style="margin:4px 0 2px">🐍 Événements</h2><p class="muted" style="margin:0 0 10px">${esc(EVENT.title)} · journée cohésion du ${esc(EVENT.dateLabel)} · <b>terminée</b>. Palmarès définitif.</p>`:`<div class="tools"><div class="ttlrow"><h2 style="margin:0">Classement</h2><div class="stage" id="stage" aria-hidden="true"></div></div>
     <div class="tbtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <div class="seg" role="group" aria-label="Joueurs affichés">
+    <span class="seghint" aria-hidden="true">Choisis ta vue <i>➜</i></span><div class="seg seghl" role="group" aria-label="Joueurs affichés">
       ${EVENT.on&&!EVENT.closed?`<button data-f="snake" aria-pressed="${state.filter==="snake"}">🐍 Snake</button>`:""}
-      <button data-f="last" aria-pressed="${state.filter==="last"}">Dernière session</button>
-      <button data-f="all" aria-pressed="${state.filter==="all"}">Tous les joueurs</button>
+      <button class="segm" data-f="all" aria-pressed="${state.filter==="all"}">🏆 Tous les joueurs</button>
+      <button class="segm" data-f="last" aria-pressed="${state.filter==="last"}">🕒 Dernière session</button>
       <button data-f="custom" aria-pressed="${state.filter==="custom"}" aria-expanded="${state.ddOpen}" aria-controls="dd">Personnalisé (${mine.size}) ${state.ddOpen?"▴":"▾"}</button></div>
     ${V.me&&list.some(p=>p.slug===V.me)?'<button class="btn ghost" id="findme">Me trouver</button>':""}
     <button class="btn ghost fbtn" id="openF" aria-haspopup="dialog">${FICON} Période${customCount()?` <span class="fdot">•</span>`:""}</button></div></div>
