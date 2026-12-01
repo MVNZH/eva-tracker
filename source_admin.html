@@ -474,6 +474,14 @@ header.hero .evtab{top:-18px;color:#0B1020;background:var(--gold);border-color:v
   .navbar{position:static;border:0}.nbin{padding:0}
 }
 @media (max-width:380px){header.hero h1{font-size:34px}header.hero .formula{flex-wrap:wrap;font-size:10px}}
+
+.wa{background:var(--panel);border:1px solid #2E4A2E;border-radius:10px;margin:14px 0 4px;padding:0}
+.wa summary{cursor:pointer;padding:10px 14px;font-weight:700;color:#7EE2A0;list-style:none}.wa summary::-webkit-details-marker{display:none}.wa summary::before{content:"▸ ";}.wa[open] summary::before{content:"▾ ";}
+.wabody{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.wafields{display:flex;gap:10px;flex-wrap:wrap}.wafields label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);flex:1 1 200px}.wafields label:last-child{flex:0 0 90px}
+.wafields input,.wa textarea{background:#0B1020;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+.wa textarea{width:100%;resize:vertical;line-height:1.5;min-height:110px}
+.wabtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 </style>
 
 <header class="hero">
@@ -1612,6 +1620,40 @@ function eventConfetti(){
   c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#F2C14E","#3DD68C","#4F8CFF","#FF6B6B","#B48CFF"][i%5]};animation-delay:${(i%10)*0.08}s;--r:${(i*53)%360}deg"></i>`).join("");
   document.body.appendChild(c);setTimeout(()=>c.remove(),3500);
 }
+
+/* === Générateur de texte d'invitation WhatsApp (admin) === */
+const WA={
+ op:["🎮 Qui est chaud pour une session EVA ?","🔫 L'arène nous rappelle : on y retourne ?","⚔️ Appel aux troupes : nouvelle session EVA !","🕶️ Casques chargés, on remet ça ?","🚨 Alerte générale : session EVA en préparation !","🏟️ L'arène s'ennuie sans nous. Session EVA ?","🎯 Envie de te défouler ? Session EVA en vue !","💥 Le classement ne va pas bouger tout seul : session EVA ?","🔥 On rallume l'arène ? Session EVA !","🪖 Recrutement ouvert pour la prochaine session EVA !","😎 Une petite session EVA, ça vous dit ?","📢 Avis à la population : on repart en mission EVA !","🛡️ Nouvelle bataille en approche dans l'arène EVA !","⚡ Séance de rattrapage pour ton K/D : session EVA !"],
+ cta:["Vote dans le sondage 👇 Dès qu'on est {n}, je réserve.","Réponds au sondage 👇 À {n}, je bloque le créneau.","Sondage juste en dessous 👇 Il nous faut {n} guerriers.","Un clic dans le sondage 👇 et on part à {n} !","Coche le sondage 👇 Je réserve dès qu'on atteint {n}.","Inscris-toi via le sondage 👇 {n} places, premiers arrivés !"],
+ cl:["Pas d'excuse, même les débutants repartent avec le sourire 😄","Les absents auront tort (et un K/D intact) 😏","On ne laisse personne au vestiaire 💪","Ramène ta meilleure visée 🎯","Ceux qui hésitent finissent toujours MVP 😉","Le classement vous attend 🏆","Bonne humeur obligatoire, talent facultatif 😄","Promis, on ne compte pas les morts… enfin si 😅",""],
+};
+function waFacts(){const f=[];if(!C||!C.ranked||!C.ranked.length)return f;const R=C.ranked;
+ if(R[1]){const g=R[0].note-R[1].note;f.push(g<3?`🏆 ${R[0].name} et ${R[1].name} se tiennent en ${fmt(g,1)} pt en tête du classement.`:`👑 ${R[0].name} mène le classement : qui vient le détrôner ?`);}
+ if(R[3])f.push(`🥉 ${R[2].name} et ${R[3].name} se battent pour la 3e place.`);
+ const vis=new Set(Object.values(C.pl).map(p=>p.name));let best=null;C.sorted.forEach(m=>m.players.forEach(p=>{if(vis.has(p.name)&&(!best||p.score>best.s))best={s:p.score,n:p.name,map:m.map};}));
+ if(best)f.push(`🔥 Record à battre : ${best.s} pts par ${best.n}${best.map?" sur "+best.map:""}.`);
+ if(C.N){const last=C.sessions[C.N-1],lm=C.sorted.filter(m=>last.matches?last.matches.includes(m):m.date===C.sorted[C.sorted.length-1].date),t={};lm.forEach(m=>m.players.forEach(p=>{if(vis.has(p.name)&&p.mvp)t[p.name]=(t[p.name]||0)+1;}));const top=Object.entries(t).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>1)f.push(`⭐ ${top[0]} a raflé ${top[1]} MVP la dernière fois. Revanche ?`);}
+ f.push(`📊 Déjà ${C.sorted.length} matchs cette saison, le classement se joue maintenant.`);
+ return f;}
+function waText(o){const pick=a=>a[Math.floor(Math.random()*a.length)];const n=Math.max(2,+o.n||10);
+ const fa=waFacts();const L=["*"+pick(WA.op)+"*"];
+ if(fa.length&&Math.random()<.75)L.push(pick(fa));
+ if(o.date&&o.date.trim())L.push("📅 "+o.date.trim());
+ let c=pick(WA.cta).replace("{n}",n),cl=pick(WA.cl);L.push(c);if(cl&&Math.random()<.7)L.push(cl);
+ return L.join("\n");}
+function waNew(){const o={date:state.waDate||"",n:state.waN||10};let t,i=0;do{t=waText(o);i++;}while(t===state.waText&&i<10);state.waText=t;return t;}
+function waHTML(){if(!state.canEdit||state.evPage)return"";return `<details class="wa" id="wa"${state.waOpen?" open":""}><summary>📣 Texte d’invitation WhatsApp <span class="muted small">(visible par toi seul)</span></summary>
+ <div class="wabody"><div class="wafields"><label>Date / heure (facultatif)<input id="wadate" type="text" maxlength="60" placeholder="ex. jeudi 4 déc. à 19h" value="${esc(state.waDate||"")}"></label><label>Places<input id="wan" type="number" min="2" max="20" value="${esc(String(state.waN||10))}"></label></div>
+ <textarea id="watxt" rows="7" aria-label="Texte généré">${esc(state.waText||"")}</textarea>
+ <div class="wabtns"><button class="btn" id="wagen">🎲 ${state.waText?"Un autre texte":"Générer un texte"}</button><button class="btn ghost" id="wacp"${state.waText?"":" disabled"}>📋 Copier</button><span class="msg" id="wamsg"></span></div></div></details>`;}
+try{const s=JSON.parse(localStorage.getItem("eva_wa")||"{}");state.waDate=s.d||"";state.waN=s.n||10;}catch(e){}
+function waSave(){try{localStorage.setItem("eva_wa",JSON.stringify({d:state.waDate||"",n:state.waN||10}));}catch(e){}}
+document.addEventListener("toggle",e=>{if(e.target&&e.target.id==="wa")state.waOpen=e.target.open;},true);
+document.addEventListener("input",e=>{const t=e.target;if(!t)return;if(t.id==="wadate"){state.waDate=t.value;waSave();}else if(t.id==="wan"){state.waN=+t.value||10;waSave();}else if(t.id==="watxt"){state.waText=t.value;}});
+document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("#wagen,#wacp");if(!b)return;const ta=document.getElementById("watxt"),m=document.getElementById("wamsg"),cp=document.getElementById("wacp");
+ if(b.id==="wagen"){ta.value=waNew();b.textContent="🎲 Un autre texte";cp.disabled=false;m.textContent="";return;}
+ const t=ta.value;const ok=()=>{m.className="msg ok";m.textContent="Copié ✓ colle-le dans WhatsApp";};const fb=()=>{ta.focus();ta.select();try{document.execCommand("copy");ok();}catch(_){m.className="msg";m.textContent="Texte sélectionné : copie-le";}};
+ try{navigator.clipboard.writeText(t).then(ok,fb);}catch(_){fb();}});
 function renderBoard(){
   if(!Array.isArray(V.custom)) V.custom=C.ranked.filter(p=>p.cohesion).map(p=>p.name);
   const mine=new Set(V.custom);
@@ -1651,7 +1693,7 @@ function renderBoard(){
     ${trendHTML(p,moveOf(p,i))}
     <div class="note">${fmt(p.note)}</div></button>`;}).join("");
   const chartPlayers=list.filter(p=>p.series.length>1).slice(0,10);
-  $app.innerHTML=`
+  $app.innerHTML=`${waHTML()}
   ${state.evPage?`<h2 style="margin:4px 0 2px">🐍 Événements</h2><p class="muted" style="margin:0 0 10px">${esc(EVENT.title)} · journée cohésion du ${esc(EVENT.dateLabel)} · <b>terminée</b>. Palmarès définitif.</p>`:`<div class="tools"><div class="ttlrow"><h2 style="margin:0">Classement</h2><div class="stage" id="stage" aria-hidden="true"></div></div>
     <div class="tbtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <div class="seg" role="group" aria-label="Joueurs affichés">
