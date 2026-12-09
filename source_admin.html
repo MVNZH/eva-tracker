@@ -506,6 +506,41 @@ header.hero .evtab{top:-18px;color:#0B1020;background:var(--gold);border-color:v
 .wyx{position:sticky;top:0;float:right;background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer;padding:0 0 4px 8px}.wyx:hover{color:var(--fg)}
 .wyf{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.wyf a{color:var(--gold);font-weight:700;white-space:nowrap}
 @media (max-width:520px){.kdv{font-size:9.5px}.note .nrow{gap:3px}.why{width:16px;height:16px;font-size:11px}}
+
+/* colonne K/D · victoires–défaites */
+.row.wk,.lbh.wk{grid-template-columns:34px minmax(0,1fr) 88px 76px 84px 80px}
+@media (min-width:521px) and (max-width:780px){
+  .row.wk{grid-template-columns:30px minmax(0,1fr) 84px 74px 76px;grid-template-rows:auto auto;row-gap:2px}
+  .row.wk .pos,.row.wk .who,.row.wk .trend,.row.wk .note{grid-row:1/3}
+  .row.wk .kdc{grid-column:3;grid-row:1;align-self:end}.row.wk .spark{grid-column:3;grid-row:2;align-self:start}
+  .row.wk .trend{grid-column:4}.row.wk .note{grid-column:5}
+  .lbh.wk{grid-template-columns:30px minmax(0,1fr) 84px 74px 76px}.lbh.wk>span:nth-child(4){display:none}
+}
+.kdc{font:600 12px/1.45 var(--body);color:var(--muted);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.kdc b{color:var(--fg);font-weight:800}
+.kdc .vw{color:#3DDC97}.kdc .vl{color:#FF6B6B}
+@media (max-width:520px){
+  .row.wk{grid-template-columns:24px minmax(0,1fr) 64px 58px;grid-template-rows:auto auto auto;row-gap:1px}
+  .row.wk .pos,.row.wk .who,.row.wk .note{grid-row:1/4}
+  .row.wk .kdc{grid-column:3;grid-row:1;font-size:10.5px;line-height:1.3;text-align:right}
+  .row.wk .spark{grid-row:2}.row.wk .trend{grid-row:3}
+  .lbh.wk{grid-template-columns:24px minmax(0,1fr) 64px 58px}.lbh.wk>span:nth-child(3),.lbh.wk>span:nth-child(4){display:none}
+}
+
+/* Le Tricheur */
+.trich{position:fixed;top:14px;right:14px;z-index:58;display:flex;align-items:flex-end;gap:6px;max-width:min(430px,calc(100vw - 24px));cursor:pointer;animation:trIn .55s cubic-bezier(.2,.9,.3,1.2) both}
+.trich.out{animation:trOut .4s ease-in both}
+.trich .tg{width:66px;height:80px;flex:none;animation:trBob 1.1s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.trich .tb{position:relative;background:#FFF8E1;color:#1A1405;border:2px solid var(--gold);border-radius:14px 14px 4px 14px;padding:9px 30px 10px 12px;font:600 13.5px/1.4 var(--body);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.trich .tb small{display:block;font:800 11px var(--body);color:#8A6A10;letter-spacing:.3px;margin-bottom:2px}
+.trich .tx{position:absolute;top:4px;right:6px;background:none;border:0;color:#8A6A10;font-size:14px;cursor:pointer;padding:2px}
+.whyi{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--gold);color:#1A1405;font:800 11.5px/1 var(--body);vertical-align:1px;margin:0 1px}
+.why.whyflash{animation:wflash .55s ease-in-out 5}
+@keyframes trIn{from{transform:translateX(115%) rotate(6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes trOut{to{transform:translateX(115%);opacity:0}}
+@keyframes trBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes wflash{50%{transform:scale(1.45);box-shadow:0 0 0 6px rgba(242,193,78,.45)}}
+@media (max-width:520px){.trich{top:8px;right:8px;left:8px;max-width:none}.trich .tb{flex:1;font-size:13px}.trich .tg{width:52px;height:64px}}
+@media (prefers-reduced-motion:reduce){.trich,.trich.out,.trich .tg,.why.whyflash{animation:none}}
 </style>
 
 <header class="hero">
@@ -1156,6 +1191,35 @@ function runSnakeShot(){
   st.appendChild(L);setTimeout(()=>L.remove(),4100);
 }
 window.__snakeDemo=i=>{window.__forceScene=i;const st=document.getElementById("stage");if(st)st.querySelectorAll(".shot").forEach(e=>e.remove());const a=animOn;animOn=true;runSnakeShot();animOn=a;window.__forceScene=null;};
+
+/* === Le Tricheur : apparaît de temps en temps en haut du classement === */
+const TRICHEUR_SVG=guy({top:"#1E1E24",pant:"#2A2A30",hat:`<path d="M25 27 q25-32 50 0 z" fill="#1E1E24"/><rect x="23" y="22" width="54" height="8" rx="4" fill="#33333C"/><circle cx="50" cy="-1" r="5" fill="#F2C14E"/>`,
+  body:`<rect x="30" y="70" width="40" height="5" fill="#EDEDED"/><rect x="30" y="80" width="40" height="5" fill="#EDEDED"/><rect x="30" y="90" width="40" height="5" fill="#EDEDED"/>`,
+  extra:`<path d="M29 31 q21-7 42 0 l-2 12 q-19 5-38 0z" fill="#111"/><ellipse cx="41" cy="37" rx="5.5" ry="4.5" fill="#fff"/><ellipse cx="59" cy="37" rx="5.5" ry="4.5" fill="#fff"/><circle cx="44" cy="37.5" r="2" fill="#111"/><circle cx="62" cy="37.5" r="2" fill="#111"/><ellipse cx="50" cy="54" rx="9" ry="10" fill="#F2C9A0"/><path d="M41 52 q9 7 18-3" stroke="#3a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="rotate(-28 87 32)"><rect x="83.5" y="6" width="7" height="27" rx="1" fill="#F2C14E"/><path d="M83.5 33 l3.5 8 l3.5 -8z" fill="#E9C9A0"/><path d="M86 38 l1 3 l1 -3z" fill="#222"/><rect x="83.5" y="3" width="7" height="5" rx="1" fill="#FF8A8A"/></g>`});
+const TRICH_LINES=["Tu penses que je trafique les notes ? Clique sur le {?} à côté de ta note 😏","Psst… ta note est 100 % bio. Le {?} a le certificat 🌿","Moi, tricher ? Les scoreboards ne mentent pas. Le {?} non plus.","Note trop basse ? C’est pas moi, c’est tes morts. Vérifie avec le {?} 💀","J’ai essayé de gonfler ma note. Le {?} m’a balancé.","Réclamations ? Le {?} répond 24 h/24, même le dimanche.","On m’accuse de trafiquer le classement… Le {?} a toutes les preuves 🧾","Avant de crier au scandale, clique sur le {?}. Après, tu peux crier."];
+let trichCount=0,trichLast=-1;
+function trichLine(){
+  const me=V.me&&C?Object.values(C.pl).find(q=>q.slug===V.me):null;
+  if(me&&!me.provisional&&Math.random()<.35){const cls=C.ranked.filter(q=>!q.provisional),i=cls.indexOf(me),a=cls[i-1];
+    return a?`${esc(me.name)}, tu es à ${fmt(a.note-me.note,1)} pt de ${esc(a.name)}. Le {?} te dit comment le doubler 😈`:`${esc(me.name)}, 1er avec ${fmt(me.note)}/100. Truqué ? Le {?} prouve que non 🕵️`;}
+  let n;do{n=Math.floor(Math.random()*TRICH_LINES.length);}while(n===trichLast&&TRICH_LINES.length>1);trichLast=n;return TRICH_LINES[n];
+}
+function trichShow(force){
+  if(!force&&(state.view!=="classement"||state.evPage||document.hidden||trichCount>=3||document.querySelector(".trich")||document.querySelector("#stage .shot")||document.querySelector(".bpop.wybub:not([hidden])")))return;
+  trichCount++;
+  const el=document.createElement("div");el.className="trich";el.setAttribute("role","status");
+  el.innerHTML=`<div class="tb"><small>🃏 Le Tricheur</small>${trichLine().replace("{?}",'<span class="whyi">?</span>')}<button class="tx" aria-label="Fermer">✕</button></div><div class="tg" aria-hidden="true">${TRICHEUR_SVG}</div>`;
+  document.body.appendChild(el);
+  const bye=()=>{if(!el.isConnected)return;el.classList.add("out");setTimeout(()=>el.remove(),420);};
+  const t=setTimeout(bye,9000);
+  el.onclick=e=>{e.stopPropagation();clearTimeout(t);bye();if(e.target.closest(".tx"))return;
+    const mine=V.me&&document.querySelector(`.row[data-p="${CSS.escape(V.me)}"] .why`);
+    if(mine){mine.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>showPop(mine),450);}
+    else document.querySelectorAll(".row .why").forEach(w=>{w.classList.remove("whyflash");void w.offsetWidth;w.classList.add("whyflash");});};
+}
+window.__trich=()=>trichShow(true);
+setTimeout(()=>trichShow(),7000);
+setInterval(()=>{if(Math.random()<.6)trichShow();},75000);
 function startSnakeAnim(){clearInterval(animTimer);if(!animOn)return;animTimer=setInterval(runSnakeShot,ANIM_EVERY);setTimeout(runSnakeShot,1200);}
 function coachHTML(p){
   const c=coachFor(p),meta=Object.values(state.players).find(m=>m.name===p.name)||{},w=meta.coach;
@@ -1741,15 +1805,16 @@ function renderBoard(){
       <div class="spark">${EVENT.single?"":`<span class="muted small">${r.s1?"S1 "+fmt(r.s1.note,1):"–"}</span>`}</div>
       <div class="trend ${dlt==null?"flat":dlt>=0?"up":"down"}">${dlt==null?(EVENT.single?"":"–"):`${dlt>=0?"▲":"▼"} ${dlt>=0?"+":""}${fmt(dlt,1)}`}</div>
       <div class="note">${a?fmt(a.note):"0"}</div></button>`;}).join("");}
-  const rows=snake?snakeRows:list.map((p,i)=>{const sk=skAttr(p);return `<button class="row ${i===0?"top1":""} ${sk.cls} ${V.me===p.slug?"me":""}" style="${sk.st}" data-p="${esc(p.slug)}" ${V.me===p.slug?'id="merow"':""}>
+  const rows=snake?snakeRows:list.map((p,i)=>{const sk=skAttr(p);return `<button class="row wk ${i===0?"top1":""} ${sk.cls} ${V.me===p.slug?"me":""}" style="${sk.st}" data-p="${esc(p.slug)}" ${V.me===p.slug?'id="merow"':""}>
     <div class="pos">${i+1}${lvlChip(p)}</div>
     <div class="who"><div class="nm nmf">${embHTML(p)}<span class="nmt">${V.me===p.slug?'<span class="metag">Toi</span>':""}${esc(p.name)}${p.aliases.length?` <span class="muted small" style="font-weight:500">(${esc(p.aliases.join(", "))})</span>`:""}${tags(p)}</span>${(()=>{const sn=state.filter==="snake"&&EVENT.on,B=sn?(p.evBadges||[]):(p.lastBadges||[]),Tr=sn?p.evTroll:p.lastTroll;return B.length||Tr?`<span class="bdgs">${B.slice(0,2).map(b=>bdg(b.id)).join("")}${Tr?bdg(Tr,"trl"):""}</span>`:"";})()}</div>
       ${p.prog&&(p.prog.card||p.prog.title||p.prog.baby)?`<div class="cardsl">${cardChip(p)}</div>`:""}
-      <div class="sub stl">${p.estimated&&!p.n?"Pas encore de match":`<span class="sfull">${p.sessions} session${p.sessions>1?"s":""} · ${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · K/D ${fmt(p.K/Math.max(p.D,1),2)} · ${p.M} MVP</span><span class="sshort"><span class="st">${p.n} matchs</span> <span class="st">· ${fmt(p.pts/Math.max(p.n,1))} pts</span> <span class="st">· K/D ${fmt(p.K/Math.max(p.D,1),2)}</span> <span class="st">· ${p.M} MVP</span></span>`}</div>
+      <div class="sub stl">${p.estimated&&!p.n?"Pas encore de match":`<span class="sfull">${p.n} matchs · ${fmt(p.pts/Math.max(p.n,1))} pts/match · ${p.M} MVP</span><span class="sshort"><span class="st">${p.n} matchs</span> <span class="st">· ${fmt(p.pts/Math.max(p.n,1))} pts</span> <span class="st">· ${p.M} MVP</span></span>`}</div>
       <div class="meter"><i class="${p.estimated?"est":""}" style="width:${Math.max(2,Math.min(100,p.note))}%"></i></div></div>
+    <div class="kdc"><div>K/D <b>${fmt(p.K/Math.max(p.D,1),2)}</b></div><div><b class="vw">${p.ex?p.ex.V:p.wins}V</b><span class="muted">–</span><b class="vl">${p.ex?p.ex.Lo:p.n-p.wins}D</b></div></div>
     <div class="spark">${spark(p)}</div>
     ${trendHTML(p,moveOf(p,i))}
-    <div class="note"><div class="nrow">${fmt(p.note)}<span class="why" role="button" tabindex="0" data-why="${esc(p.slug)}" aria-label="Explique-moi la note de ${esc(p.name)}" title="Explique-moi ma note">?</span></div><div class="kdv">K/D ${fmt(p.K/Math.max(p.D,1),2)}</div><div class="kdv">${p.ex?p.ex.V:p.wins}V–${p.ex?p.ex.Lo:p.n-p.wins}D</div></div></button>`;}).join("");
+    <div class="note"><div class="nrow">${fmt(p.note)}<span class="why" role="button" tabindex="0" data-why="${esc(p.slug)}" aria-label="Explique-moi la note de ${esc(p.name)}" title="Explique-moi ma note">?</span></div></div></button>`;}).join("");
   const chartPlayers=list.filter(p=>p.series.length>1).slice(0,10);
   $app.innerHTML=`${waHTML()}
   ${state.evPage?`<h2 style="margin:4px 0 2px">🐍 Événements</h2><p class="muted" style="margin:0 0 10px">${esc(EVENT.title)} · journée cohésion du ${esc(EVENT.dateLabel)} · <b>terminée</b>. Palmarès définitif.</p>`:`<div class="tools"><div class="ttlrow"><h2 style="margin:0">Classement</h2><div class="stage" id="stage" aria-hidden="true"></div></div>
@@ -1766,7 +1831,7 @@ function renderBoard(){
   ${snake&&!(state.evPage&&!state.evOpen)?`<h2 style="margin:14px 0 4px">Classement Snake</h2><p class="muted small" style="margin:0 0 8px">Note Snake sur 100, calculée <b>uniquement sur les matchs de la journée</b>${EVENT.single?" (tous les matchs comptent pareil)":" (sessions 1 et 2 à poids égal)"}. Tout le monde part de zéro : ni historique, ni forme, ni évolution. Individuel 60 % : Impact 25 % (100 = 1 000 pts/match), K/D relatif 25 % (comparé à ses équipes du jour), MVP 10 %. Collectif 40 % : Participation dans l’équipe 20 %, Assists 20 % (100 = 4 par match). Les matchs du jour comptent aussi, normalement, dans le classement général. <b>À côté des noms</b> : les hauts faits ${EVENT.single?"de la journée":"de la session"} (4 sérieux, 2 trolls) et les trophées du jour. <b>Sous les noms</b> : ${EVENT.single?"la carte de visite du jour":"les cartes de visite du jour (une par session)"}. Passe la souris ou touche un élément pour voir ce qu’il signifie.</p>`:""}
   ${state.filter==="last"?`<p class="muted small" style="margin:0 0 8px">Les ${list.length} joueurs de la session du ${esc(lastLab)}, classés selon leur note générale.</p>`:""}
   ${snake?"":viewNote()}
-  ${state.evPage&&!state.evOpen?"":snake?`<div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span>${EVENT.single?"<span></span><span></span>":`<span>Session 1</span><span><span class="lg">Écart avec la session 1</span><span class="sh">Écart S1</span></span>`}<span>Note Snake</span></div>`:`<div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span><span>Courbe</span><span><span class="lg">Depuis la dernière session</span><span class="sh">Depuis dernière session</span></span><span>Note</span></div>`}
+  ${state.evPage&&!state.evOpen?"":snake?`<div class="lbh" aria-hidden="true"><span>#</span><span>Joueur</span>${EVENT.single?"<span></span><span></span>":`<span>Session 1</span><span><span class="lg">Écart avec la session 1</span><span class="sh">Écart S1</span></span>`}<span>Note Snake</span></div>`:`<div class="lbh wk" aria-hidden="true"><span>#</span><span>Joueur</span><span>K/D · V–D</span><span>Courbe</span><span><span class="lg">Depuis la dernière session</span><span class="sh">Depuis dernière session</span></span><span>Note</span></div>`}
   ${state.evPage&&!state.evOpen?"":`<div class="lb">${rows||'<div class="empty">Aucun joueur dans ce filtre.</div>'}</div>`}
   ${snake&&!(state.evPage&&!state.evOpen)?eventHTML("bottom"):""}
   ${snake?"":`<p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Sous le rang : le niveau du joueur (LVL) ; la couleur du cadre est son skin. Avant le pseudo : son emblème permanent (encadré). Après : ses hauts faits de la soirée, et en gris un éventuel prix troll. Sous le pseudo : sa carte de visite. Passe la souris ou touche un élément pour voir ce qu’il signifie. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>`}
