@@ -1,4 +1,4 @@
-<title>EVA Battle Arena Tracker</title>
+<title>EVA Battle Arena Tracker</title><meta name="claude:search" content="Classement d’un groupe de joueurs du jeu VR EVA Battle Arena, calculé à partir des scoreboards de chaque match. On y consulte le classement avec notes, K/D et bilan victoires-défaites, les fiches joueurs, les sessions et la méthode de calcul. Style tableau de stade sombre et doré, avec cartes de visite et trophées.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
@@ -55,7 +55,7 @@ h3{font-family:var(--display);font-weight:700;font-size:18px;text-transform:uppe
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:16px 0 10px}
 /* leaderboard */
 .lb{display:flex;flex-direction:column;gap:6px}
-.row{display:grid;grid-template-columns:34px minmax(0,1fr) 76px 84px 64px;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:inherit;text-align:left;font:inherit;width:100%}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) 76px 84px 80px;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:inherit;text-align:left;font:inherit;width:100%}
 .row:hover{background:var(--panel2)}
 .row.top1{border-color:var(--gold)}
 .pos{font-family:var(--display);font-weight:800;font-size:22px;color:var(--dim);text-align:center}
@@ -73,7 +73,7 @@ h3{font-family:var(--display);font-weight:700;font-size:18px;text-transform:uppe
 .trend .np{white-space:nowrap}
 .lbh .sh{display:none}
 .trend .pl.up{color:var(--up)} .trend .pl.down{color:var(--down)}
-.lbh{display:grid;grid-template-columns:34px minmax(0,1fr) 76px 84px 64px;gap:10px;align-items:end;padding:0 12px 4px;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);line-height:1.2}
+.lbh{display:grid;grid-template-columns:34px minmax(0,1fr) 76px 84px 80px;gap:10px;align-items:end;padding:0 12px 4px;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);line-height:1.2}
 .lbh span:nth-child(1),.lbh span:nth-child(3){text-align:center}.lbh span:nth-child(4),.lbh span:nth-child(5){text-align:right}
 .note{font-family:var(--display);font-weight:800;font-size:28px;text-align:right;font-variant-numeric:tabular-nums}
 .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 6px;border-radius:4px;vertical-align:2px;margin-left:6px}
@@ -166,9 +166,9 @@ textarea{min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font
   h2{font-size:22px}
 }
 @media (max-width:520px){
-  .row{grid-template-columns:20px minmax(0,1fr) 46px 66px 40px;gap:6px;padding:9px 10px}
+  .row{grid-template-columns:20px minmax(0,1fr) 46px 62px 58px;gap:6px;padding:9px 10px}
   .spark svg{width:46px;height:22px}
-  .lbh{grid-template-columns:20px minmax(0,1fr) 46px 66px 40px;gap:6px;padding:0 10px 4px;font-size:9px;letter-spacing:.3px}
+  .lbh{grid-template-columns:20px minmax(0,1fr) 46px 62px 58px;gap:6px;padding:0 10px 4px;font-size:9px;letter-spacing:.3px}
   .lbh .lg{display:none}.lbh .sh{display:inline}
   .trend{font-size:11px}.trend .pl{font-size:10px}
   .note{font-size:24px} .phead h2{font-size:30px} .bignote{font-size:52px}
@@ -434,11 +434,11 @@ nav a{position:relative}.nbadge{position:absolute;top:4px;right:calc(50% - 22px)
   .tw2 .crit .l small{font-size:9.5px}
   .vgrid{grid-template-columns:1fr 1fr;gap:6px}.vcard{padding:8px}.vcard .vn b{font-size:12.5px}.vcard .muted.small{font-size:10.5px}.vok{font-size:8.5px;padding:1px 4px}
   .sfull{display:none}.sshort{display:inline}.who .stl{white-space:normal;overflow:visible;font-size:11.5px;line-height:1.35}
-  .row{grid-template-columns:24px minmax(0,1fr) 72px 40px;grid-template-rows:auto auto;row-gap:2px}
+  .row{grid-template-columns:24px minmax(0,1fr) 64px 58px;grid-template-rows:auto auto;row-gap:2px}
   .row .pos{grid-column:1;grid-row:1/3}.row .who{grid-column:2;grid-row:1/3}
   .row .spark{grid-column:3;grid-row:1;align-self:end;justify-content:flex-end}.row .trend{grid-column:3;grid-row:2;align-self:start}
   .row .note{grid-column:4;grid-row:1/3;align-self:center}
-  .lbh{grid-template-columns:24px minmax(0,1fr) 72px 40px}.lbh>span:nth-child(3){display:none}
+  .lbh{grid-template-columns:24px minmax(0,1fr) 64px 58px}.lbh>span:nth-child(3){display:none}
   .stl .st{white-space:nowrap}
   .emb{width:19px;height:19px;font-size:11px;margin-right:4px;border-width:1.5px}.bdgs .bdg:not(.trl):nth-child(n+2){display:none}.bdgs .bdg.trl{display:inline-block}.cgrid{grid-template-columns:1fr}.row .lvl{font-size:9px;padding:1px 2px}.sktrack{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px}}
 @media (prefers-reduced-motion:no-preference){.row,.card,.pick{transition:background .15s,border-color .15s}}
@@ -454,7 +454,7 @@ header.hero h1 small{display:block;font:italic 700 14px var(--body);letter-spaci
 header.hero .formula{flex:none;display:inline-flex;align-items:center;gap:6px;max-width:none;padding:0;margin:0;font:600 11px var(--body);color:var(--muted);text-decoration:none;flex-wrap:nowrap}
 header.hero .formula:hover{color:var(--fg)}
 header.hero .formula b{color:var(--gold)}header.hero .formula b.c2{color:#5B8CFF}header.hero .formula b.c3{color:#3DDC97}
-.don{width:20px;height:20px;border-radius:50%;flex:none;background:conic-gradient(var(--gold) 0 60%,#5B8CFF 60% 95%,#3DDC97 95%)}
+.don{width:20px;height:20px;border-radius:50%;flex:none;background:conic-gradient(var(--gold) 0 75%,#5B8CFF 75% 85%,#3DDC97 85% 95%,#FF8A5B 95%)}header.hero .formula b.c4{color:#FF8A5B}
 .sb{display:flex;gap:6px;flex:none}
 .sb div{background:#0B1020;border:1px solid #2B3A6A;border-radius:6px;padding:7px 12px 6px;text-align:center;min-width:72px}
 .sb b{display:block;font:400 34px/1 Anton,Impact,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
@@ -493,13 +493,26 @@ header.hero .evtab{top:-18px;color:#0B1020;background:var(--gold);border-color:v
 @keyframes segnudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
 @media (prefers-reduced-motion:reduce){.seghint i{animation:none}}
 @media (max-width:720px){.seghint{width:100%}.seghint i{transform:rotate(90deg)}.seghint i{animation:none}}
+
+/* bulle « explique-moi ma note » */
+.note .nrow{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+.why{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#1A1405;font:800 12px/1 var(--body);cursor:pointer;flex:none;box-shadow:0 0 0 2px rgba(242,193,78,.25);transition:transform .12s}
+.why:hover,.why:focus-visible{transform:scale(1.15);outline:none;box-shadow:0 0 0 3px rgba(242,193,78,.55)}
+.kdv{font:600 10.5px/1.3 var(--body);color:var(--muted);text-align:right;white-space:nowrap}
+.bpop.wybub{display:block;pointer-events:auto;padding:12px 14px;max-height:min(75vh,560px);overflow:auto;border-width:2px}
+.bpop.wybub .wyh{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}.bpop.wybub .wyh b{font-size:15px}
+.wyl{padding:5px 0;border-bottom:1px dashed var(--line)}.wyt{display:flex;justify-content:space-between;gap:8px}.wyt b{color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.wyup{margin-top:8px}.wyup ul{margin:4px 0 0;padding-left:18px}.wyup li{margin:2px 0}
+.wyx{position:sticky;top:0;float:right;background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer;padding:0 0 4px 8px}.wyx:hover{color:var(--fg)}
+.wyf{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.wyf a{color:var(--gold);font-weight:700;white-space:nowrap}
+@media (max-width:520px){.kdv{font-size:9.5px}.note .nrow{gap:3px}.why{width:16px;height:16px;font-size:11px}}
 </style>
 
 <header class="hero">
   <div class="hbar">
     <div class="toprow"><a class="evtab" href="#evenements" onclick="if(location.hash==='#evenements'){event.preventDefault();window.__evReset&&window.__evReset();}" title="Événements passés : Opération Snake">🐍 Événements</a>
       <div class="brand"><h1><span class="t1">EVA <b>Battle Arena</b></span><small>Tracker · Saison 1</small></h1>
-        <a class="formula" href="#methode" title="Comment la note sur 100 est calculée" aria-label="Calcul de la note : individuel 60 % (Impact 22 %, K/D relatif 20 %, Forme 10 %, MVP 8 %), collectif 35 % (Participation dans l’équipe 20 %, Assists 15 %), Évolution 5 %"><i class="don" aria-hidden="true"></i>Note /100 : <b>60</b> indiv · <b class="c2">35</b> collectif · <b class="c3">5</b> évol. ⓘ</a></div>
+        <a class="formula" href="#methode" title="Comment la note sur 100 est calculée" aria-label="Calcul de la note : score relatif 75 %, forme 10 %, victoires 10 %, MVP 5 %"><i class="don" aria-hidden="true"></i>Note /100 : <b>75</b> score · <b class="c2">10</b> forme · <b class="c3">10</b> victoires · <b class="c4">5</b> MVP ⓘ</a></div>
       <div class="sb" id="meta" aria-live="polite"><div><b>–</b><span>Matchs</span></div><div><b>–</b><span>Sessions</span></div><div><b>–</b><span>Joueurs</span></div></div>
     </div>
   </div>
@@ -538,23 +551,14 @@ const state={matches:[],rawMatches:[],players:{},loaded:{m:false,p:false},error:
 let C=null; // computed model
 
 /* ---------- model ---------- */
-const W={imp:.22,kdr:.20,part:.20,ast:.15,forme:.10,mvp:.08,evo:.05};
-const W_IND={imp:22,kdr:20,mvp:8}; // perf individuelle d’une session, pour l’Évolution
-const EVO_MIN=6;
-const ERO=0.85; // érosion par session
-const AMORT_N=10; // en dessous de 10 matchs comptés, la note est rapprochée de la moyenne du groupe
-// Barème fixe : la valeur qui vaut 100 sur chaque critère
-const REF={imp:1000,team:2,ast:4,part:.6,kd:2.5,kdr:2,mvp:.5,forme:100};
-const CRIT=[["imp","Impact","Points EVA moyens par match","1 000 pts","ind"],["kdr","K/D relatif","Ton K/D de la saison divisé par celui de tes équipes sur les mêmes matchs : 50 = comme tes coéquipiers ; un K/D gonflé parce que ton équipe écrase ne compte pas","2× le K/D de tes équipes","ind"],["part","Participation dans l’équipe","Part des éliminations de ton équipe où tu as tué ou aidé : (kills + assists) ÷ kills de l’équipe","60 %","col"],["ast","Assists","Assists moyens par match","4 assists","col"],["forme","Forme","Perf. individuelle de tes 3 dernières sessions, pondérées 50 / 30 / 20 %","perf. individuelle à 100","ind"],["mvp","MVP","Part des matchs finis MVP (meilleur score du match)","1 match sur 2","ind"],["evo","Évolution","Perf. individuelle : 3 dernières sessions comparées aux 3 premières (dès 6 sessions), sinon 3 derniers matchs comparés aux 3 premiers (dès 6 matchs, effet réduit de moitié)","+20 points","evo"]];
-const CTYPE={ind:"Individuel",col:"Collectif",evo:"Évolution"};
-const MIN_MATCHES=3;
-function evoScore(ind,indM){
-  // ind : perf. individuelle /100 de chaque session ; indM : idem par match (ordre chronologique)
-  const m=a=>a.reduce((x,y)=>x+y,0)/a.length;
-  if(ind.length>=EVO_MIN){const ch=m(ind.slice(-3))-m(ind.slice(0,3));return {s:Math.max(0,Math.min(100,50+2.5*ch)),ch,mode:"sessions"};}
-  if(indM&&indM.length>=6){const ch=m(indM.slice(-3))-m(indM.slice(0,3));return {s:Math.max(25,Math.min(75,50+1.25*ch)),ch,mode:"matchs"};}
-  return {s:50,ch:null,mode:null};
-}
+const W={rel:.75,forme:.10,vic:.10,mvp:.05};
+const WIN_N=20;    // score relatif : 20 derniers matchs
+const FORME_N=5;   // forme : 5 derniers matchs
+const RATIO_MAX=3; // plafond du rapport points ÷ moyenne du match
+const AMORT_N=10;  // en dessous de 10 matchs comptés, la note est rapprochée de 50 (joueur moyen)
+const CRIT=[["rel","Score relatif","Tes points ÷ points moyens du match (tous les joueurs du match), en moyenne sur tes 20 derniers matchs. 1,0 = la moyenne du match = 50/100","2× la moyenne du match","ind"],["forme","Forme","Même calcul sur tes 5 derniers matchs : le niveau du moment","2× la moyenne du match","ind"],["vic","Victoires","% de victoires sur toute la saison (toutes tes victoires et défaites)","100 % de victoires","col"],["mvp","MVP","Part de tes 20 derniers matchs finis MVP","1 match sur 2","ind"]];
+const CTYPE={ind:"Individuel",col:"Collectif"};
+const MIN_MATCHES=6; // classé à partir de 6 matchs, sinon « Provisoire »
 function buildSessions(ms){
   const sorted=[...ms].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const sessions=[];let cur=null,lastMin=null;
@@ -568,40 +572,25 @@ function buildSessions(ms){
   return {sorted,sessions};
 }
 function notesAt(sorted,lim,players){
-  const P={};
-  for(const m of sorted){ if(m._s>lim) continue; const w=Math.pow(ERO,lim-m._s); // chaque session plus ancienne pèse 15 % de moins
-    const tAvg={},tK={},tKD={};for(const t of ["A","R"]){const tp=m.players.filter(x=>x.team===t);tAvg[t]=tp.length?tp.reduce((a,b)=>a+b.score,0)/tp.length:0;tK[t]=tp.reduce((a,b)=>a+b.k,0);tKD[t]=tK[t]/Math.max(1,tp.reduce((a,b)=>a+b.d,0));(tKD.D||(tKD.D={}))[t]=tp.reduce((a,b)=>a+b.d,0);}
-    for(const p of m.players){ if(p.out) continue; const o=P[p.name]||(P[p.name]={n:0,ws:0,wsc:0,wk:0,wd:0,wm:0,wt:0,per:{}});
-      const share=tAvg[p.team]>0?p.score/tAvg[p.team]:1;
-      o.n++;o.ws+=w;o.wsc+=w*p.score;o.wk+=w*p.k;o.wd+=w*p.d;o.wm+=w*(p.mvp?1:0);o.wt+=w*share;const kr=Math.min(4,(p.k/Math.max(p.d,1))/Math.max(tKD[p.team],.1));o.wkr=(o.wkr||0)+w*kr;o.wtk=(o.wtk||0)+w*tK[p.team];o.wtd=(o.wtd||0)+w*tKD.D[p.team];o.wa=(o.wa||0)+w*p.a;o.wp=(o.wp||0)+w*(tK[p.team]>0?Math.min(1,(p.k+p.a)/tK[p.team]):0);(o.per[m._s]||(o.per[m._s]=[])).push(p.score);
-      const q=(o.ps||(o.ps={}))[m._s]||(o.ps[m._s]={n:0,sc:0,sh:0,k:0,d:0,mvp:0});q.n++;q.sc+=p.score;q.sh+=share;q.k+=p.k;q.d+=p.d;q.kr=(q.kr||0)+kr;q.mvp+=p.mvp?1:0;
-      {const cl=v=>Math.max(0,Math.min(100,v)),v={imp:cl(100*p.score/REF.imp),team:cl(100*share/REF.team),kdr:cl(100*kr/REF.kdr),mvp:p.mvp?100:0},t=Object.values(W_IND).reduce((a,b)=>a+b,0);(o.pm||(o.pm=[])).push(Object.keys(W_IND).reduce((a,c)=>a+W_IND[c]*v[c],0)/t);}}
+  const P={},cl=v=>Math.max(0,Math.min(100,v));
+  for(const m of sorted){ if(m._s>lim) continue;
+    const win=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R"),lav=m.lavg||0;
+    for(const p of m.players){ if(p.out) continue;
+      (P[p.name]||(P[p.name]=[])).push({r:lav>0?Math.min(RATIO_MAX,p.score/lav):1,w:win==null?null:(p.team===win),mvp:!!p.mvp,score:p.score,lav,k:p.k,d:p.d});}
   }
-  const raw={};
-  for(const [n,o] of Object.entries(P)){
-    const keys=Object.keys(o.per).map(Number).sort((a,b)=>a-b);
-    const avgs=keys.map(k=>o.per[k].reduce((a,b)=>a+b,0)/o.per[k].length);
-    const cl=v=>Math.max(0,Math.min(100,v));
-    const ind=keys.map(k=>{const q=o.ps[k],v={imp:cl(100*q.sc/q.n/REF.imp),team:cl(100*q.sh/q.n/REF.team),kdr:cl(100*q.kr/q.n/REF.kdr),mvp:cl(100*q.mvp/q.n/REF.mvp)};const t=Object.values(W_IND).reduce((a,b)=>a+b,0);return Object.keys(W_IND).reduce((a,c)=>a+W_IND[c]*v[c],0)/t;});
-    const ev=evoScore(ind,o.pm);
-    raw[n]={n:o.n,imp:o.wsc/o.ws,team:o.wt/o.ws,ast:(o.wa||0)/o.ws,part:(o.wp||0)/o.ws,kd:o.wk/Math.max(o.wd,1),kdr:Math.min(4,(o.wk/Math.max(o.wd,1))/Math.max((o.wtk||0)/Math.max(o.wtd||0,1),.1)),mvp:o.wm/o.ws,forme:(()=>{const L=ind.slice(-3).reverse(),w=[.5,.3,.2].slice(0,L.length),t=w.reduce((a,b)=>a+b,0);return L.reduce((a,v,i)=>a+w[i]*v,0)/t;})(),evo:ev.s,ch:ev.ch,avgs,keys};
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,out={};
+  for(const [n,L] of Object.entries(P)){
+    const Wn=L.slice(-WIN_N),F=L.slice(-FORME_N),G=L.filter(x=>x.w!=null),V=G.filter(x=>x.w).length,Mw=Wn.filter(x=>x.mvp).length;
+    const relR=avg(Wn.map(x=>x.r)),formeR=avg(F.map(x=>x.r)),vic=G.length?V/G.length:0;
+    const sc={rel:cl(50*relR),forme:cl(50*formeR),vic:cl(100*vic),mvp:cl(200*Mw/Wn.length)};
+    const raw=Object.keys(W).reduce((a,k)=>a+W[k]*sc[k],0);
+    const r={n:L.length,sc,note:raw,ex:{relR,formeR,nW:Wn.length,nF:F.length,V,Lo:G.length-V,G:G.length,Mw,lavW:avg(Wn.map(x=>x.lav))}};
+    if(L.length<AMORT_N){const f=L.length/AMORT_N;r.rawNote=raw;r.note=f*raw+(1-f)*50;r.amort=true;r.gAvg=50;}
+    out[n]=r;
   }
-  const out={};
-  for(const [n,r] of Object.entries(raw)){
-    const sc={};for(const k of Object.keys(REF)) sc[k]=Math.max(0,Math.min(100,100*r[k]/REF[k]));
-    sc.evo=r.evo;
-    const note=Object.keys(W).reduce((a,k)=>a+W[k]*sc[k],0);
-    out[n]={...r,sc,note};
-  }
-  // amortissement : moins de AMORT_N matchs comptés -> note mélangée avec la moyenne du groupe
-  const hid=new Set(Object.values(players).filter(p=>p.hidden).map(p=>p.name));
-  const base=Object.entries(out).filter(([n,r])=>!hid.has(n)&&r.n>=MIN_MATCHES&&!(typeof (Object.values(players).find(p=>p.name===n)||{}).estimate==="number"&&r.n<MIN_MATCHES));
-  const gAvg=base.length?base.reduce((a,[,r])=>a+r.note,0)/base.length:0;
-  for(const r of Object.values(out)) if(r.n<AMORT_N&&base.length){const w=r.n/AMORT_N;r.rawNote=r.note;r.note=w*r.note+(1-w)*gAvg;r.amort=true;r.gAvg=gAvg;}
-  // estimates for players without enough matches
   for(const p of Object.values(players)){
     const r=out[p.name];
-    if(typeof p.estimate==="number" && (!r || r.n<MIN_MATCHES)) out[p.name]={...(r||{n:0,avgs:[],keys:[]}),note:p.estimate,estimated:true,sc:r?r.sc:null};
+    if(typeof p.estimate==="number" && (!r || r.n<MIN_MATCHES)) out[p.name]={...(r||{n:0}),note:p.estimate,estimated:true,sc:r?r.sc:null};
   }
   return out;
 }
@@ -634,7 +623,7 @@ function compute(){
 function computeCore(){
   const am=aliasMap();
   const hid=new Set(Object.values(state.players).filter(p=>p.hidden).map(p=>p.name));
-  state.matches=state.rawMatches.map(m=>({...m,players:m.players.map(p=>({...p,orig:p.name,name:am[p.name.toLowerCase()]||p.name})).filter(p=>!hid.has(p.name))}));
+  state.matches=state.rawMatches.map(m=>({...m,lavg:m.players.length?m.players.reduce((a,p)=>a+(+p.score||0),0)/m.players.length:0,players:m.players.map(p=>({...p,orig:p.name,name:am[p.name.toLowerCase()]||p.name})).filter(p=>!hid.has(p.name))}));
   const all=buildSessions(state.matches);
   const N0=all.sessions.length;
   const allLabels=all.sessions.map(x=>x.label);
@@ -663,10 +652,10 @@ function computeCore(){
     const per=sessions.map((s,i)=>{const sm=ms.filter(x=>x.m._s===i);return sm.length?{i,avg:sm.reduce((a,b)=>a+b.p.score,0)/sm.length,n:sm.length}:null;}).filter(Boolean);
     const sessCount=new Set(ms.map(x=>x.m._s)).size;
     pl[name]={name,slug:slug(name),aliases:(meta.aliases||[]),sessions:sessCount,cohesion:!!meta.cohesion,estimated:!!r.estimated,provisional:!r.estimated&&r.n<MIN_MATCHES,
-      note:r.note,sc:r.sc,ch:r.ch,n:ms.length,amort:!!r.amort&&!r.estimated,nc:r.n,rawNote:r.rawNote,gAvg:r.gAvg,K,D,A,M,pts,wins,best,ms,series,per,
+      note:r.note,sc:r.sc,ex:r.ex,n:ms.length,amort:!!r.amort&&!r.estimated,nc:r.n,rawNote:r.rawNote,gAvg:r.gAvg,K,D,A,M,pts,wins,best,ms,series,per,
       prevNote:prev&&prev[name]?prev[name].note:null,playedLast:ms.some(x=>x.m._s===N-1)};
   }
-  const ranked=Object.values(pl).sort((a,b)=>b.note-a.note);
+  const ranked=Object.values(pl).sort((a,b)=>(a.provisional-b.provisional)||(b.note-a.note)||((b.K/Math.max(b.D,1))-(a.K/Math.max(a.D,1))));
   ranked.forEach((p,i)=>p.rank=i+1);
   if(prev){const pr=Object.entries(prev).sort((a,b)=>b[1].note-a[1].note).map(e=>e[0]);ranked.forEach(p=>{const k=pr.indexOf(p.name);p.prevRank=k<0?null:k+1;});}
   // rank change inside the cohesion group as well
@@ -1269,9 +1258,45 @@ function objectives(p){
 }
 function objHTML(list){return `<div class="objs">${list.map(([e,n,d,v,max,lab])=>{const pc=Math.max(0,Math.min(100,100*v/Math.max(max,1e-9))),done=pc>=100;
   return `<div class="obj ${done?"done":""}"><span class="oe" aria-hidden="true">${e}</span><div class="ot"><div><b>${esc(n)}</b> <span class="muted small">${esc(d)}</span></div><div class="obar"><i style="width:${pc}%"></i></div></div><span class="ol">${done?"✅ Réussi":esc(lab)}</span></div>`;}).join("")}</div>`;}
+
+/* === « Explique-moi ma note ? » === */
+function whyHTML(p){
+  const E=s=>esc(s),x=p.ex,N=v=>fmt(v,1),R2=v=>fmt(v,2)+"×";
+  const intros=["🕵️ Rapport d’enquête : aucune trace de trafic.","🧾 Le ticket de caisse de ta note (non truqué, juré).","⚖️ Expertise indépendante : l’organisateur n’a rien touché.","🔬 Analyse balistique de ta note.","📜 Acte notarié : voici d’où sort ta note.","🧮 Calculé par une machine qui ne connaît personne."];
+  const intro=p.name==="Mvn"?"🙈 Oui, c’est la note de l’organisateur. Non, il ne l’a pas gonflée. Les preuves :":intros[hashS(p.name+"|"+C.sorted.length)%intros.length];
+  if(!x||p.estimated)return `<div class="wyh"><b>${E(p.name)} · ${fmt(p.note)}</b><div class="muted small">${intro}</div></div><p>Pas encore assez de matchs : c’est la note estimée par l’organisateur. Elle sera remplacée par le vrai calcul dès ${MIN_MATCHES} matchs.</p>`;
+  const f=Math.min(1,p.nc/AMORT_N),line=(k,lab,val,why)=>`<div class="wyl"><div class="wyt"><span>${lab}</span><b>${fmt(p.sc[k])} × ${fmt(W[k]*100)} % = ${N(p.sc[k]*W[k])}</b></div><div class="muted small">${why}</div></div>`;
+  const r=x.relR,fr=x.formeR,v=x.G?x.V/x.G:0;
+  const qRel=r>=1.4?"Un monstre. 🦖":r>=1.1?"Au-dessus du lot. 💪":r>=0.9?"Pile dans la moyenne.":r>=0.6?"Un peu en retrait.":"Les points, ça viendra. 🌱";
+  const qF=fr>r+0.1?"🔥 En feu en ce moment.":fr<r-0.1?"🧊 Petit coup de froid récent.":"Stable, comme un roc.";
+  const qV=v>=0.6?"Chanceux… ou décisif ? 🍀":v<0.4?"Les tirages d’équipes t’en veulent. 🎲":"Équilibré.";
+  const qM=x.Mw?`${x.Mw} étoile${x.Mw>1?"s":""} ⭐`:"Pas encore d’étoile. Ça viendra.";
+  let h=`<button class="wyx" aria-label="Fermer">✕</button><div class="wyh"><b>${E(p.name)} · ${fmt(p.note)}</b><div class="muted small">${intro}</div></div>`;
+  h+=line("rel","🎯 Score relatif",0,`Tu marques <b>${R2(r)}</b> la moyenne des joueurs de tes matchs (${x.nW} derniers). ${qRel}`);
+  h+=line("forme","🌡️ Forme",0,`<b>${R2(fr)}</b> sur tes ${x.nF} derniers matchs. ${qF}`);
+  h+=line("vic","🏆 Victoires",0,`<b>${x.V} V – ${x.Lo} D</b> sur la saison (${fmt(100*v)} %). ${qV}`);
+  h+=line("mvp","⭐ MVP",0,`<b>${x.Mw} MVP</b> sur tes ${x.nW} derniers matchs. ${qM}`);
+  if(p.amort)h+=`<div class="wyl"><div class="wyt"><span>🍼 Amortissement</span><b>${N(p.rawNote)} → ${fmt(p.note,1)}</b></div><div class="muted small">${p.nc} matchs seulement : ta note est rapprochée de 50 (le joueur moyen) à ${fmt(100-100*f)} %. Encore ${AMORT_N-p.nc} match${AMORT_N-p.nc>1?"s":""} et elle sera 100 % la tienne.</div></div>`;
+  // pour monter
+  const cls=C.ranked.filter(q=>!q.provisional),i=cls.indexOf(p),tips=[];
+  const ptsFor=d=>{const dr=d/(W.rel*50*f);return {dr,pts:dr*(x.lavW||450)};};
+  if(p.provisional)tips.push(`Encore <b>${MIN_MATCHES-p.nc} match${MIN_MATCHES-p.nc>1?"s":""}</b> pour entrer au classement.`);
+  else if(i===0){const s2=cls[1];if(s2)tips.push(`Tu es 1er avec <b>${N(p.note-s2.note)} pt${p.note-s2.note>=2?"s":""}</b> d’avance sur ${E(s2.name)}. Pour rester devant : continue à marquer ${R2(r)} la moyenne.`);}
+  else{const a=cls[i-1],d=a.note-p.note+0.05,o=ptsFor(d);
+    tips.push(`Pour doubler <b>${E(a.name)}</b> (${N(d)} pt${d>=2?"s":""} devant) : environ <b>+${fmt(Math.max(5,Math.round(o.pts/5)*5))} pts par match</b> sur tes prochains matchs (rapport +${fmt(o.dr,2)}).`);}
+  const dV=x.G?W.vic*100*f*((x.V+1)/(x.G+1)-x.V/x.G):0;if(dV>0.05)tips.push(`Une victoire de plus : <b>+${N(dV)} pt</b>.`);
+  const dM=W.mvp*f*Math.min(200/Math.max(x.nW,1),100-p.sc.mvp);if(dM>0.05)tips.push(`Un MVP de plus : <b>+${N(dM)} pt</b>.`);
+  if(fr<r-0.1)tips.push("Ta Forme est sous ton niveau habituel : un bon soir et ça remonte vite.");
+  h+=`<div class="wyup"><b>📈 Pour monter</b><ul>${tips.map(t=>`<li>${t}</li>`).join("")}</ul></div>`;
+  h+=`<div class="wyf"><span class="muted small">🔒 100 % calculé depuis les scoreboards. Toujours un doute ?</span> <a href="#joueur-${E(p.slug)}">Voir la fiche →</a></div>`;
+  return h;
+}
 let popEl=null;
 function showPop(el){
   if(!popEl){popEl=document.createElement("div");popEl.className="bpop";popEl.setAttribute("role","tooltip");document.body.appendChild(popEl);}
+  popEl.classList.toggle("wybub",!!el.dataset.why);
+  if(el.dataset.why){const p=C&&Object.values(C.pl).find(q=>q.slug===el.dataset.why);if(!p)return;popEl.setAttribute("role","dialog");popEl.innerHTML=whyHTML(p);placePop(el,340);return;}
+  popEl.setAttribute("role","tooltip");
   if(el.dataset.tip){let t;try{t=JSON.parse(el.dataset.tip);}catch(e){return;}
     popEl.innerHTML=`<div class="bpe">${esc(t.e||"")}</div><div><div class="tier" style="color:${esc(t.c||"var(--gold)")}">${esc(t.k||"")}</div><b>${esc(t.n||"")}</b><div>${esc(t.d||"")}</div>${t.x?`<div class="muted small">${esc(t.x)}</div>`:""}</div>`;placePop(el);return;}
   if(el.dataset.card){const c=cardInfo(el.dataset.card);if(!c)return;const n=C?Object.values(C.pl).filter(p=>p.prog&&p.prog.owned&&p.prog.owned.includes(c.id)).length:0;
@@ -1281,17 +1306,18 @@ function showPop(el){
   popEl.innerHTML=`<div class="bpe">${b[1]}</div><div>${ek?`<div class="tier" style="color:var(--gold)">Emblème permanent · ${esc(mName(+ek))}</div>`:""}<b>${esc(b[2])}</b> <span class="tier" style="color:${tr.c}">${tr.n} · +${tr.xp} XP</span><div>${esc(b[3])}</div>${pc!=null?`<div class="muted small">${pc} % des joueurs l’ont obtenu cette saison</div>`:""}</div>`;
   placePop(el);
 }
-function placePop(el){
-  popEl.hidden=false;const r=el.getBoundingClientRect(),w=Math.min(260,innerWidth-24);popEl.style.width=w+"px";
+function placePop(el,W0){
+  popEl.hidden=false;const r=el.getBoundingClientRect(),w=Math.min(W0||260,innerWidth-24);popEl.style.width=w+"px";
+  if(W0&&innerWidth<600){popEl.style.left="12px";popEl.style.top="";popEl.style.bottom="calc(74px + env(safe-area-inset-bottom,0px))";return;}popEl.style.bottom="";
   let x=r.left+r.width/2-w/2;x=Math.max(12,Math.min(x,innerWidth-w-12));popEl.style.left=x+"px";
   const h=popEl.offsetHeight;popEl.style.top=(r.top>h+16?r.top-h-8:r.bottom+8)+"px";
 }
 function hidePop(){if(popEl)popEl.hidden=true;}
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bdg],[data-card],[data-tip]");if(t){e.preventDefault();e.stopPropagation();showPop(t);}else hidePop();},true);
-document.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest("[data-bdg],[data-card],[data-tip]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();showPop(t);}if(e.key==="Escape")hidePop();},true);
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bdg],[data-card],[data-tip],[data-why]");if(t){e.preventDefault();e.stopPropagation();showPop(t);}else if(popEl&&popEl.classList.contains("wybub")&&popEl.contains(e.target)&&!e.target.closest("a,.wyx")){}else hidePop();},true);
+document.addEventListener("keydown",e=>{const t=e.target.closest&&e.target.closest("[data-bdg],[data-card],[data-tip],[data-why]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();showPop(t);}if(e.key==="Escape")hidePop();},true);
 document.addEventListener("mouseover",e=>{const t=e.target.closest&&e.target.closest("[data-bdg],[data-card],[data-tip]");if(t&&matchMedia("(hover:hover)").matches)showPop(t);});
 document.addEventListener("mouseout",e=>{const t=e.target.closest&&e.target.closest("[data-bdg],[data-card],[data-tip]");if(t&&matchMedia("(hover:hover)").matches)hidePop();});
-addEventListener("scroll",hidePop,{passive:true});
+addEventListener("scroll",()=>{if(popEl&&popEl.classList.contains("wybub")&&innerWidth<600)return;hidePop();},{passive:true});
 
 /* ---------- bandeau des hauts faits de la dernière session ---------- */
 function highlights(){
@@ -1723,7 +1749,7 @@ function renderBoard(){
       <div class="meter"><i class="${p.estimated?"est":""}" style="width:${Math.max(2,Math.min(100,p.note))}%"></i></div></div>
     <div class="spark">${spark(p)}</div>
     ${trendHTML(p,moveOf(p,i))}
-    <div class="note">${fmt(p.note)}</div></button>`;}).join("");
+    <div class="note"><div class="nrow">${fmt(p.note)}<span class="why" role="button" tabindex="0" data-why="${esc(p.slug)}" aria-label="Explique-moi la note de ${esc(p.name)}" title="Explique-moi ma note">?</span></div><div class="kdv">K/D ${fmt(p.K/Math.max(p.D,1),2)}</div><div class="kdv">${p.ex?p.ex.V:p.wins}V–${p.ex?p.ex.Lo:p.n-p.wins}D</div></div></button>`;}).join("");
   const chartPlayers=list.filter(p=>p.series.length>1).slice(0,10);
   $app.innerHTML=`${waHTML()}
   ${state.evPage?`<h2 style="margin:4px 0 2px">🐍 Événements</h2><p class="muted" style="margin:0 0 10px">${esc(EVENT.title)} · journée cohésion du ${esc(EVENT.dateLabel)} · <b>terminée</b>. Palmarès définitif.</p>`:`<div class="tools"><div class="ttlrow"><h2 style="margin:0">Classement</h2><div class="stage" id="stage" aria-hidden="true"></div></div>
@@ -1872,12 +1898,12 @@ function renderPlayer(mine){
   const above=C.ranked[p.rank-2];
   const goal=`🎯 <b>Prochain défi :</b> ${funGoal(p)}`;
   const goalOld=above?`Prochain objectif : dépasser <b>${esc(above.name)}</b>, ${fmt(above.note-p.note,1)} point${above.note-p.note>=2?"s":""} au-dessus (${p.rank-1}<sup>e</sup>).`:`<b>Numéro 1 du classement.</b> ${C.ranked[1]?`${esc(C.ranked[1].name)} est à ${fmt(p.note-C.ranked[1].note,1)} point${p.note-C.ranked[1].note>=2?"s":""}.`:""}`;
-  const SHORT={imp:"Impact",ast:"Assists",part:"Participation",kdr:"K/D relatif",mvp:"MVP",forme:"Forme",evo:"Évolution"};
+  const SHORT={rel:"Score relatif",forme:"Forme",vic:"Victoires",mvp:"MVP"};
   const crit=p.sc?CRIT.map(([k,l])=>[l+" · "+(W[k]*100).toLocaleString("fr-FR",{maximumFractionDigits:1})+" %",k]).map(([l,k])=>`<div class="crit"><span class="l"><span class="sfull">${l}</span><span class="sshort">${SHORT[k]} <small class="muted">${(W[k]*100).toLocaleString("fr-FR",{maximumFractionDigits:1})} %</small></span></span><span class="bar"><i style="width:${p.sc[k]}%"></i></span><span class="n">${fmt(p.sc[k])}</span></div>`).join(""):'<p class="muted">Pas encore assez de matchs : la note vient de l’estimation de l’organisateur.</p>';
   const rows=[...p.ms].reverse().map(x=>`<tr><td>${esc(dShort(x.m.date))} ${esc(x.m.time)}</td><td><a href="#match-${esc(x.m.id)}" style="color:var(--fg)">${esc(x.m.map)}</a></td><td class="${x.won?"w":"l"}">${x.won?"V":"D"}</td><td>${x.p.k} / ${x.p.d} / ${x.p.a}</td><td>${x.p.score}${x.p.mvp?' <span class="mvp">MVP</span>':""}${x.p.out?` <span class="tag prov" title="Non compté dans la note">écarté : ${esc(x.p.out)}</span>`:""}</td></tr>`).join("");
   const isMe=V.me===p.slug;
   $app.innerHTML=`${mine?`<div class="tools" style="margin:10px 0 0"><span class="muted small">Ta fiche</span><button class="btn ghost" id="chg">Changer de joueur</button></div>`:`<div class="tools" style="margin:0"><button class="back" id="bk">← Classement</button>${isMe?'<span class="tag coh">Ta fiche</span>':`<button class="btn ghost" id="itsme">C’est moi</button>`}</div>`}
-  <div class="phead"><div><h2 class="${(skinOf(p)&&SKINS.indexOf(skinOf(p))>=2)?"skname":""}" style="${skAttr(p).st}">${esc(p.name)}</h2>${p.prog.card||p.prog.title||p.prog.baby?`<div class="pcards">${cardChip(p,"big")}</div>`:""}<div class="muted">${lvlChip(p,"inl")} ${p.aliases.length?`Pseudo EVA : ${esc(p.aliases.join(", "))} · `:""}${p.rank}<sup>e</sup> sur ${C.ranked.length} ${tags(p)}${p.amort?`<span class="tag prov" title="Note brute ${fmt(p.rawNote)} rapprochée de la moyenne du groupe (${fmt(p.gAvg)}) tant que tu as moins de ${AMORT_N} matchs">Amortie (${p.nc}/${AMORT_N} matchs)</span>`:""}${p.cohesion?'<span class="tag coh">SNAIC</span>':""}</div></div>
+  <div class="phead"><div><h2 class="${(skinOf(p)&&SKINS.indexOf(skinOf(p))>=2)?"skname":""}" style="${skAttr(p).st}">${esc(p.name)}</h2>${p.prog.card||p.prog.title||p.prog.baby?`<div class="pcards">${cardChip(p,"big")}</div>`:""}<div class="muted">${lvlChip(p,"inl")} ${p.aliases.length?`Pseudo EVA : ${esc(p.aliases.join(", "))} · `:""}${p.rank}<sup>e</sup> sur ${C.ranked.length} ${tags(p)}${p.amort?`<span class="tag prov" title="Note brute ${fmt(p.rawNote)} rapprochée de 50 (le joueur moyen) tant que tu as moins de ${AMORT_N} matchs">Amortie (${p.nc}/${AMORT_N} matchs)</span>`:""}${p.cohesion?'<span class="tag coh">SNAIC</span>':""}</div></div>
     <div class="bignote"><small>Note</small>${fmt(p.note)}</div></div>
   <div class="grid pstats" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">
     ${stat("Sessions",`${p.sessions} / ${C.N}`)}${stat("Matchs",p.n)}${stat("Pts / match",fmt(p.pts/Math.max(p.n,1)))}${stat("K/D",fmt(p.K/Math.max(p.D,1),2))}${stat("MVP",p.M)}${stat("Victoires – défaites",p.n?`${p.wins} – ${p.n-p.wins}`:"–")}${stat("% de victoires",p.n?fmt(100*p.wins/p.n)+" %":"–")}${stat("Meilleur match",p.best?p.best.p.score:"–")}
@@ -2108,10 +2134,12 @@ function teamsHTML(opts){
 /* ---------- méthode ---------- */
 function renderMethod(){
   $app.innerHTML=`<h2>Comment la note est calculée</h2>
-  <div class="panel"><p>Chaque joueur reçoit une <b>note sur 100</b>, recalculée après chaque session. Elle se répartit en <b>60 % d’individuel</b> (Impact, K/D relatif, Forme, MVP), <b>35 % de collectif</b> (Participation dans l’équipe, Assists) et <b>5 % d’évolution</b>.</p>
+  <div class="panel"><p>Chaque joueur reçoit une <b>note sur 100</b>, recalculée après chaque match. Elle repose à <b>75 % sur le score relatif</b> : tes points comparés à ceux des autres joueurs du même match. Le score EVA contient déjà les kills (50 pts), les assists (25 pts) et les objectifs. Le reste récompense la <b>forme</b> du moment (10 %), les <b>victoires</b> (10 %) et les <b>MVP</b> (5 %).</p>
   <div class="tbl" style="margin-top:8px"><table><thead><tr><th>Critère</th><th>Type</th><th>Ce qui est mesuré</th><th>Poids</th><th>100 / 100 =</th></tr></thead><tbody>
   ${[...CRIT].sort((x,y)=>W[y[0]]-W[x[0]]).map(([k,a,b,ref,ty])=>`<tr><td><b>${a}</b></td><td>${CTYPE[ty]}</td><td style="white-space:normal">${b}</td><td><b style="color:var(--gold)">${(W[k]*100).toLocaleString("fr-FR",{maximumFractionDigits:1})} %</b></td><td>${ref}</td></tr>`).join("")}</tbody></table></div>
-  <p class="muted" style="margin-top:10px"><b>Barème fixe :</b> chaque critère est noté par rapport à un seuil d’excellence fixe (colonne de droite), comme une note d’examen. Ta note ne dépend donc que de ton jeu, pas de celui des autres, et tout le monde garde une marge de progression. <b>Comparaison à ton équipe :</b> le K/D relatif (sur l’ensemble de la saison) et la Participation dans l’équipe te comparent à tes propres coéquipiers ; ça corrige l’avantage de jouer dans l’équipe forte. <b>Matchs non comptés :</b> le tout premier match d’un <b>nouveau</b> joueur (rodage : découverte des armes, des spots, des grenades), dès qu’il a au moins 4 matchs — les joueurs déjà présents ne sont pas concernés — ainsi que les matchs qu’un organisateur a exclus pour un joueur (match test, match aberrant). Tous les autres matchs comptent tels quels. Les matchs non comptés restent visibles sur la fiche du joueur, marqués « écarté ». Le collectif ne regarde que ce que tu fais pour ton équipe (assists, part des éliminations de ton équipe auxquelles tu participes) : il ne dépend ni de la chance ni du niveau des équipes. Les victoires ne comptent pas dans la note : avec des équipes équilibrées, elles reflètent surtout le hasard et la composition des équipes. Le bilan victoires – défaites reste affiché sur chaque fiche. <b>Évolution :</b> ta perf. individuelle de chaque session (impact, K/D relatif et MVP, ramenés sur 100 ; elle sert aussi à la Forme) ; moyenne des 3 dernières sessions moins moyenne des 3 premières. Stable = 2,5 / 5 ; +10 points = 3,75 ; +20 points ou plus = 5 ; −20 points ou moins = 0. Moins de 6 sessions mais au moins 6 matchs : même calcul sur les 3 premiers et les 3 derniers matchs, avec un effet réduit de moitié (entre 1,25 et 3,75 / 5), car trois matchs sont moins fiables que trois sessions. Moins de 6 matchs : 2,5 / 5 d’office. Les sessions récentes comptent plus : chaque session plus ancienne pèse 15 % de moins que la suivante (la dernière compte 100 %, l’avant-dernière 85 %, puis 72 %, 61 %…). Une vieille session compte de moins en moins, sans jamais disparaître. Une session regroupe les matchs d’un même soir espacés de moins de 45 minutes.</p>
+  <p class="muted" style="margin-top:10px"><b>Pourquoi comparer au match ?</b> Certaines parties rapportent beaucoup plus de points que d’autres (carte, durée, 4c4 ou 5c5). En divisant tes points par la moyenne des points du match, tu es jugé sur ta domination dans la partie, pas sur la générosité de la carte. Exemple : 575 pts dans un match où la moyenne est de 355 (rapport 1,62) valent mieux que 1 100 pts dans un match à 878 de moyenne (rapport 1,25). Tous les joueurs du match comptent dans la moyenne, y compris ceux qui ne sont pas affichés au classement. Un rapport est plafonné à 3, pour qu’un match hors norme ne fausse pas tout.</p>
+  <p class="muted"><b>Récent d’abord :</b> le score relatif ne garde que tes ${WIN_N} derniers matchs, la Forme tes ${FORME_N} derniers. Ta progression est donc vite récompensée, et une absence ne te pénalise pas. Les victoires, elles, comptent sur toute la saison, pour limiter la part de chance du tirage des équipes.</p>
+  <p class="muted"><b>Matchs non comptés :</b> le tout premier match d’un nouveau joueur (rodage), dès qu’il a au moins 4 matchs, et les matchs qu’un organisateur a exclus (match test, déconnexion). Ils restent visibles sur la fiche, marqués « écarté ». <b>Égalité :</b> le meilleur K/D passe devant.</p>
   <h2>Niveaux, skins, titres et contrats</h2>
   <div class="panel"><p><b>XP</b> (sur toute la saison, quel que soit le filtre de période) : match joué +${XP.match}, victoire +${XP.win}, MVP +${XP.mvp}, record personnel +${XP.rec}, haut fait +${TIERS[1].xp} (rare), +${TIERS[2].xp} (épique) ou +${TIERS[3].xp} (légendaire). L’XP récompense surtout la présence : un débutant assidu monte aussi vite qu’un bon joueur.</p>
   <p><b>Niveaux</b> sans plafond (jusqu’à ${LMAX}), chaque niveau demande un peu plus d’XP que le précédent. <b>Skins</b> : ${SKINS.map(k=>`${k[2]} au niveau ${k[0]}`).join(", ")}. Le plus haut débloqué s’affiche automatiquement (l’organisateur peut en choisir un autre parmi ceux débloqués).</p>
@@ -2120,8 +2148,8 @@ function renderMethod(){
   <p><b>Cartes de visite</b> : ${CARDS.map(c=>`${c[1]} ${c[2]} (${c[3].toLowerCase()})`).join(", ")}. Les cartes de saison ci-dessous en font aussi partie. La plus rare s’affiche sous le pseudo ; un joueur peut demander à l’organisateur d’en afficher une autre.</p>
   <p><b>Cartes de saison</b> : ${TITLES.map(t=>`${t[1]} (${t[2].toLowerCase()})`).join(", ")}. Un seul détenteur par titre, un seul titre par joueur, 6 matchs minimum.</p>
 /div>
-  <p><b>Amortissement des nouveaux joueurs :</b> tant qu’un joueur a moins de ${AMORT_N} matchs comptés, sa note est mélangée avec la moyenne du groupe, car une seule soirée ne suffit pas à juger un niveau. Chaque match joué fait compter sa propre note pour 10 % de plus : 4 matchs = 40 % de sa note et 60 % de la moyenne ; 8 matchs = 80 % et 20 % ; à partir de ${AMORT_N} matchs, sa note compte à 100 %. Les joueurs concernés sont marqués « Amortie » sur leur fiche.</p>
-  <p class="muted">Un joueur qui n’a pas encore ${MIN_MATCHES} matchs garde la note estimée par l’organisateur (marquée « Estimé »), ou une note « Provisoire » s’il n’en a pas.</p>${GC?'<p class="muted small">Statistiques de visite : chaque ouverture du site est comptée avec le pseudo choisi dans « Qui es-tu ? » (ou « visiteur », anonyme), la date, l’heure et l’onglet consulté. Pas de cookie, pas d’adresse IP conservée.</p>':""}</div>`;
+  <p><b>Amortissement des nouveaux joueurs :</b> tant qu’un joueur a moins de ${AMORT_N} matchs comptés, sa note est rapprochée de 50 (le joueur moyen), car une seule soirée ne suffit pas à juger un niveau. Chaque match joué fait compter sa propre note pour 10 % de plus : 4 matchs = 40 % de sa note et 60 % de 50 ; 8 matchs = 80 % et 20 % ; à partir de ${AMORT_N} matchs, sa note compte à 100 %. Les joueurs concernés sont marqués « Amortie » sur leur fiche.</p>
+  <p class="muted">Un joueur est classé à partir de ${MIN_MATCHES} matchs. Avant, il garde la note estimée par l’organisateur (marquée « Estimé ») ou une note « Provisoire », affichée en fin de classement.</p>${GC?'<p class="muted small">Statistiques de visite : chaque ouverture du site est comptée avec le pseudo choisi dans « Qui es-tu ? » (ou « visiteur », anonyme), la date, l’heure et l’onglet consulté. Pas de cookie, pas d’adresse IP conservée.</p>':""}</div>`;
 }
 
 /* ---------- gérer ---------- */
