@@ -658,7 +658,7 @@ function compute(){
 function computeCore(){
   const am=aliasMap();
   const hid=new Set(Object.values(state.players).filter(p=>p.hidden).map(p=>p.name));
-  state.matches=state.rawMatches.map(m=>({...m,lavg:m.players.length?m.players.reduce((a,p)=>a+(+p.score||0),0)/m.players.length:0,players:m.players.map(p=>({...p,orig:p.name,name:am[p.name.toLowerCase()]||p.name})).filter(p=>!hid.has(p.name))}));
+  state.matches=state.rawMatches.map(m=>({...m,lavg:typeof m.lavg==="number"?m.lavg:m.players.length?m.players.reduce((a,p)=>a+(+p.score||0),0)/m.players.length:0,players:m.players.map(p=>({...p,orig:p.name,name:am[p.name.toLowerCase()]||p.name})).filter(p=>!hid.has(p.name))}));
   const all=buildSessions(state.matches);
   const N0=all.sessions.length;
   const allLabels=all.sessions.map(x=>x.label);
@@ -2383,7 +2383,7 @@ function parseLines(txt){
 /* ---------- data ---------- */
 function normMatch(d){
   const x=d.data();if(!x||!Array.isArray(x.players))return null;
-  return {id:d.id,date:String(x.date||""),time:String(x.time||"00:00"),map:String(x.map||"?"),alliance:+x.alliance||0,rebels:+x.rebels||0,
+  return {id:d.id,date:String(x.date||""),time:String(x.time||"00:00"),map:String(x.map||"?"),alliance:+x.alliance||0,rebels:+x.rebels||0,...(typeof x.lavg==="number"?{lavg:+x.lavg}:{}),
     players:x.players.filter(p=>p&&p.name).map(p=>({name:String(p.name),team:p.team==="R"?"R":"A",k:+p.k||0,d:+p.d||0,a:+p.a||0,score:+p.score||0,mvp:!!p.mvp,excl:!!p.excl}))};
 }
 async function start(){

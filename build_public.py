@@ -23,6 +23,7 @@ event = load("event")
 hidden = {p["name"] for p in players.values() if p.get("hidden")}
 players = {k: v for k, v in players.items() if not v.get("hidden")}
 for m in matches.values():
+    m["lavg"] = (sum(float(p.get("score") or 0) for p in m["players"]) / len(m["players"])) if m["players"] else 0  # moyenne du match avec TOUS les joueurs, masqués inclus
     m["players"] = [p for p in m["players"] if p["name"] not in hidden]
 data = {"players": players, "matches": matches, "event": event,
         "updated": datetime.datetime.now().strftime("%d/%m/%Y")}
