@@ -1800,8 +1800,8 @@ document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.targ
 
 /* === Onglet « Session » : classement remis à zéro sur la dernière session === */
 const SW={rel:.80,vic:.10,mvp:.10};
-function sessData(){
-  if(!C||!C.N)return null;const S=C.sessions[C.N-1],ms=S.matches.slice().sort((a,b)=>a.time.localeCompare(b.time)),st={},cl=v=>Math.max(0,Math.min(100,v));
+function sessData(idx){
+  if(!C||!C.N||idx<0||idx>=C.N)return null;const S=C.sessions[idx],ms=S.matches.slice().sort((a,b)=>a.time.localeCompare(b.time)),st={},cl=v=>Math.max(0,Math.min(100,v));
   ms.forEach(m=>{const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R"),lav=m.lavg||0,tm={A:m.players.filter(q=>q.team==="A"),R:m.players.filter(q=>q.team==="R")};
     m.players.forEach(p=>{if(p.excl)return;const o=st[p.name]||(st[p.name]={name:p.name,L:[]});
       const team=tm[p.team],last=team.length>1&&p.score===Math.min(...team.map(q=>q.score));
@@ -1831,8 +1831,8 @@ function sessData(){
   const big=ms.slice().sort((x,y)=>Math.abs(y.alliance-y.rebels)-Math.abs(x.alliance-x.rebels))[0];
   return {S,ms,rows,aw,close,big,K:rows.reduce((a,r)=>a+r.K,0),A:rows.reduce((a,r)=>a+r.A,0)};
 }
-function sessHTML(){
-  const X=sessData();if(!X||!X.rows.length)return '<div class="empty">Aucune session.</div>';
+function sessHTML(idx){
+  const X=sessData(idx);if(!X||!X.rows.length)return '<div class="empty">Aucune session.</div>';
   const E=esc,dl=dShort(X.S.date),R=X.rows,top=R.slice(0,3),med=["🥇","🥈","🥉"],ord=[1,0,2];
   const awOf=n=>X.aw.filter(a=>a.name===n);
   const pod=`<div class="spod">${ord.filter(i=>top[i]).map(i=>{const r=top[i];return `<div class="spc sp${i+1}" data-p="${E(r.p?r.p.slug:slug(r.name))}" role="button" tabindex="0"><div class="spm">${med[i]}</div><div class="spn">${E(r.name)}</div><div class="spv">${fmt(r.note)}</div><div class="spd">K/D ${fmt(r.kd,2)} · <b class="vw">${r.V}V</b>–<b class="vl">${r.Lo}D</b></div><div class="spb">${i===0?"Vainqueur de la session":i===1?"2e":"3e"}</div></div>`;}).join("")}</div>`;
@@ -1897,7 +1897,7 @@ function renderBoard(){
       ${EVENT.on&&!EVENT.closed?`<button data-f="snake" aria-pressed="${state.filter==="snake"}">🐍 Snake</button>`:""}
       <button class="segm" data-f="all" aria-pressed="${state.filter==="all"}">🏆 Tous les joueurs</button>
       <button class="segm" data-f="last" aria-pressed="${state.filter==="last"}">🕒 Dernière session</button>
-      <button class="segm segs" data-f="sess" aria-pressed="${state.filter==="sess"}">🎬 Résultats du ${esc(dShort(C.sessions[C.N-1].date))}</button>
+      ${[["sess",C.N-1],["sess2",C.N-2]].filter(([,i])=>i>=0).map(([f,i])=>`<button class="segm segs" data-f="${f}" aria-pressed="${state.filter===f}">🎬 Résultats du ${esc(dShort(C.sessions[i].date))}</button>`).join("")}
       <button data-f="custom" aria-pressed="${state.filter==="custom"}" aria-expanded="${state.ddOpen}" aria-controls="dd">Personnalisé (${mine.size}) ${state.ddOpen?"▴":"▾"}</button></div>
     ${V.me&&list.some(p=>p.slug===V.me)?'<button class="btn ghost" id="findme">Me trouver</button>':""}
     <button class="btn ghost fbtn" id="openF" aria-haspopup="dialog">${FICON} Période${customCount()?` <span class="fdot">•</span>`:""}</button></div></div>
@@ -1911,7 +1911,7 @@ function renderBoard(){
   ${snake&&!(state.evPage&&!state.evOpen)?eventHTML("bottom"):""}
   ${snake?"":`<p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Sous le rang : le niveau du joueur (LVL) ; la couleur du cadre est son skin. Avant le pseudo : son emblème permanent (encadré). Après : ses hauts faits de la soirée, et en gris un éventuel prix troll. Sous le pseudo : sa carte de visite. Passe la souris ou touche un élément pour voir ce qu’il signifie. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>`}
   ${!snake&&chartPlayers.length?`<h2>Évolution des notes</h2><div class="panel">${multiChart(chartPlayers)}<div class="legend">${chartPlayers.map((p,i)=>`<button data-tog="${esc(p.slug)}" aria-pressed="${!state.chartOff[p.slug]}"><i style="background:${PALETTE[i%PALETTE.length]}"></i>${esc(p.name)}</button>`).join("")}</div></div>`:""}`;
-  if(state.filter==="sess"&&!state.evPage){const t=$app.querySelector(".tools");if(t){let n=t.nextSibling;while(n){const x=n.nextSibling;n.remove();n=x;}t.insertAdjacentHTML("afterend",sessHTML());}}
+  if((state.filter==="sess"||state.filter==="sess2")&&!state.evPage){const t=$app.querySelector(".tools");if(t){let n=t.nextSibling;while(n){const x=n.nextSibling;n.remove();n=x;}t.insertAdjacentHTML("afterend",sessHTML(state.filter==="sess"?C.N-1:C.N-2));}}
   $app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>go("joueur-"+b.dataset.p));
   $app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;
     if(f==="custom"){state.ddOpen=state.filter==="custom"?!state.ddOpen:true;}else state.ddOpen=false;
