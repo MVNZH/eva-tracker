@@ -563,6 +563,27 @@ header.hero .evtab{top:-18px;color:#0B1020;background:var(--gold);border-color:v
 @keyframes wflash{50%{transform:scale(1.45);box-shadow:0 0 0 6px rgba(242,193,78,.45)}}
 @media (max-width:520px){.trich{top:8px;right:8px;left:8px;max-width:none}.trich .tb{flex:1;font-size:13px}.trich .tg{width:52px;height:64px}}
 @media (prefers-reduced-motion:reduce){.trich,.trich.out,.trich .tg,.why.whyflash{animation:none}}
+
+/* onglet Résultats de la session */
+.seghl button.segs{border-color:#6B4FD8;color:#CDBBFF}.seghl button.segs[aria-pressed="true"]{background:#8B6CFF;border-color:#8B6CFF;color:#fff;box-shadow:0 0 12px rgba(139,108,255,.5)}
+.sesh h2{margin:14px 0 2px}.sesh p{margin:0 0 10px}
+.spod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin:8px 0 14px}
+.spc{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 8px 10px;text-align:center;cursor:pointer}
+.spc.sp1{border-color:var(--gold);background:linear-gradient(180deg,rgba(242,193,78,.18),var(--panel) 70%);padding-top:18px;padding-bottom:16px}.spc.sp2{border-color:#B8C2D6}.spc.sp3{border-color:#C98A4B}
+.spm{font-size:30px;line-height:1}.sp1 .spm{font-size:40px}.spn{font:800 16px var(--body);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spv{font:400 38px/1.05 Anton,Impact,sans-serif;color:var(--gold)}.sp1 .spv{font-size:48px}.spd{font-size:12px;color:var(--muted)}.spd .vw{color:#3DDC97}.spd .vl{color:#FF6B6B}.spb{font:700 11px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.sh3{margin:16px 0 4px;font-size:17px}
+.spal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.spa{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:8px 10px}.spa.tr{border-left-color:#FF8A5B}
+.spa .e{font-size:24px}.spa small{display:block;font:700 11px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.spa b{display:block}
+.slb{display:flex;flex-direction:column;gap:6px}
+.srow{display:grid;grid-template-columns:40px minmax(0,1fr) 96px 64px;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;color:inherit;font:inherit;cursor:pointer;width:100%}
+.srow:hover{border-color:var(--gold)}.srow.st1{border-color:var(--gold)}.srow .pos{font:800 18px var(--body);text-align:center}.srow .nm{font-weight:800}.srow .sub{font-size:12px;color:var(--muted)}
+.srow .note{font:400 28px Anton,Impact,sans-serif;color:var(--gold);text-align:right}.sbadge{font-size:15px;margin-left:2px;cursor:help}
+.sfacts{margin-top:14px}
+.srow .sub{white-space:normal;overflow:visible;text-overflow:clip}
+@media (max-width:520px){.spal{grid-template-columns:1fr 1fr;gap:6px}.spa{padding:6px 7px;gap:6px}.spa .e{font-size:19px}.spa small{font-size:9.5px}.spa b{font-size:13px}.spa .small{font-size:11px}.spod{gap:6px}.spv{font-size:30px}.sp1 .spv{font-size:38px}.spn{font-size:14px}.spd{font-size:10.5px}
+  .srow{grid-template-columns:30px minmax(0,1fr) 64px 48px;padding:8px}.srow .kdc{font-size:10.5px;text-align:right}.srow .note{font-size:24px}}
 </style>
 
 <header class="hero">
@@ -1797,6 +1818,59 @@ document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.targ
  if(b.id==="wagen"){ta.value=waNew();b.textContent="🎲 Un autre texte";cp.disabled=false;m.textContent="";return;}
  const t=ta.value;const ok=()=>{m.className="msg ok";m.textContent="Copié ✓ colle-le dans WhatsApp";};const fb=()=>{ta.focus();ta.select();try{document.execCommand("copy");ok();}catch(_){m.className="msg";m.textContent="Texte sélectionné : copie-le";}};
  try{navigator.clipboard.writeText(t).then(ok,fb);}catch(_){fb();}});
+
+/* === Onglet « Session » : classement remis à zéro sur la dernière session === */
+const SW={rel:.80,vic:.10,mvp:.10};
+function sessData(){
+  if(!C||!C.N)return null;const S=C.sessions[C.N-1],ms=S.matches.slice().sort((a,b)=>a.time.localeCompare(b.time)),st={},cl=v=>Math.max(0,Math.min(100,v));
+  ms.forEach(m=>{const w=m.alliance===m.rebels?null:(m.alliance>m.rebels?"A":"R"),lav=m.lavg||0,tm={A:m.players.filter(q=>q.team==="A"),R:m.players.filter(q=>q.team==="R")};
+    m.players.forEach(p=>{if(p.excl)return;const o=st[p.name]||(st[p.name]={name:p.name,L:[]});
+      const team=tm[p.team],last=team.length>1&&p.score===Math.min(...team.map(q=>q.score));
+      o.L.push({k:p.k,d:p.d,a:p.a,score:p.score,mvp:!!p.mvp,won:w!=null&&w===p.team,lost:w!=null&&w!==p.team,r:lav>0?Math.min(RATIO_MAX,p.score/lav):1,map:m.map,time:m.time,lastWin:last&&w===p.team});});});
+  const rows=Object.values(st).map(o=>{const L=o.L,n=L.length,sum=f=>L.reduce((a,x)=>a+f(x),0);
+    const K=sum(x=>x.k),D=sum(x=>x.d),A=sum(x=>x.a),P=sum(x=>x.score),V=sum(x=>x.won?1:0),Lo=sum(x=>x.lost?1:0),M=sum(x=>x.mvp?1:0),rel=sum(x=>x.r)/n;
+    const sc={rel:cl(50*rel),vic:V+Lo?100*V/(V+Lo):0,mvp:cl(200*M/n)},note=SW.rel*sc.rel+SW.vic*sc.vic+SW.mvp*sc.mvp;
+    const best=L.slice().sort((a,b)=>b.score-a.score)[0],worstD=L.slice().sort((a,b)=>b.d-a.d)[0];
+    return {name:o.name,p:C.pl[o.name]||null,n,K,D,A,P,V,Lo,M,rel,sc,note,kd:K/Math.max(D,1),best,worstD,lastWin:sum(x=>x.lastWin?1:0)};});
+  rows.sort((a,b)=>b.note-a.note||b.kd-a.kd);
+  // palmarès : chaque distinction attribuée une seule fois, un seul haut fait et un seul troll par joueur
+  const U=new Set(),UT=new Set(),take=(arr,u)=>{const o=arr.find(x=>!u.has(x.name));if(o)u.add(o.name);return o||null;},by=f=>rows.slice().sort((a,b)=>f(b)-f(a));
+  const el=rows.filter(r=>r.n>=3),aw=[];
+  const add=(e,t,o,v,troll)=>{if(o)aw.push({e,t,name:o.name,v:v(o),troll:!!troll});};
+  add("🔫","Machine à kills",take(by(r=>r.K),U),o=>`${o.K} kills`);
+  add("🎯","Sniper",take(el.slice().sort((a,b)=>b.kd-a.kd),U),o=>`K/D ${fmt(o.kd,2)}`);
+  add("🔥","Le match de la session",take(by(r=>r.best.score),U),o=>`${fmt(o.best.score)} pts sur ${o.best.map}`);
+  {const c=take(by(r=>r.M*1000+r.P).filter(r=>r.M>0),U);add("👑","Roi du MVP",c,o=>`${o.M} MVP`);}
+  add("🤝","Meilleur passeur",take(by(r=>r.A),U),o=>`${o.A} assists`);
+  add("🍀","Porte-bonheur",take(by(r=>r.V-r.Lo*0.01),U),o=>`${o.V} victoire${o.V>1?"s":""} sur ${o.n}`);
+  add("🛡️","Le plus prudent",take(el.filter(r=>r.kd>=1).sort((a,b)=>a.D/a.n-b.D/b.n),U),o=>`${fmt(o.D/o.n,1)} mort${o.D/o.n>=2?"s":""} par match`);
+  add("🥔","La patate",take(by(r=>r.D/r.n),UT),o=>`${fmt(o.D/o.n,1)} morts par match`,1);
+  add("🧲","Aimant à balles",take(by(r=>r.worstD.d),UT),o=>`${o.worstD.d} morts sur ${o.worstD.map}`,1);
+  add("📸","Le touriste",take(by(r=>-r.K/r.n),UT),o=>`${fmt(o.K/o.n,1)} kill${o.K/o.n>=2?"s":""} par match`,1);
+  {const c=take(by(r=>r.lastWin).filter(r=>r.lastWin>0),UT);add("🎒","Passager clandestin",c,o=>`${o.lastWin} victoire${o.lastWin>1?"s":""} en finissant dernier de son équipe`,1);}
+  const close=ms.filter(m=>m.alliance!==m.rebels).slice().sort((x,y)=>Math.abs(x.alliance-x.rebels)-Math.abs(y.alliance-y.rebels))[0];
+  const big=ms.slice().sort((x,y)=>Math.abs(y.alliance-y.rebels)-Math.abs(x.alliance-x.rebels))[0];
+  return {S,ms,rows,aw,close,big,K:rows.reduce((a,r)=>a+r.K,0),A:rows.reduce((a,r)=>a+r.A,0)};
+}
+function sessHTML(){
+  const X=sessData();if(!X||!X.rows.length)return '<div class="empty">Aucune session.</div>';
+  const E=esc,dl=dShort(X.S.date),R=X.rows,top=R.slice(0,3),med=["🥇","🥈","🥉"],ord=[1,0,2];
+  const awOf=n=>X.aw.filter(a=>a.name===n);
+  const pod=`<div class="spod">${ord.filter(i=>top[i]).map(i=>{const r=top[i];return `<div class="spc sp${i+1}" data-p="${E(r.p?r.p.slug:slug(r.name))}" role="button" tabindex="0"><div class="spm">${med[i]}</div><div class="spn">${E(r.name)}</div><div class="spv">${fmt(r.note)}</div><div class="spd">K/D ${fmt(r.kd,2)} · <b class="vw">${r.V}V</b>–<b class="vl">${r.Lo}D</b></div><div class="spb">${i===0?"Vainqueur de la session":i===1?"2e":"3e"}</div></div>`;}).join("")}</div>`;
+  const pal=`<div class="spal">${X.aw.map(a=>`<div class="spa${a.troll?" tr":""}"><span class="e">${a.e}</span><div><small>${E(a.t)}</small><b>${E(a.name)}</b><span class="muted small">${E(a.v)}</span></div></div>`).join("")}</div>`;
+  const rows=R.map((r,i)=>{const sl=r.p?r.p.slug:slug(r.name),A=awOf(r.name);return `<button class="srow${i<3?" st"+(i+1):""}" data-p="${E(sl)}"><div class="pos">${i<3?med[i]:i+1}</div>
+    <div class="who"><div class="nm">${E(r.name)} ${A.map(a=>`<span class="sbadge" title="${E(a.t+" : "+a.v)}">${a.e}</span>`).join("")}</div><div class="sub">${r.n} matchs · ${fmt(r.P/r.n)} pts/match · ${r.K}/${r.D}/${r.A}${r.M?` · ${r.M} MVP`:""}</div></div>
+    <div class="kdc"><div>K/D <b>${fmt(r.kd,2)}</b></div><div><b class="vw">${r.V}V</b><span class="muted">–</span><b class="vl">${r.Lo}D</b></div></div>
+    <div class="note">${fmt(r.note)}</div></button>`;}).join("");
+  const facts=[["⚔️","La session",`${X.ms.length} matchs, ${fmt(X.K)} kills et ${fmt(X.A)} assists.`]];
+  if(X.close)facts.push(["😬","Le match le plus serré",`${X.close.map} (${X.close.time.replace(":","h")}) : ${X.close.alliance} % contre ${X.close.rebels} %.`]);
+  if(X.big&&X.big!==X.close)facts.push(["🧹","La plus grosse raclée",`${X.big.map} (${X.big.time.replace(":","h")}) : ${Math.max(X.big.alliance,X.big.rebels)} % contre ${Math.min(X.big.alliance,X.big.rebels)} %.`]);
+  return `<div class="sesh"><h2>🎬 Résultats de la session du ${E(dl)}</h2><p class="muted small">Classement remis à zéro : uniquement les ${X.ms.length} matchs de cette session, pour les ${R.length} joueurs présents. Note de session sur 100 = 80 % score relatif (tes points ÷ moyenne du match) + 10 % victoires + 10 % MVP. Le classement général, lui, ne change pas.</p></div>
+  ${pod}
+  <h3 class="sh3">🏅 Le palmarès</h3><p class="muted small" style="margin:0 0 6px">Chaque distinction n’est attribuée qu’une fois, et un joueur ne reçoit qu’un haut fait et qu’un troll.</p>${pal}
+  <h3 class="sh3">📋 Le classement de la session</h3><div class="slb">${rows}</div>
+  <ul class="evsum sfacts">${facts.map(f=>`<li><span class="e">${f[0]}</span><div><small>${f[1]}</small>${E(f[2])}</div></li>`).join("")}</ul>`;
+}
 function renderBoard(){
   if(!Array.isArray(V.custom)) V.custom=C.ranked.filter(p=>p.cohesion).map(p=>p.name);
   const mine=new Set(V.custom);
@@ -1844,6 +1918,7 @@ function renderBoard(){
       ${EVENT.on&&!EVENT.closed?`<button data-f="snake" aria-pressed="${state.filter==="snake"}">🐍 Snake</button>`:""}
       <button class="segm" data-f="all" aria-pressed="${state.filter==="all"}">🏆 Tous les joueurs</button>
       <button class="segm" data-f="last" aria-pressed="${state.filter==="last"}">🕒 Dernière session</button>
+      <button class="segm segs" data-f="sess" aria-pressed="${state.filter==="sess"}">🎬 Résultats du ${esc(dShort(C.sessions[C.N-1].date))}</button>
       <button data-f="custom" aria-pressed="${state.filter==="custom"}" aria-expanded="${state.ddOpen}" aria-controls="dd">Personnalisé (${mine.size}) ${state.ddOpen?"▴":"▾"}</button></div>
     ${V.me&&list.some(p=>p.slug===V.me)?'<button class="btn ghost" id="findme">Me trouver</button>':""}
     <button class="btn ghost fbtn" id="openF" aria-haspopup="dialog">${FICON} Période${customCount()?` <span class="fdot">•</span>`:""}</button></div></div>
@@ -1857,6 +1932,7 @@ function renderBoard(){
   ${snake&&!(state.evPage&&!state.evOpen)?eventHTML("bottom"):""}
   ${snake?"":`<p class="muted small" style="margin-top:8px">Note sur 100, recalculée après chaque session (${C.N} au total). La colonne « Depuis la dernière session » compare au classement d’avant la session du ${esc(C.sessions[C.N-1].label)} : points de note gagnés ou perdus, et places gagnées ou perdues. Un tiret = absent à cette session. Sous le rang : le niveau du joueur (LVL) ; la couleur du cadre est son skin. Avant le pseudo : son emblème permanent (encadré). Après : ses hauts faits de la soirée, et en gris un éventuel prix troll. Sous le pseudo : sa carte de visite. Passe la souris ou touche un élément pour voir ce qu’il signifie. Clique sur un joueur pour voir son évolution, ou ouvre l’onglet <a href="#sessions">Sessions</a> pour le détail de chaque soirée.</p>`}
   ${!snake&&chartPlayers.length?`<h2>Évolution des notes</h2><div class="panel">${multiChart(chartPlayers)}<div class="legend">${chartPlayers.map((p,i)=>`<button data-tog="${esc(p.slug)}" aria-pressed="${!state.chartOff[p.slug]}"><i style="background:${PALETTE[i%PALETTE.length]}"></i>${esc(p.name)}</button>`).join("")}</div></div>`:""}`;
+  if(state.filter==="sess"&&!state.evPage){const t=$app.querySelector(".tools");if(t){let n=t.nextSibling;while(n){const x=n.nextSibling;n.remove();n=x;}t.insertAdjacentHTML("afterend",sessHTML());}}
   $app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>go("joueur-"+b.dataset.p));
   $app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;
     if(f==="custom"){state.ddOpen=state.filter==="custom"?!state.ddOpen:true;}else state.ddOpen=false;
