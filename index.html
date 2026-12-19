@@ -579,7 +579,7 @@ header.hero .evtab{top:-18px;color:#0B1020;background:var(--gold);border-color:v
 .slb{display:flex;flex-direction:column;gap:6px}
 .srow{display:grid;grid-template-columns:40px minmax(0,1fr) 96px 64px;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;color:inherit;font:inherit;cursor:pointer;width:100%}
 .srow:hover{border-color:var(--gold)}.srow.st1{border-color:var(--gold)}.srow .pos{font:800 18px var(--body);text-align:center}.srow .nm{font-weight:800}.srow .sub{font-size:12px;color:var(--muted)}
-.srow .note{font:400 28px Anton,Impact,sans-serif;color:var(--gold);text-align:right}.sbadge{font-size:15px;margin-left:2px;cursor:help}
+.srow .note{font:400 28px Anton,Impact,sans-serif;color:var(--gold);text-align:right}.sbadge{font-size:17px;margin-left:3px;cursor:pointer;display:inline-block;padding:2px}.spa{cursor:pointer}
 .sfacts{margin-top:14px}
 .srow .sub{white-space:normal;overflow:visible;text-overflow:clip}
 @media (max-width:520px){.spal{grid-template-columns:1fr 1fr;gap:6px}.spa{padding:6px 7px;gap:6px}.spa .e{font-size:19px}.spa small{font-size:9.5px}.spa b{font-size:13px}.spa .small{font-size:11px}.spod{gap:6px}.spv{font-size:30px}.sp1 .spv{font-size:38px}.spn{font-size:14px}.spd{font-size:10.5px}
@@ -1857,9 +1857,9 @@ function sessHTML(idx){
   const E=esc,dl=dShort(X.S.date),R=X.rows,top=R.slice(0,3),med=["🥇","🥈","🥉"],ord=[1,0,2];
   const awOf=n=>X.aw.filter(a=>a.name===n);
   const pod=`<div class="spod">${ord.filter(i=>top[i]).map(i=>{const r=top[i];return `<div class="spc sp${i+1}" data-p="${E(r.p?r.p.slug:slug(r.name))}" role="button" tabindex="0"><div class="spm">${med[i]}</div><div class="spn">${E(r.name)}</div><div class="spv">${fmt(r.note)}</div><div class="spd">K/D ${fmt(r.kd,2)} · <b class="vw">${r.V}V</b>–<b class="vl">${r.Lo}D</b></div><div class="spb">${i===0?"Vainqueur de la session":i===1?"2e":"3e"}</div></div>`;}).join("")}</div>`;
-  const pal=`<div class="spal">${X.aw.map(a=>`<div class="spa${a.troll?" tr":""}"><span class="e">${a.e}</span><div><small>${E(a.t)}</small><b>${E(a.name)}</b><span class="muted small">${E(a.v)}</span></div></div>`).join("")}</div>`;
+  const pal=`<div class="spal">${X.aw.map(a=>`<div class="spa${a.troll?" tr":""}"${tipAttr({e:a.e,k:a.troll?"Troll de la session":"Haut fait de la session",c:a.troll?"#FF8A5B":"var(--gold)",n:a.t,d:a.name+" : "+a.v})}><span class="e">${a.e}</span><div><small>${E(a.t)}</small><b>${E(a.name)}</b><span class="muted small">${E(a.v)}</span></div></div>`).join("")}</div>`;
   const rows=R.map((r,i)=>{const sl=r.p?r.p.slug:slug(r.name),A=awOf(r.name);return `<button class="srow${i<3?" st"+(i+1):""}" data-p="${E(sl)}"><div class="pos">${i<3?med[i]:i+1}</div>
-    <div class="who"><div class="nm">${E(r.name)} ${A.map(a=>`<span class="sbadge" title="${E(a.t+" : "+a.v)}">${a.e}</span>`).join("")}</div><div class="sub">${r.n} matchs · ${fmt(r.P/r.n)} pts/match · ${r.K}/${r.D}/${r.A}${r.M?` · ${r.M} MVP`:""}</div></div>
+    <div class="who"><div class="nm">${E(r.name)} ${A.map(a=>`<span class="sbadge"${tipAttr({e:a.e,k:a.troll?"Troll de la session":"Haut fait de la session",c:a.troll?"#FF8A5B":"var(--gold)",n:a.t,d:a.v})}>${a.e}</span>`).join("")}</div><div class="sub">${r.n} matchs · ${fmt(r.P/r.n)} pts/match · ${r.K}/${r.D}/${r.A}${r.M?` · ${r.M} MVP`:""}</div></div>
     <div class="kdc"><div>K/D <b>${fmt(r.kd,2)}</b></div><div><b class="vw">${r.V}V</b><span class="muted">–</span><b class="vl">${r.Lo}D</b></div></div>
     <div class="note">${fmt(r.note)}</div></button>`;}).join("");
   const facts=[["⚔️","La session",`${X.ms.length} matchs, ${fmt(X.K)} kills et ${fmt(X.A)} assists.`]];
